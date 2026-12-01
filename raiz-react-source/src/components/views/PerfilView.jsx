@@ -217,6 +217,14 @@ export default function PerfilView({ onNavigate }) {
         <span className="chev">↓</span>
       </button>
 
+      <a className="setting-row link-row" href="/privacidade.html" target="_blank" rel="noopener">
+        <div><div className="setting-text">Política de privacidade</div><div className="setting-sub">Quais dados o Raiz guarda e seus direitos</div></div>
+        <span className="chev">›</span>
+      </a>
+      <a className="setting-row link-row" href="/termos.html" target="_blank" rel="noopener">
+        <div><div className="setting-text">Termos de uso</div><div className="setting-sub">Regras para usar o app</div></div>
+        <span className="chev">›</span>
+      </a>
       <button className="setting-row link-row" onClick={() => setDeleteOpen(o => !o)} aria-expanded={deleteOpen}>
         <div><div className="setting-text danger-text">Excluir conta</div><div className="setting-sub">Apaga a conta e todos os seus dados</div></div>
         <span className="chev">›</span>

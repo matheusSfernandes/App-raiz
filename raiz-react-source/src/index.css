@@ -990,3 +990,8 @@ h1.greeting { margin-bottom: 0; }
 .btn.danger-btn { background: var(--danger); border-color: var(--danger); color: #fff; }
 .btn.danger-btn:disabled { opacity: .45; }
 .delete-account { margin-top: 6px; }
+
+/* Links da política e dos termos (Etapa 7) */
+.auth-legal { margin-top: 14px; text-align: center; font-size: 12px; color: var(--ink-soft); line-height: 1.5; }
+.auth-legal a { color: inherit; text-decoration: underline; }
+a.setting-row { text-decoration: none; color: inherit; }

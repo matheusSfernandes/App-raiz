@@ -127,6 +127,13 @@ export default function AuthScreen() {
         {mode === 'login' && (<>Não tem conta? <a onClick={() => { setMode('signup'); setError(''); }}>Criar conta</a></>)}
         {mode === 'forgot' && (<>Lembrou a senha? <a onClick={() => { setMode('login'); setError(''); }}>Voltar ao login</a></>)}
       </div>
+      <div className="auth-legal">
+        {mode === 'signup' ? 'Ao criar a conta, você concorda com os ' : ''}
+        <a href="/termos.html" target="_blank" rel="noopener">Termos de uso</a>
+        {mode === 'signup' ? ' e a ' : ' · '}
+        <a href="/privacidade.html" target="_blank" rel="noopener">{mode === 'signup' ? 'Política de privacidade' : 'Privacidade'}</a>
+        {mode === 'signup' ? '.' : ''}
+      </div>
     </div>
   );
 }
