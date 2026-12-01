@@ -5,6 +5,8 @@ import { computeAchievements } from '../../lib/achievements';
 import { sb } from '../../lib/supabaseClient';
 import { getTheme, setTheme } from '../../lib/theme';
 import { downloadBackup } from '../../lib/backup';
+import { forgetEmail } from '../../lib/remember';
+import { isOnline } from '../../lib/offline';
 import { pushSupport, currentSubscription, enablePush, disablePush, sendTestPush } from '../../lib/push';
 
 function emptyDraft(profile) {
@@ -32,6 +34,7 @@ export default function PerfilView({ onNavigate }) {
     }
     setBackingUp(false);
   }
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState(emptyDraft(profile));
   const [pushOn, setPushOn] = useState(false);
@@ -214,6 +217,12 @@ export default function PerfilView({ onNavigate }) {
         <span className="chev">↓</span>
       </button>
 
+      <button className="setting-row link-row" onClick={() => setDeleteOpen(o => !o)} aria-expanded={deleteOpen}>
+        <div><div className="setting-text danger-text">Excluir conta</div><div className="setting-sub">Apaga a conta e todos os seus dados</div></div>
+        <span className="chev">›</span>
+      </button>
+      {deleteOpen && <DeleteAccount onCancel={() => setDeleteOpen(false)} onBackup={handleBackup} backingUp={backingUp} />}
+
       <div className="section-title">Nível</div>
       {levelInfo && (
         <div className="level-card">
@@ -236,6 +245,48 @@ export default function PerfilView({ onNavigate }) {
         <div><div className="setting-text">Conquistas</div><div className="setting-sub">{levelInfo ? `${levelInfo.unlockedCount} de 30 desbloqueadas` : 'Ver todas'}</div></div>
         <span className="chev">›</span>
       </button>
+    </div>
+  );
+}
+
+// Excluir conta (LGPD): apaga a conta e tudo ligado a ela pela função delete_my_account
+// (sql/2026-12-01-excluir-conta.sql). Pede para digitar EXCLUIR, sem janela do navegador.
+function DeleteAccount({ onCancel, onBackup, backingUp }) {
+  const [word, setWord] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const ready = word.trim().toUpperCase() === 'EXCLUIR';
+
+  async function handleDelete() {
+    if (!ready || busy) return;
+    if (!isOnline()) { setError('Para excluir a conta é preciso estar com internet.'); return; }
+    setBusy(true);
+    setError('');
+    const { error: err } = await sb.rpc('delete_my_account');
+    if (err) {
+      setBusy(false);
+      setError('Não deu para excluir a conta agora. Tente de novo em instantes.');
+      return;
+    }
+    forgetEmail();
+    await sb.auth.signOut({ scope: 'local' }); // a conta já não existe: só limpa este aparelho
+  }
+
+  return (
+    <div className="add-form open delete-account">
+      <div className="setting-text">Excluir sua conta?</div>
+      <p className="setting-sub" style={{ margin: '6px 0 10px' }}>
+        Isso apaga para sempre sua conta e tudo o que está nela: hábitos, tarefas, finanças, treinos, metas, diário e lembretes. Não dá para desfazer.
+        Se quiser guardar uma cópia, baixe o backup antes.
+      </p>
+      <button className="link-btn" style={{ marginBottom: 10 }} onClick={onBackup} disabled={backingUp}>{backingUp ? 'Gerando backup…' : 'Baixar backup antes'}</button>
+      <label className="setting-sub" htmlFor="delete-confirm">Para confirmar, digite EXCLUIR</label>
+      <input id="delete-confirm" type="text" autoComplete="off" autoCapitalize="characters" value={word} onChange={e => setWord(e.target.value)} placeholder="EXCLUIR" />
+      {error && <div className="form-hint" role="alert">{error}</div>}
+      <div className="btn-row">
+        <button className="btn ghost" onClick={onCancel} disabled={busy}>Cancelar</button>
+        <button className="btn danger-btn" onClick={handleDelete} disabled={!ready || busy}>{busy ? 'Excluindo…' : 'Excluir conta'}</button>
+      </div>
     </div>
   );
 }

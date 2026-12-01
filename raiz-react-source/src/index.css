@@ -984,3 +984,9 @@ h1.greeting { margin-bottom: 0; }
   .sidebar.collapsed .tab { justify-content: center; padding: 10px 0; }
   .sidebar.collapsed .logout-btn { margin-left: 0; align-self: center; padding: 7px 8px; }
 }
+
+/* Excluir conta (Etapa 7) */
+.danger-text { color: var(--danger); }
+.btn.danger-btn { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn.danger-btn:disabled { opacity: .45; }
+.delete-account { margin-top: 6px; }
