@@ -8,6 +8,16 @@ import { CheckIcon, FlagIcon, PencilIcon, TrashIcon, CalendarIcon, ListIcon, Mor
 import { burstConfetti, playSuccessSound } from '../../lib/effects';
 import { timeToMin } from '../../lib/validate';
 
+// Listas do método Fluxo para tarefas sem data
+const HORIZONS = [
+  { key: 'entrada', label: 'Entrada', hint: 'Anote aqui tudo o que surgir. Depois decida para onde cada tarefa vai.' },
+  { key: 'semana', label: 'Esta semana', hint: 'O que precisa sair até o fim da semana, ainda sem dia marcado.' },
+  { key: 'mes', label: 'Este mês', hint: 'O que precisa sair este mês, sem pressa para esta semana.' },
+  { key: 'nao_urgente', label: 'Não urgente', hint: 'Ideias e coisas sem prazo. Revise de vez em quando.' },
+];
+const horizonOf = (t) => t.horizon || 'entrada';
+const horizonLabel = (k) => (HORIZONS.find(h => h.key === k) || HORIZONS[0]).label;
+
 function formatDateLabel(dateKey) {
   const d = new Date(dateKey + 'T12:00:00');
   const today = todayKey();
@@ -16,7 +26,7 @@ function formatDateLabel(dateKey) {
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
-function TaskForm({ editing, defaultDate, noDateMode, onCancel, onSaved }) {
+function TaskForm({ editing, defaultDate, defaultHorizon, noDateMode, onCancel, onSaved }) {
   const { saveTask, user, refreshTasks } = useAppData();
   const [repeat, setRepeat] = useState('none');
   const [repeatDays, setRepeatDays] = useState(() => [new Date((editing?.date_key || defaultDate || todayKey()) + 'T12:00:00').getDay()]);
@@ -29,6 +39,7 @@ function TaskForm({ editing, defaultDate, noDateMode, onCancel, onSaved }) {
   const [category, setCategory] = useState(editing?.category || 'Geral');
   const [priority, setPriority] = useState(editing?.priority || 'none');
   const [flagged, setFlagged] = useState(editing?.flagged || false);
+  const [horizon, setHorizon] = useState(editing?.horizon || defaultHorizon || 'entrada');
 
   const [saving, setSaving] = useState(false);
   const lock = useRef(false); // trava imediata: cliques no mesmo instante não passam
@@ -69,10 +80,11 @@ function TaskForm({ editing, defaultDate, noDateMode, onCancel, onSaved }) {
           category,
           priority,
           flagged,
+          ...(hasDate ? {} : { horizon }),
         });
       }
     } finally { lock.current = false; setSaving(false); }
-    onSaved(finalDate);
+    onSaved(finalDate, horizon);
   }
 
   return (
@@ -83,6 +95,14 @@ function TaskForm({ editing, defaultDate, noDateMode, onCancel, onSaved }) {
         <input type="checkbox" checked={hasDate} onChange={e => setHasDate(e.target.checked)} />
         <span>Tem data definida</span>
       </label>
+      {!hasDate && (
+        <>
+          <div className="form-label">Lista</div>
+          <select value={horizon} onChange={e => setHorizon(e.target.value)}>
+            {HORIZONS.map(h => <option key={h.key} value={h.key}>{h.label}</option>)}
+          </select>
+        </>
+      )}
       {hasDate && (
         <>
           <div className="two"><input type="date" value={date} onChange={e => setDate(e.target.value)} /></div>
@@ -177,13 +197,23 @@ function SubtaskPanel({ task, subs, onChanged }) {
   );
 }
 
-function RescheduleRow({ task, onReschedule, onCancel }) {
+function MovePanel({ task, allowLists, onToDate, onToList, onCancel }) {
   const [date, setDate] = useState(task.date_key || todayKey());
+  const tomorrow = (() => { const d = new Date(todayKey() + 'T12:00:00'); d.setDate(d.getDate() + 1); return dateToKey(d); })();
   return (
-    <div className="reschedule-row">
-      <input type="date" value={date} onChange={e => setDate(e.target.value)} />
-      <button className="subtask-save-btn" onClick={() => onReschedule(task.id, date)}>Mover</button>
-      <button className="del-btn" aria-label="Cancelar" onClick={onCancel}>×</button>
+    <div className="move-panel">
+      <div className="move-quick">
+        {task.date_key !== todayKey() && <button className="move-chip" onClick={() => onToDate(todayKey())}>Hoje</button>}
+        {task.date_key !== tomorrow && <button className="move-chip" onClick={() => onToDate(tomorrow)}>Amanhã</button>}
+        {allowLists && HORIZONS.filter(h => task.date_key || h.key !== horizonOf(task)).map(h => (
+          <button key={h.key} className="move-chip" onClick={() => onToList(h.key)}>{h.label}</button>
+        ))}
+      </div>
+      <div className="reschedule-row">
+        <input type="date" value={date} onChange={e => setDate(e.target.value)} aria-label="Outra data" />
+        <button className="subtask-save-btn" onClick={() => onToDate(date)}>Mover</button>
+        <button className="del-btn" aria-label="Cancelar" onClick={onCancel}>×</button>
+      </div>
     </div>
   );
 }
@@ -193,7 +223,7 @@ async function stopRecurring(ruleId) {
   await sb.from('tasks').delete().eq('recurring_id', ruleId).eq('done', false).gt('date_key', todayKey());
 }
 
-function TaskRow({ task, subs, rule, showReschedule, onEdit, onChanged }) {
+function TaskRow({ task, subs, rule, showReschedule, showListTag, onEdit, onChanged }) {
   const { toggleTask, deleteTask, rescheduleTask, saveTask } = useAppData();
   const [subOpen, setSubOpen] = useState(false);
   const [rescheduling, setRescheduling] = useState(false);
@@ -211,6 +241,12 @@ function TaskRow({ task, subs, rule, showReschedule, onEdit, onChanged }) {
     setRescheduling(false);
     onChanged({ id, date_key: newDate });
   }
+  async function handleToList(key) {
+    const fields = { date_key: null, start_time: '', end_time: '', horizon: key };
+    await saveTask(task.id, fields);
+    setRescheduling(false);
+    onChanged({ id: task.id, ...fields });
+  }
   async function handleToggleFlag() {
     await saveTask(task.id, { flagged: !task.flagged });
     onChanged({ id: task.id, flagged: !task.flagged });
@@ -227,7 +263,7 @@ function TaskRow({ task, subs, rule, showReschedule, onEdit, onChanged }) {
             <span className="category-tag">{task.category || 'Geral'}</span>{task.title}
           </div>
           <div className="meta">
-            {task.date_key ? `${task.start_time || '--:--'}${task.end_time ? ' - ' + task.end_time : ''}` : 'Sem data'}
+            {task.date_key ? `${task.start_time || '--:--'}${task.end_time ? ' - ' + task.end_time : ''}` : (showListTag ? horizonLabel(horizonOf(task)) : 'Sem data')}
             {subs.length ? ` · ${subsDone}/${subs.length} subtarefas` : ''}
             {rule ? ` · ↻ ${describeRecurrence(rule)}` : ''}
             {task.notes ? ` · ${task.notes}` : ''}
@@ -237,7 +273,7 @@ function TaskRow({ task, subs, rule, showReschedule, onEdit, onChanged }) {
       </div>
       {menuOpen && (
         <div className="row-menu">
-          {!task.done && showReschedule && <button onClick={() => { setRescheduling(o => !o); setMenuOpen(false); }}><CalendarIcon />Reagendar</button>}
+          {!task.done && (showReschedule || !rule) && <button onClick={() => { setRescheduling(o => !o); setMenuOpen(false); }}><CalendarIcon />Mover</button>}
           <button className={task.flagged ? 'on' : ''} onClick={handleToggleFlag}><FlagIcon />{task.flagged ? 'Desafixar' : 'Fixar'}</button>
           <button onClick={() => { setSubOpen(o => !o); setMenuOpen(false); }}><ListIcon />Subtarefas</button>
           <button onClick={() => { setMenuOpen(false); onEdit(task); }}><PencilIcon />Editar</button>
@@ -258,7 +294,7 @@ function TaskRow({ task, subs, rule, showReschedule, onEdit, onChanged }) {
           )}
         </div>
       )}
-      {rescheduling && <RescheduleRow task={task} onReschedule={handleReschedule} onCancel={() => setRescheduling(false)} />}
+      {rescheduling && <MovePanel task={task} allowLists={!rule} onToDate={d => handleReschedule(task.id, d)} onToList={handleToList} onCancel={() => setRescheduling(false)} />}
       {subOpen && <SubtaskPanel task={task} subs={subs} onChanged={onChanged} />}
     </>
   );
@@ -267,6 +303,7 @@ function TaskRow({ task, subs, rule, showReschedule, onEdit, onChanged }) {
 export default function RotinaView({ startNew = false }) {
   const { user } = useAppData();
   const [noDateMode, setNoDateMode] = useState(false);
+  const [horizon, setHorizon] = useState('entrada');
   const [recMode, setRecMode] = useState(false);
   const [rules, setRules] = useState([]);
   const rulesById = useMemo(() => Object.fromEntries(rules.map(r => [r.id, r])), [rules]);
@@ -343,13 +380,19 @@ export default function RotinaView({ startNew = false }) {
   function goToday() { setNoDateMode(false); setViewedDate(todayKey()); }
 
   const isToday = !noDateMode && viewedDate === todayKey();
+  const listCounts = useMemo(() => {
+    const c = {}; HORIZONS.forEach(h => { c[h.key] = 0; });
+    if (noDateMode) viewedTasks.forEach(t => { if (!t.done) c[horizonOf(t)] = (c[horizonOf(t)] || 0) + 1; });
+    return c;
+  }, [viewedTasks, noDateMode]);
+  const shownTasks = useMemo(() => (noDateMode ? viewedTasks.filter(t => horizonOf(t) === horizon) : viewedTasks), [viewedTasks, noDateMode, horizon]);
   const nowHHMM = new Date().toTimeString().slice(0, 5);
 
   const groups = useMemo(() => {
     if (noDateMode) {
-      const flagged = viewedTasks.filter(t => t.flagged && !t.done);
-      const pending = viewedTasks.filter(t => !t.flagged && !t.done);
-      const done = viewedTasks.filter(t => t.done);
+      const flagged = shownTasks.filter(t => t.flagged && !t.done);
+      const pending = shownTasks.filter(t => !t.flagged && !t.done);
+      const done = shownTasks.filter(t => t.done);
       return { flagged, pending, done, inprogress: [], overdue: [], upcoming: [] };
     }
     if (isToday) {
@@ -363,7 +406,7 @@ export default function RotinaView({ startNew = false }) {
     }
     const pending = viewedTasks.filter(t => !t.done).sort((a, b) => (a.start_time || '99:99').localeCompare(b.start_time || '99:99'));
     return { upcoming: pending, done: viewedTasks.filter(t => t.done), inprogress: [], overdue: [] };
-  }, [viewedTasks, isToday, viewedDate, nowHHMM, noDateMode]);
+  }, [viewedTasks, shownTasks, isToday, viewedDate, nowHHMM, noDateMode]);
 
   const nextTask = isToday ? [...groups.inprogress, ...groups.upcoming][0] : null;
 
@@ -393,9 +436,9 @@ export default function RotinaView({ startNew = false }) {
   function openNew() { setEditing(null); setFormOpen(true); }
   function openEdit(task) { setEditing(task); setFormOpen(true); }
   function closeForm() { setFormOpen(false); setEditing(null); }
-  function afterSave(savedDate) {
+  function afterSave(savedDate, savedHorizon) {
     setFormOpen(false); setEditing(null); setRecMode(false);
-    if (savedDate === null) { setNoDateMode(true); loadNoDate(); }
+    if (savedDate === null) { setNoDateMode(true); setHorizon(savedHorizon || 'entrada'); loadNoDate(); }
     else { setNoDateMode(false); setViewedDate(savedDate); loadDay(savedDate); }
   }
   function chooseMode(m) {
@@ -407,11 +450,11 @@ export default function RotinaView({ startNew = false }) {
 
   return (
     <div className="view active">
-      <div className="section-title">Tarefas <span className="count">{recMode ? `${activeRules.length} recorrentes` : viewedTasks.length}</span></div>
+      <div className="section-title">Tarefas <span className="count">{recMode ? `${activeRules.length} recorrentes` : shownTasks.length}</span></div>
 
       <div className="segmented">
         <button className={`seg-btn ${!noDateMode && !recMode ? 'active' : ''}`} onClick={() => chooseMode('date')}>Por data</button>
-        <button className={`seg-btn ${noDateMode && !recMode ? 'active' : ''}`} onClick={() => chooseMode('nodate')}>Sem data</button>
+        <button className={`seg-btn ${noDateMode && !recMode ? 'active' : ''}`} onClick={() => chooseMode('nodate')}>Listas</button>
         <button className={`seg-btn ${recMode ? 'active' : ''}`} onClick={() => chooseMode('rec')}>Recorrentes</button>
       </div>
 
@@ -449,6 +492,20 @@ export default function RotinaView({ startNew = false }) {
         </div>
       )}
 
+      {noDateMode && (
+        <>
+          <div className="list-chips" role="tablist" aria-label="Listas">
+            {HORIZONS.map(h => (
+              <button key={h.key} role="tab" aria-selected={horizon === h.key}
+                className={`list-chip ${horizon === h.key ? 'on' : ''}`} onClick={() => { setHorizon(h.key); setFormOpen(false); }}>
+                {h.label}{listCounts[h.key] ? <span className="list-chip-count">{listCounts[h.key]}</span> : null}
+              </button>
+            ))}
+          </div>
+          <div className="notif-hint" style={{ marginBottom: 10 }}>{HORIZONS.find(h => h.key === horizon).hint}</div>
+        </>
+      )}
+
       {isToday && nextTask && (
         <div className="next-task-card">
           <div className="next-task-label">Próxima tarefa</div>
@@ -458,10 +515,10 @@ export default function RotinaView({ startNew = false }) {
       )}
 
       {!formOpen && <button className="add-toggle" onClick={openNew}>+ Nova tarefa</button>}
-      {formOpen && <TaskForm editing={editing} defaultDate={viewedDate} noDateMode={noDateMode} onCancel={closeForm} onSaved={afterSave} />}
+      {formOpen && <TaskForm editing={editing} defaultDate={viewedDate} defaultHorizon={horizon} noDateMode={noDateMode} onCancel={closeForm} onSaved={afterSave} />}
 
-      {viewedTasks.length === 0 ? (
-        <div className="empty">Nada por aqui ainda. Adicione uma tarefa acima.</div>
+      {shownTasks.length === 0 ? (
+        <div className="empty">{noDateMode ? `Nada em ${horizonLabel(horizon)}.` : 'Nada por aqui ainda. Adicione uma tarefa acima.'}</div>
       ) : (
         sections.filter(s => groups[s.key] && groups[s.key].length).map(s => (
           <div className="routine-group" key={s.key}>
@@ -469,7 +526,7 @@ export default function RotinaView({ startNew = false }) {
             <div className="routine-group-body">
               {groups[s.key].map(t => (
                 <TaskRow key={t.id} task={t} subs={subtasksByTask[t.id] || []} rule={t.recurring_id ? rulesById[t.recurring_id] : null}
-                  showReschedule={!noDateMode && !isToday} onEdit={openEdit} onChanged={applyChange} />
+                  showReschedule={!noDateMode && !isToday} showListTag={noDateMode} onEdit={openEdit} onChanged={applyChange} />
               ))}
             </div>
           </div>

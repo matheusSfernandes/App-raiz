@@ -362,6 +362,18 @@ button { font-family: inherit; }
   background: var(--surface-2); border-radius: var(--radius-sm);
 }
 .reschedule-row input { flex: 1; margin: 0; padding: 7px 10px; font-size: 13px; }
+.move-panel .reschedule-row { margin: 0 0 8px; }
+.move-quick { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 6px; }
+.move-chip, .list-chip {
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft); border-radius: 999px;
+  padding: 6px 12px; font-size: 13px; font-weight: 500; font-family: inherit; cursor: pointer;
+}
+.move-chip:hover, .list-chip:hover { color: var(--ink); border-color: var(--ink-faint); }
+.list-chips { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 8px; padding-bottom: 2px; scrollbar-width: none; }
+.list-chips::-webkit-scrollbar { display: none; }
+.list-chip { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.list-chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.list-chip-count { font-size: 11.5px; opacity: .75; font-weight: 600; }
 
 .next-task-card { background: var(--accent-soft); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px; }
 .next-task-label { font-size: 12px; color: var(--accent); font-weight: 600; }
