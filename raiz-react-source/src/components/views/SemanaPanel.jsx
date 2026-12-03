@@ -1,12 +1,14 @@
 // Tela Semana (método Fluxo): próximos 7 dias e, embaixo, as listas.
 // Tocar numa tarefa abre "Mover para": um dia da semana ou uma lista.
+// Eventos do Google Agenda aparecem no topo de cada dia (só leitura).
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useAppData } from '../../context/AppDataContext';
 import { sb } from '../../lib/supabaseClient';
 import { todayKey, dateToKey } from '../../lib/helpers';
 import { loadRecurring, materializeRecurring } from '../../lib/recurring';
 import { HORIZONS, horizonOf } from '../../lib/horizons';
-import { CheckIcon } from '../ui/Icons';
+import { CheckIcon, CalendarIcon } from '../ui/Icons';
+import { loadEvents, eventsForDay, CAL_EVENT } from '../../lib/calendar';
 import { burstConfetti, playSuccessSound } from '../../lib/effects';
 
 const WEEKDAY = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -55,6 +57,7 @@ export default function SemanaPanel() {
   const [undated, setUndated] = useState([]);
   const [selected, setSelected] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [events, setEvents] = useState([]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -70,6 +73,15 @@ export default function SemanaPanel() {
   }, [user, days]);
 
   useEffect(() => { load(); }, [load]);
+
+  useEffect(() => {
+    let alive = true;
+    const loadEv = () => loadEvents(user.id, days[0], days[6]).then(list => { if (alive) setEvents(list); });
+    loadEv();
+    window.addEventListener(CAL_EVENT, loadEv);
+    return () => { alive = false; window.removeEventListener(CAL_EVENT, loadEv); };
+  }, [user, days]);
+  const eventsByDay = useMemo(() => Object.fromEntries(days.map(d => [d, eventsForDay(events, d)])), [events, days]);
 
   const byDay = useMemo(() => {
     const m = Object.fromEntries(days.map(d => [d, []]));
@@ -183,6 +195,16 @@ export default function SemanaPanel() {
                 <span>{dayLabel(d)}</span>
                 {pending ? <span className="week-count">{pending}</span> : null}
               </div>
+              {eventsByDay[d].allDay.map(ev => (
+                <div key={`ev-${ev.id}`} className="week-event" title={ev.location || undefined}>
+                  <CalendarIcon /><span className="week-event-title">{ev.title}</span><span className="week-task-time">Dia todo</span>
+                </div>
+              ))}
+              {eventsByDay[d].timed.map(x => (
+                <div key={`ev-${x.ev.id}`} className="week-event" title={x.ev.location || undefined}>
+                  <CalendarIcon /><span className="week-event-title">{x.ev.title}</span><span className="week-task-time">{x.start}</span>
+                </div>
+              ))}
               {list.map(t => <TaskItem key={t.id} task={t} withCheck />)}
               {d >= todayKey() && <QuickAdd placeholder="+ Nova" onAdd={title => addTask(title, { date_key: d })} />}
             </div>

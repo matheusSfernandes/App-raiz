@@ -1,10 +1,13 @@
 // Seu dia (método Fluxo): faixa de horários com as tarefas de hoje que têm hora,
 // linha vermelha do "agora" e, ao lado, as tarefas de hoje sem horário.
+// Eventos do Google Agenda (link iCal) aparecem junto, com outro visual e sem caixa de marcar.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAppData } from '../context/AppDataContext';
 import { timeToMin } from '../lib/validate';
-import { CheckIcon, FlagIcon, ChevronIcon } from './ui/Icons';
+import { CheckIcon, FlagIcon, ChevronIcon, CalendarIcon } from './ui/Icons';
 import { burstConfetti, playSuccessSound } from '../lib/effects';
+import { todayKey } from '../lib/helpers';
+import { loadEvents, eventsForDay, CAL_EVENT } from '../lib/calendar';
 
 const HOUR_PX = 44;
 const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
@@ -14,7 +17,9 @@ function readOpen() { try { return localStorage.getItem(OPEN_KEY) !== '0'; } cat
 const fmt = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}h${String(m % 60).padStart(2, '0')}`;
 
 export default function DayTimeline({ onNavigate }) {
-  const { tasks, toggleTask } = useAppData();
+  const { tasks, toggleTask, user } = useAppData();
+  const [events, setEvents] = useState([]);
+  const dayKey = todayKey();
   const [now, setNow] = useState(nowMin);
   const [open, setOpen] = useState(readOpen);
   const scroller = useRef(null);
@@ -30,6 +35,17 @@ export default function DayTimeline({ onNavigate }) {
     return () => clearInterval(id);
   }, []);
 
+  // eventos da agenda de hoje: ao abrir e quando a sincronização termina
+  useEffect(() => {
+    if (!user) return undefined;
+    let alive = true;
+    const load = () => loadEvents(user.id, dayKey, dayKey).then(list => { if (alive) setEvents(list); });
+    load();
+    window.addEventListener(CAL_EVENT, load);
+    return () => { alive = false; window.removeEventListener(CAL_EVENT, load); };
+  }, [user, dayKey]);
+  const { allDay, timed: timedEvents } = useMemo(() => eventsForDay(events, dayKey), [events, dayKey]);
+
   const { timed, untimed, firstHour, lastHour } = useMemo(() => {
     const timedList = [], untimedList = [];
     tasks.forEach(t => {
@@ -39,6 +55,7 @@ export default function DayTimeline({ onNavigate }) {
       if (e === null || e <= s) e = s + 30;
       timedList.push({ task: t, s, e });
     });
+    timedEvents.forEach(x => timedList.push({ event: x.ev, s: x.s, e: x.e, start: x.start, end: x.end }));
     timedList.sort((a, b) => a.s - b.s || a.e - b.e);
     // tarefas que se sobrepõem dividem a largura em faixas
     const lanesEnd = [];
@@ -62,7 +79,7 @@ export default function DayTimeline({ onNavigate }) {
       firstHour: Math.max(0, Math.min(6, Math.floor(minS / 60))),
       lastHour: Math.min(24, Math.max(23, Math.ceil(maxE / 60))),
     };
-  }, [tasks]);
+  }, [tasks, timedEvents]);
 
   // começa mostrando a hora atual (uma hora antes dela)
   useEffect(() => {
@@ -85,9 +102,9 @@ export default function DayTimeline({ onNavigate }) {
 
   // Resumo mostrado com o cartão recolhido: feitas e a próxima com horário
   const doneCount = tasks.filter(t => t.done).length;
-  const next = timed.find(i => !i.task.done && i.e > now);
-  const summary = !tasks.length ? 'nenhuma tarefa hoje'
-    : `${doneCount} de ${tasks.length} feitas${next ? ` · ${next.s <= now ? 'agora' : `às ${next.task.start_time}`}: ${next.task.title}` : ''}`;
+  const next = timed.find(i => (i.event || !i.task.done) && i.e > now);
+  const nextLabel = next ? ` · ${next.s <= now ? 'agora' : `às ${next.event ? next.start : next.task.start_time}`}: ${(next.event || next.task).title}` : '';
+  const summary = (!tasks.length ? 'nenhuma tarefa hoje' : `${doneCount} de ${tasks.length} feitas`) + nextLabel;
 
   return (
     <div className={`day-tl-card ${open ? '' : 'closed'}`}>
@@ -100,13 +117,29 @@ export default function DayTimeline({ onNavigate }) {
         </button>
         <button className="link-btn" onClick={() => onNavigate?.('rotina')}>Abrir tarefas</button>
       </div>
+      {open && allDay.length > 0 && (
+        <div className="day-tl-allday" aria-label="Eventos de dia inteiro">
+          {allDay.map(ev => (
+            <span key={ev.id} className="cal-chip" title={ev.location || undefined}><CalendarIcon />{ev.title}</span>
+          ))}
+        </div>
+      )}
       {open && <div className="day-tl-body">
         <div className="day-tl-scroll" ref={scroller} aria-label="Agenda de hoje">
           <div className="day-tl-grid" style={{ height: (lastHour - firstHour) * HOUR_PX }}>
             {hours.map(h => (
               <div key={h} className="day-tl-hour" style={{ top: (h - firstHour) * HOUR_PX }}><span>{h}h</span></div>
             ))}
-            {timed.map(({ task, s, e, lane, lanes }) => (
+            {timed.map(({ task, event, s, e, lane, lanes, start, end }) => event ? (
+              <div key={`ev-${event.id}`} className="day-tl-block event" title={event.location || undefined}
+                style={{ top: top(s) + 1, height: Math.max(24, top(e) - top(s) - 2), left: `calc(42px + (100% - 46px) * ${lane / lanes})`, width: `calc((100% - 46px) / ${lanes} - 3px)` }}>
+                <span className="day-tl-evicon"><CalendarIcon /></span>
+                <div className="day-tl-text">
+                  <div className="day-tl-title">{event.title}</div>
+                  {top(e) - top(s) >= 38 && <div className="day-tl-time">{start} - {end}{event.location ? ` · ${event.location}` : ''}</div>}
+                </div>
+              </div>
+            ) : (
               <div key={task.id} className={`day-tl-block ${task.done ? 'done' : ''} ${task.flagged ? 'flag' : ''}`}
                 style={{ top: top(s) + 1, height: Math.max(24, top(e) - top(s) - 2), left: `calc(42px + (100% - 46px) * ${lane / lanes})`, width: `calc((100% - 46px) / ${lanes} - 3px)` }}>
                 <button className={`check small ${task.done ? 'checked' : ''}`} aria-label={task.done ? 'Desmarcar' : 'Concluir'} onClick={ev => toggle(task, ev)}><CheckIcon /></button>

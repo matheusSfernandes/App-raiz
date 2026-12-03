@@ -7,6 +7,7 @@ import { getTheme, setTheme } from '../../lib/theme';
 import { downloadBackup } from '../../lib/backup';
 import { forgetEmail } from '../../lib/remember';
 import { isOnline } from '../../lib/offline';
+import CalendarSettings from '../CalendarSettings';
 import { pushSupport, currentSubscription, enablePush, disablePush, sendTestPush } from '../../lib/push';
 
 function emptyDraft(profile) {
@@ -210,6 +211,9 @@ export default function PerfilView({ onNavigate }) {
         <div><div className="setting-text">Som ao concluir</div><div className="setting-sub">Um toque curto ao marcar algo como feito</div></div>
         <span className={`switch ${soundEnabled ? 'on' : ''}`} />
       </button>
+
+      <div className="section-title">Agenda</div>
+      <CalendarSettings />
 
       <div className="section-title">Seus dados</div>
       <button className="setting-row link-row" onClick={handleBackup} disabled={backingUp}>
