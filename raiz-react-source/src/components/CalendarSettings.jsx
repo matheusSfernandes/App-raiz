@@ -102,7 +102,7 @@ export default function CalendarSettings() {
                 <li>Cole aqui embaixo e toque em <b>Ligar agenda</b>.</li>
               </ol>
             )}
-            <input type="url" inputMode="url" autoComplete="off" spellCheck="false" placeholder="https://calendar.google.com/calendar/ical/…/basic.ics"
+            <input type="url" inputMode="url" autoComplete="off" spellCheck="false" placeholder="Cole aqui o endereço secreto iCal"
               value={url} onChange={e => setUrl(e.target.value)} onKeyDown={e => e.key === 'Enter' && connect()} />
             <div className="cal-note">Esse link é secreto: quem tiver ele vê sua agenda. O Raiz guarda o link protegido, não mostra de volta e só lê os eventos, nunca altera nada no Google.</div>
             <div className="btn-row">
