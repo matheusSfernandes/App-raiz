@@ -96,6 +96,7 @@ Metas grandes divididas em etapas pequenas.
 - **Etapas:** adicionar ("Nova etapa"), marcar, apagar. Quando todas ficam prontas, o app sugere concluir a meta.
 - **Marcar meta como concluída:** grava a data de conclusão; a meta vai para a lista de concluídas (mais recentes primeiro) e sai do resumo do Início. "Reabrir meta" desfaz.
 - **Ordem:** metas em aberto pelo prazo mais próximo; sem prazo ficam no fim.
+- **Lista | Quadro** (Etapa 8, método Fluxo): a escolha fica guardada no aparelho. O Quadro mostra 3 colunas com contador: Não iniciadas, Em andamento e Concluídas (lado a lado no computador, deslizando para o lado no celular). Marcar a primeira etapa leva a meta sozinha para Em andamento. Tocar na meta abre as etapas e o "Mover para" com as outras colunas; meta com etapa feita não volta para Não iniciadas. No quadro, concluir e reabrir ficam no Mover para.
 
 A "Meta em destaque" do Perfil é outra coisa: uma única data com contagem regressiva no Início.
 

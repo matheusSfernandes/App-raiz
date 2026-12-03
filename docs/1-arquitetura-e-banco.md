@@ -120,7 +120,7 @@ Telas com dados próprios (treino, metas, diário, tarefas de outras datas, hist
 | `habits.js` | Regras de hábitos: flexível ou de dias fixos, por quantidade, semana começando no domingo, sequência atual e maior sequência (em dias ou semanas), formatação de quantidade |
 | `recurring.js` | Tarefas recorrentes: se uma regra cai numa data, texto da regra ("Dias úteis", "Todo dia 5") e criação das tarefas do dia |
 | `finance.js` | Categorias de gasto e de entrada, formato em reais, meses (navegar, nomes), totais do mês, gastos por categoria, situação das contas fixas (paga, atrasada, pendente) |
-| `goals.js` | Metas: leitura com etapas, percentual concluído e texto do prazo ("faltam 12 dias", "atrasada há 3 dias") |
+| `goals.js` | Metas: leitura com etapas, percentual concluído, texto do prazo ("faltam 12 dias", "atrasada há 3 dias") e coluna do quadro (`GOAL_STAGES`, `goalStage`, `stageFields`) |
 | `journal.js` | Diário: os 5 humores (Péssimo a Ótimo), leitura por período e gravação de um dia |
 | `push.js` | Lembretes push: verifica suporte, pede permissão, inscreve o aparelho, desliga e envia teste |
 | `achievements.js` | As 30 conquistas, cores das 5 raridades, os 7 níveis e o cálculo de pontos |
@@ -240,7 +240,7 @@ Marcar uma conta como paga cria uma movimentação com `fixed_id`. A situação 
 
 ### 5.6 Metas
 
-**`goals`**: `title`, `notes` (por que importa), `category`, `target_date` (prazo opcional), `done_at` (quando foi concluída).
+**`goals`**: `title`, `notes` (por que importa), `category`, `target_date` (prazo opcional), `done_at` (quando foi concluída), `started_at` (quando passou para Em andamento no quadro; nulo e sem etapa feita = Não iniciada).
 
 **`goal_steps`**: etapas de uma meta: `goal_id`, `title`, `done`, `done_at`, `sort` (ordem). Apagadas junto com a meta. O percentual da meta é etapas feitas sobre o total; sem etapas, é 0 ou 100 conforme `done_at`.
 
@@ -333,6 +333,7 @@ As tabelas base (`profiles`, `habits`, `habit_logs`, `tasks`, `subtasks`, `trans
 | `2026-11-19-financas.sql` | 4 | `fixed_bills`, `transactions.category` e `fixed_id` |
 | `2026-11-19-lembretes-diario.sql` | 5 | Push (`push_subscriptions`, `push_log`, `app_config`, preferências no perfil), diário (`journal_entries`), funções do Vault e agendamento `pg_cron` |
 | `2026-11-20-metas.sql` | 6 | `goals` e `goal_steps` |
+| `2026-12-03-metas-quadro.sql` | 8 | `goals.started_at` (Metas em quadro) |
 
 A Etapa 6 "Funcionar sem internet" não mudou o banco.
 
