@@ -1,0 +1,117 @@
+// Seu dia (método Fluxo): faixa de horários com as tarefas de hoje que têm hora,
+// linha vermelha do "agora" e, ao lado, as tarefas de hoje sem horário.
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useAppData } from '../context/AppDataContext';
+import { timeToMin } from '../lib/validate';
+import { CheckIcon, FlagIcon } from './ui/Icons';
+import { burstConfetti, playSuccessSound } from '../lib/effects';
+
+const HOUR_PX = 44;
+const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+const fmt = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}h${String(m % 60).padStart(2, '0')}`;
+
+export default function DayTimeline({ onNavigate }) {
+  const { tasks, toggleTask } = useAppData();
+  const [now, setNow] = useState(nowMin);
+  const scroller = useRef(null);
+
+  useEffect(() => {
+    const id = setInterval(() => setNow(nowMin()), 30000);
+    return () => clearInterval(id);
+  }, []);
+
+  const { timed, untimed, firstHour, lastHour } = useMemo(() => {
+    const timedList = [], untimedList = [];
+    tasks.forEach(t => {
+      const s = timeToMin(t.start_time);
+      if (s === null) { untimedList.push(t); return; }
+      let e = timeToMin(t.end_time);
+      if (e === null || e <= s) e = s + 30;
+      timedList.push({ task: t, s, e });
+    });
+    timedList.sort((a, b) => a.s - b.s || a.e - b.e);
+    // tarefas que se sobrepõem dividem a largura em faixas
+    const lanesEnd = [];
+    let group = [];
+    let groupEnd = -1;
+    const flush = () => { const n = Math.max(1, ...group.map(g => g.lane + 1)); group.forEach(g => { g.lanes = n; }); group = []; };
+    timedList.forEach(item => {
+      if (item.s >= groupEnd && group.length) { flush(); lanesEnd.length = 0; }
+      let lane = lanesEnd.findIndex(end => end <= item.s);
+      if (lane === -1) { lane = lanesEnd.length; lanesEnd.push(item.e); } else lanesEnd[lane] = item.e;
+      item.lane = lane;
+      group.push(item);
+      groupEnd = Math.max(groupEnd, item.e);
+    });
+    if (group.length) flush();
+    untimedList.sort((a, b) => (a.done - b.done) || (b.flagged - a.flagged));
+    const minS = timedList.length ? Math.min(...timedList.map(i => i.s)) : 7 * 60;
+    const maxE = timedList.length ? Math.max(...timedList.map(i => i.e)) : 22 * 60;
+    return {
+      timed: timedList, untimed: untimedList,
+      firstHour: Math.max(0, Math.min(6, Math.floor(minS / 60))),
+      lastHour: Math.min(24, Math.max(23, Math.ceil(maxE / 60))),
+    };
+  }, [tasks]);
+
+  // começa mostrando a hora atual (uma hora antes dela)
+  useEffect(() => {
+    const el = scroller.current;
+    if (el) el.scrollTop = Math.max(0, ((now - 60) / 60 - firstHour) * HOUR_PX);
+    // só ao abrir: depois a pessoa rola à vontade
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [firstHour]);
+
+  async function toggle(task, evt) {
+    const rect = evt.currentTarget.getBoundingClientRect();
+    const done = await toggleTask(task);
+    if (done) { burstConfetti(rect.x, rect.y); playSuccessSound(); }
+  }
+
+  const hours = [];
+  for (let h = firstHour; h < lastHour; h++) hours.push(h);
+  const top = (m) => (m / 60 - firstHour) * HOUR_PX;
+  const showNow = now >= firstHour * 60 && now < lastHour * 60;
+
+  return (
+    <div className="day-tl-card">
+      <div className="day-tl-head">
+        <span>Seu dia</span>
+        <button className="link-btn" onClick={() => onNavigate?.('rotina')}>Abrir tarefas</button>
+      </div>
+      <div className="day-tl-body">
+        <div className="day-tl-scroll" ref={scroller} aria-label="Agenda de hoje">
+          <div className="day-tl-grid" style={{ height: (lastHour - firstHour) * HOUR_PX }}>
+            {hours.map(h => (
+              <div key={h} className="day-tl-hour" style={{ top: (h - firstHour) * HOUR_PX }}><span>{h}h</span></div>
+            ))}
+            {timed.map(({ task, s, e, lane, lanes }) => (
+              <div key={task.id} className={`day-tl-block ${task.done ? 'done' : ''} ${task.flagged ? 'flag' : ''}`}
+                style={{ top: top(s) + 1, height: Math.max(24, top(e) - top(s) - 2), left: `calc(42px + (100% - 46px) * ${lane / lanes})`, width: `calc((100% - 46px) / ${lanes} - 3px)` }}>
+                <button className={`check small ${task.done ? 'checked' : ''}`} aria-label={task.done ? 'Desmarcar' : 'Concluir'} onClick={ev => toggle(task, ev)}><CheckIcon /></button>
+                <div className="day-tl-text">
+                  <div className="day-tl-title">{task.flagged && <FlagIcon />}{task.title}</div>
+                  {top(e) - top(s) >= 38 && <div className="day-tl-time">{task.start_time}{task.end_time ? ` - ${task.end_time}` : ''}</div>}
+                </div>
+              </div>
+            ))}
+            {showNow && (
+              <div className="day-tl-now" style={{ top: top(now) }}><span>{fmt(now)}</span></div>
+            )}
+          </div>
+        </div>
+        <div className="day-tl-list" aria-label="Tarefas de hoje sem horário">
+          <div className="day-tl-list-title">Sem horário</div>
+          {untimed.length === 0 ? (
+            <div className="day-tl-empty">{tasks.length ? 'Todas as tarefas de hoje têm horário.' : 'Nenhuma tarefa para hoje. Puxe da Semana ou das Listas.'}</div>
+          ) : untimed.map(t => (
+            <div key={t.id} className={`day-tl-item ${t.done ? 'done' : ''}`}>
+              <button className={`check small ${t.done ? 'checked' : ''}`} aria-label={t.done ? 'Desmarcar' : 'Concluir'} onClick={ev => toggle(t, ev)}><CheckIcon /></button>
+              <span className="day-tl-item-title">{t.flagged && <FlagIcon />}{t.title}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

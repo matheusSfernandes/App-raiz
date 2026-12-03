@@ -6,6 +6,7 @@ import { countsOnDay } from '../../lib/habits';
 import { moneyFit } from '../../lib/finance';
 import JournalCard from '../JournalCard';
 import WelcomeGuide from '../WelcomeGuide';
+import DayTimeline from '../DayTimeline';
 import { loadGoals, goalProgress, deadlineLabel } from '../../lib/goals';
 
 function GoalCard({ profile }) {
@@ -122,6 +123,7 @@ export default function InicioView({ onNavigate }) {
       <WelcomeGuide onNavigate={onNavigate} />
       <GoalCard profile={profile} />
       <TodayCard habits={habits} tasks={tasks} />
+      <DayTimeline onNavigate={onNavigate} />
       <div className="stat-grid">
         <div className="stat-card"><div className="k">{habitsDone}/{habitsToday.length}</div><div className="l">Hábitos hoje</div></div>
         <div className="stat-card"><div className="k">{tasksDone}/{tasks.length}</div><div className="l">Tarefas hoje</div></div>
