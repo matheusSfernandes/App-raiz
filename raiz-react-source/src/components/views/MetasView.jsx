@@ -165,7 +165,7 @@ function GoalCard({ goal, open, onToggleOpen, onChanged, onEdit, board }) {
           <div className="goal-add-step">
             <input type="text" placeholder="Nova etapa" value={newStep} maxLength={120}
               onChange={e => setNewStep(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') addStep(); }} />
-            <button className="btn" onClick={addStep} disabled={!newStep.trim()}>Adicionar</button>
+            <button className="btn" onClick={addStep} disabled={!newStep.trim()} aria-label="Adicionar etapa">{board ? '+' : 'Adicionar'}</button>
           </div>
           {board && targets.length > 0 && (
             <div className="move-quick week-move">
@@ -176,7 +176,8 @@ function GoalCard({ goal, open, onToggleOpen, onChanged, onEdit, board }) {
             </div>
           )}
           <div className="goal-actions">
-            <button className={`btn ${finished ? 'ghost' : ''}`} onClick={toggleFinished}>{finished ? 'Reabrir meta' : 'Marcar meta como concluída'}</button>
+            {/* No quadro, concluir e reabrir ficam no Mover para */}
+            {!board && <button className={`btn ${finished ? 'ghost' : ''}`} onClick={toggleFinished}>{finished ? 'Reabrir meta' : 'Marcar meta como concluída'}</button>}
             <button className="icon-btn" onClick={onEdit} aria-label="Editar meta"><PencilIcon /></button>
             <button className="icon-btn" onClick={removeGoal} aria-label="Excluir meta"><TrashIcon /></button>
           </div>

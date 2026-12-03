@@ -1091,3 +1091,6 @@ a.setting-row { text-decoration: none; color: inherit; }
   .goal-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; margin: 0 0 16px; padding: 0; }
   .goal-col { flex: none; }
 }
+.goal-col .goal-body { padding: 8px 12px 10px; }
+.goal-col .goal-add-step .btn { padding: 0 12px; font-size: 18px; }
+.goal-col .goal-actions { justify-content: flex-end; }
