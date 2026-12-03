@@ -1070,3 +1070,24 @@ a.setting-row { text-decoration: none; color: inherit; }
 .day-tl-item-title { font-size: 14px; display: flex; gap: 5px; align-items: center; min-width: 0; overflow-wrap: anywhere; }
 .day-tl-item.done .day-tl-item-title { text-decoration: line-through; color: var(--ink-faint); }
 .day-tl-empty { font-size: 13px; color: var(--ink-soft); }
+
+/* Metas em quadro (método Fluxo, passo 4) */
+.goal-board {
+  display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px 16px; padding: 0 20px 6px; scroll-padding: 0 20px;
+  -webkit-overflow-scrolling: touch;
+}
+.goal-col {
+  flex: 0 0 86%; scroll-snap-align: start; background: var(--surface-2); border-radius: var(--radius); padding: 10px;
+  min-width: 0; align-self: flex-start;
+}
+.goal-col .week-day-head { padding: 2px 4px; }
+.goal-col.doing .week-day-head { color: var(--accent); }
+.goal-col .week-count { background: var(--surface); }
+.goal-col .goal-item { box-shadow: none; margin-bottom: 8px; }
+.goal-col .goal-head { padding: 12px; }
+.goal-col .goal-title { font-size: 14px; }
+.goal-col-empty { font-size: 12.5px; color: var(--ink-faint); padding: 6px 4px 10px; }
+@media (min-width: 700px) {
+  .goal-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; margin: 0 0 16px; padding: 0; }
+  .goal-col { flex: none; }
+}

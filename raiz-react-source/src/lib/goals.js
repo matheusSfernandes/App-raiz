@@ -26,3 +26,25 @@ export function deadlineLabel(g) {
   if (days < 0) return { text: `atrasada há ${-days} ${days === -1 ? 'dia' : 'dias'}`, late: true };
   return { text: `faltam ${days} ${days === 1 ? 'dia' : 'dias'}`, late: false };
 }
+
+// Quadro (Etapa 8, passo 4): em que coluna a meta fica
+// Concluída = done_at; Em andamento = started_at ou alguma etapa feita; senão Não iniciada
+export const GOAL_STAGES = [
+  { key: 'todo', label: 'Não iniciadas' },
+  { key: 'doing', label: 'Em andamento' },
+  { key: 'done', label: 'Concluídas' },
+];
+
+export function goalStage(g) {
+  if (g.done_at) return 'done';
+  if (g.started_at || g.steps.some(s => s.done)) return 'doing';
+  return 'todo';
+}
+
+// Campos a gravar para mover a meta para uma coluna
+export function stageFields(g, stage) {
+  const now = new Date().toISOString();
+  if (stage === 'done') return { done_at: now, started_at: g.started_at || now };
+  if (stage === 'doing') return { done_at: null, started_at: g.started_at || now };
+  return { done_at: null, started_at: null };
+}

@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAppData } from '../../context/AppDataContext';
 import { sb } from '../../lib/supabaseClient';
 import { CATEGORIES, AREA_COLORS } from '../../lib/helpers';
-import { loadGoals, goalProgress, deadlineLabel } from '../../lib/goals';
+import { loadGoals, goalProgress, deadlineLabel, GOAL_STAGES, goalStage, stageFields } from '../../lib/goals';
 import { CheckIcon, PencilIcon, TrashIcon } from '../ui/Icons';
 import { burstConfetti, playSuccessSound } from '../../lib/effects';
 
@@ -63,7 +63,7 @@ function GoalForm({ editing, onCancel, onSaved }) {
   );
 }
 
-function GoalCard({ goal, open, onToggleOpen, onChanged, onEdit }) {
+function GoalCard({ goal, open, onToggleOpen, onChanged, onEdit, board }) {
   const { user, showToast } = useAppData();
   const [newStep, setNewStep] = useState('');
   const { total, done, pct } = goalProgress(goal);
@@ -75,6 +75,8 @@ function GoalCard({ goal, open, onToggleOpen, onChanged, onEdit }) {
     const nowDone = !step.done;
     const r = e.currentTarget.getBoundingClientRect();
     await sb.from('goal_steps').update({ done: nowDone, done_at: nowDone ? new Date().toISOString() : null }).eq('id', step.id);
+    // Primeira etapa feita: a meta passa para Em andamento
+    if (nowDone && !goal.started_at) await sb.from('goals').update({ started_at: new Date().toISOString() }).eq('id', goal.id);
     if (nowDone) {
       playSuccessSound();
       if (done + 1 === total && !finished) {
@@ -102,7 +104,7 @@ function GoalCard({ goal, open, onToggleOpen, onChanged, onEdit }) {
   async function toggleFinished(e) {
     const value = finished ? null : new Date().toISOString();
     const r = e.currentTarget.getBoundingClientRect();
-    await sb.from('goals').update({ done_at: value }).eq('id', goal.id);
+    await sb.from('goals').update(stageFields(goal, finished ? 'doing' : 'done')).eq('id', goal.id);
     if (!finished) {
       burstConfetti(r.left + r.width / 2, r.top);
       playSuccessSound();
@@ -110,6 +112,22 @@ function GoalCard({ goal, open, onToggleOpen, onChanged, onEdit }) {
     }
     onChanged();
   }
+
+  async function moveTo(stage, e) {
+    const r = e.currentTarget.getBoundingClientRect();
+    await sb.from('goals').update(stageFields(goal, stage)).eq('id', goal.id);
+    if (stage === 'done') {
+      burstConfetti(r.left + r.width / 2, r.top);
+      playSuccessSound();
+      showToast('Meta concluída!');
+    }
+    onChanged();
+  }
+
+  const stage = goalStage(goal);
+  const hasDoneStep = goal.steps.some(s => s.done);
+  // Com etapa feita a meta já está em andamento; para voltar a Não iniciadas, desmarque as etapas
+  const targets = GOAL_STAGES.filter(st => st.key !== stage && !(st.key === 'todo' && hasDoneStep));
 
   async function removeGoal() {
     if (!window.confirm(`Excluir a meta "${goal.title}" e as etapas dela?`)) return;
@@ -149,6 +167,14 @@ function GoalCard({ goal, open, onToggleOpen, onChanged, onEdit }) {
               onChange={e => setNewStep(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') addStep(); }} />
             <button className="btn" onClick={addStep} disabled={!newStep.trim()}>Adicionar</button>
           </div>
+          {board && targets.length > 0 && (
+            <div className="move-quick week-move">
+              <span className="week-move-label">Mover para</span>
+              {targets.map(st => (
+                <button key={st.key} className="move-chip" onClick={e => moveTo(st.key, e)}>{st.label}</button>
+              ))}
+            </div>
+          )}
           <div className="goal-actions">
             <button className={`btn ${finished ? 'ghost' : ''}`} onClick={toggleFinished}>{finished ? 'Reabrir meta' : 'Marcar meta como concluída'}</button>
             <button className="icon-btn" onClick={onEdit} aria-label="Editar meta"><PencilIcon /></button>
@@ -160,6 +186,9 @@ function GoalCard({ goal, open, onToggleOpen, onChanged, onEdit }) {
   );
 }
 
+const VIEW_KEY = 'raiz-metas-view';
+function readView() { try { return localStorage.getItem(VIEW_KEY) === 'board' ? 'board' : 'list'; } catch { return 'list'; } }
+
 export default function MetasView() {
   const { user } = useAppData();
   const [goals, setGoals] = useState(null);
@@ -167,43 +196,70 @@ export default function MetasView() {
   const [editing, setEditing] = useState(null);
   const [openId, setOpenId] = useState(null);
   const [showDone, setShowDone] = useState(false);
+  const [view, setView] = useState(readView);
 
   const reload = useCallback(() => loadGoals(user.id).then(setGoals), [user.id]);
   useEffect(() => { reload(); }, [reload]);
 
+  function chooseView(v) {
+    setView(v);
+    try { localStorage.setItem(VIEW_KEY, v); } catch { /* sem armazenamento */ }
+  }
+
   if (!goals) return <div className="view active"><div className="empty">Carregando metas...</div></div>;
 
-  const active = goals.filter(g => !g.done_at).sort((a, b) => (a.target_date || '9999').localeCompare(b.target_date || '9999'));
+  const byDeadline = (a, b) => (a.target_date || '9999').localeCompare(b.target_date || '9999');
+  const active = goals.filter(g => !g.done_at).sort(byDeadline);
   const finished = goals.filter(g => g.done_at).sort((a, b) => b.done_at.localeCompare(a.done_at));
 
   function closeForm() { setFormOpen(false); setEditing(null); }
+  const card = (g, extra = {}) => (
+    <GoalCard key={g.id} goal={g} open={openId === g.id} onToggleOpen={() => setOpenId(openId === g.id ? null : g.id)}
+      onChanged={reload} onEdit={() => { setEditing(g); setFormOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }} {...extra} />
+  );
 
   return (
     <div className="view active">
-      <div className="section-title">Metas <span className="count">{active.length} em andamento</span></div>
+      <div className="section-title">Metas <span className="count">{active.length} em aberto</span></div>
+
+      <div className="segmented">
+        <button className={`seg-btn ${view === 'list' ? 'active' : ''}`} onClick={() => chooseView('list')}>Lista</button>
+        <button className={`seg-btn ${view === 'board' ? 'active' : ''}`} onClick={() => chooseView('board')}>Quadro</button>
+      </div>
 
       {(formOpen || editing) && (
         <GoalForm key={editing?.id || 'new'} editing={editing} onCancel={closeForm} onSaved={() => { closeForm(); reload(); }} />
       )}
       {!formOpen && !editing && <button className="add-toggle" onClick={() => setFormOpen(true)}>+ Nova meta</button>}
 
-      {active.length === 0 && !formOpen && (
-        <div className="empty">Uma meta grande fica mais fácil em etapas pequenas. Crie a primeira e divida em passos.</div>
-      )}
-      {active.map(g => (
-        <GoalCard key={g.id} goal={g} open={openId === g.id} onToggleOpen={() => setOpenId(openId === g.id ? null : g.id)}
-          onChanged={reload} onEdit={() => { setEditing(g); setFormOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />
-      ))}
-
-      {finished.length > 0 && (
+      {view === 'board' ? (
+        <div className="goal-board">
+          {GOAL_STAGES.map(st => {
+            const list = st.key === 'done' ? finished : active.filter(g => goalStage(g) === st.key);
+            return (
+              <section key={st.key} className={`goal-col ${st.key}`}>
+                <div className="week-day-head">{st.label}<span className="week-count">{list.length}</span></div>
+                {list.length === 0 && <div className="goal-col-empty">{st.key === 'todo' ? 'Nada esperando.' : st.key === 'doing' ? 'Toque numa meta e mova para cá.' : 'Nenhuma ainda.'}</div>}
+                {list.map(g => card(g, { board: true }))}
+              </section>
+            );
+          })}
+        </div>
+      ) : (
         <>
-          <button className="goal-done-toggle" onClick={() => setShowDone(!showDone)}>
-            {showDone ? 'Ocultar' : 'Ver'} concluídas ({finished.length})
-          </button>
-          {showDone && finished.map(g => (
-            <GoalCard key={g.id} goal={g} open={openId === g.id} onToggleOpen={() => setOpenId(openId === g.id ? null : g.id)}
-              onChanged={reload} onEdit={() => { setEditing(g); setFormOpen(false); }} />
-          ))}
+          {active.length === 0 && !formOpen && (
+            <div className="empty">Uma meta grande fica mais fácil em etapas pequenas. Crie a primeira e divida em passos.</div>
+          )}
+          {active.map(g => card(g))}
+
+          {finished.length > 0 && (
+            <>
+              <button className="goal-done-toggle" onClick={() => setShowDone(!showDone)}>
+                {showDone ? 'Ocultar' : 'Ver'} concluídas ({finished.length})
+              </button>
+              {showDone && finished.map(g => card(g))}
+            </>
+          )}
         </>
       )}
     </div>
