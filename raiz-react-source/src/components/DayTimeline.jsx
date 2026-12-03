@@ -3,17 +3,27 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAppData } from '../context/AppDataContext';
 import { timeToMin } from '../lib/validate';
-import { CheckIcon, FlagIcon } from './ui/Icons';
+import { CheckIcon, FlagIcon, ChevronIcon } from './ui/Icons';
 import { burstConfetti, playSuccessSound } from '../lib/effects';
 
 const HOUR_PX = 44;
 const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+// Recolher e expandir o cartão: a escolha fica guardada no aparelho
+const OPEN_KEY = 'raiz-seu-dia-aberto';
+function readOpen() { try { return localStorage.getItem(OPEN_KEY) !== '0'; } catch { return true; } }
 const fmt = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}h${String(m % 60).padStart(2, '0')}`;
 
 export default function DayTimeline({ onNavigate }) {
   const { tasks, toggleTask } = useAppData();
   const [now, setNow] = useState(nowMin);
+  const [open, setOpen] = useState(readOpen);
   const scroller = useRef(null);
+
+  function toggleOpen() {
+    const v = !open;
+    setOpen(v);
+    try { localStorage.setItem(OPEN_KEY, v ? '1' : '0'); } catch { /* sem armazenamento */ }
+  }
 
   useEffect(() => {
     const id = setInterval(() => setNow(nowMin()), 30000);
@@ -60,7 +70,7 @@ export default function DayTimeline({ onNavigate }) {
     if (el) el.scrollTop = Math.max(0, ((now - 60) / 60 - firstHour) * HOUR_PX);
     // só ao abrir: depois a pessoa rola à vontade
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [firstHour]);
+  }, [firstHour, open]);
 
   async function toggle(task, evt) {
     const rect = evt.currentTarget.getBoundingClientRect();
@@ -73,13 +83,24 @@ export default function DayTimeline({ onNavigate }) {
   const top = (m) => (m / 60 - firstHour) * HOUR_PX;
   const showNow = now >= firstHour * 60 && now < lastHour * 60;
 
+  // Resumo mostrado com o cartão recolhido: feitas e a próxima com horário
+  const doneCount = tasks.filter(t => t.done).length;
+  const next = timed.find(i => !i.task.done && i.e > now);
+  const summary = !tasks.length ? 'nenhuma tarefa hoje'
+    : `${doneCount} de ${tasks.length} feitas${next ? ` · ${next.s <= now ? 'agora' : `às ${next.task.start_time}`}: ${next.task.title}` : ''}`;
+
   return (
-    <div className="day-tl-card">
+    <div className={`day-tl-card ${open ? '' : 'closed'}`}>
       <div className="day-tl-head">
-        <span>Seu dia</span>
+        <button className="day-tl-toggle" onClick={toggleOpen} aria-expanded={open}
+          aria-label={open ? 'Recolher Seu dia' : 'Expandir Seu dia'}>
+          <span className="day-tl-chev"><ChevronIcon /></span>
+          <span>Seu dia</span>
+          {!open && <span className="day-tl-summary">{summary}</span>}
+        </button>
         <button className="link-btn" onClick={() => onNavigate?.('rotina')}>Abrir tarefas</button>
       </div>
-      <div className="day-tl-body">
+      {open && <div className="day-tl-body">
         <div className="day-tl-scroll" ref={scroller} aria-label="Agenda de hoje">
           <div className="day-tl-grid" style={{ height: (lastHour - firstHour) * HOUR_PX }}>
             {hours.map(h => (
@@ -111,7 +132,7 @@ export default function DayTimeline({ onNavigate }) {
             </div>
           ))}
         </div>
-      </div>
+      </div>}
     </div>
   );
 }

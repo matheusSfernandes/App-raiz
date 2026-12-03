@@ -1094,3 +1094,18 @@ a.setting-row { text-decoration: none; color: inherit; }
 .goal-col .goal-body { padding: 8px 12px 10px; }
 .goal-col .goal-add-step .btn { padding: 0 12px; font-size: 18px; }
 .goal-col .goal-actions { justify-content: flex-end; }
+
+/* Seu dia: recolher e expandir */
+.day-tl-head { gap: 10px; }
+.day-tl-card.closed .day-tl-head { margin-bottom: 0; }
+.day-tl-toggle {
+  display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; min-height: 36px; background: none; border: 0; padding: 0;
+  font: inherit; font-weight: 600; font-size: 15px; color: var(--ink); cursor: pointer; text-align: left;
+}
+.day-tl-chev { display: inline-flex; color: var(--ink-soft); transition: transform .2s ease; flex-shrink: 0; }
+.day-tl-chev svg { width: 18px; height: 18px; }
+.day-tl-card.closed .day-tl-chev { transform: rotate(-90deg); }
+.day-tl-summary { font-size: 13px; font-weight: 400; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.day-tl-head .link-btn { flex-shrink: 0; }
+@media (max-width: 699px) { .day-tl-scroll { max-height: 250px; } }
+@media (pointer: coarse) { .day-tl-toggle { min-height: 44px; } }
