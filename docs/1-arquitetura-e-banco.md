@@ -267,7 +267,16 @@ A meta em destaque do Perfil (`profiles.goal_label` e `goal_date`) continua exis
 | `push_log` | Lembretes já enviados (`user_id` + `ref_key`), para não mandar duas vezes. Limpo após 30 dias |
 | `app_config` | Configuração pública. Hoje guarda só `vapid_public`, a chave pública que o aparelho usa para se inscrever |
 
-### 5.10 Tabela antiga
+### 5.10 Google Agenda (link iCal, só leitura)
+
+| Tabela | Conteúdo |
+|---|---|
+| `calendar_feeds` | Um registro por pessoa: o endereço secreto iCal (`ics_url`), `last_sync`, `last_error`, `event_count`, `pending_req` (download em andamento) e `requested_at`. **Sem nenhuma permissão para o app:** só funções do banco e a função `sync-calendar` mexem nela, então o link nunca volta para o navegador |
+| `calendar_events` | Eventos copiados da agenda: `title`, `location`, `all_day`, `starts_at`/`ends_at` (com horário) ou `day_start`/`day_end` (dia inteiro, fim exclusivo). O app só lê os próprios eventos (RLS) |
+
+Funções usadas pelo app: `raiz_calendar_set(url)`, `raiz_calendar_remove()`, `raiz_calendar_status()` (só o status, nunca o link) e `raiz_calendar_request()` (sincronizar agora, no máximo a cada 20 s).
+
+### 5.11 Tabela antiga
 
 **`reminders`**: era da antiga aba Lembretes, que foi unida às Tarefas. O código atual não lê nem grava nela. Pode ser apagada no futuro, depois de conferir que não há dados úteis.
 
@@ -321,6 +330,14 @@ Limitações conhecidas: o backup .xlsx, os lembretes push e o teste de push pre
 
 Situação: publicado em 20/11/2026, com 13 cenários da camada testados; teste no iPhone em modo avião aprovado em 21/11/2026.
 
+## 7.1 Google Agenda (link iCal)
+
+1. Em Perfil > Agenda, a pessoa cola o "Endereço secreto no formato iCal". `raiz_calendar_set` grava o link e já pede o primeiro download.
+2. **Quem baixa é o banco** (`pg_net`, função `raiz_calendar_request_for`): o Google responde erro 429 aos downloads feitos pelas Edge Functions, mas aceita os do banco.
+3. **Agendamento em dois tempos:** o job `raiz-fetch-calendar` (minutos 0, 15, 30 e 45) pede o download de todas as agendas; o job `raiz-sync-calendar` (2 minutos depois) chama a função `sync-calendar` com o segredo do agendamento.
+4. **Função `sync-calendar`** (`supabase/functions/sync-calendar/`): lê a resposta guardada pelo banco (`raiz_calendar_response`, só chave de serviço), interpreta o iCal com a biblioteca ical.js (eventos repetidos, exceções e fusos) e grava a janela de 7 dias para trás a 60 dias para frente em `calendar_events`, trocando os eventos anteriores. Erros viram uma mensagem amigável em `last_error`.
+5. **No app** (`lib/calendar.js`): "Sincronizar agora" pede o download e chama a função até os eventos chegarem. Seu dia e Semana leem `calendar_events` e mostram os eventos em azul, sem caixa de marcar; eventos de dia inteiro aparecem como etiquetas.
+
 ## 9. Histórico das mudanças de banco
 
 As tabelas base (`profiles`, `habits`, `habit_logs`, `tasks`, `subtasks`, `transactions`, `reminders`) foram criadas antes da pasta `sql/` existir, direto no editor SQL do Supabase. Desde a Etapa 1, cada mudança fica registrada:
@@ -334,6 +351,7 @@ As tabelas base (`profiles`, `habits`, `habit_logs`, `tasks`, `subtasks`, `trans
 | `2026-11-19-lembretes-diario.sql` | 5 | Push (`push_subscriptions`, `push_log`, `app_config`, preferências no perfil), diário (`journal_entries`), funções do Vault e agendamento `pg_cron` |
 | `2026-11-20-metas.sql` | 6 | `goals` e `goal_steps` |
 | `2026-12-03-metas-quadro.sql` | 8 | `goals.started_at` (Metas em quadro) |
+| `2026-12-03-google-agenda.sql` | 8 | Google Agenda pelo link iCal: `calendar_feeds`, `calendar_events`, funções `raiz_calendar_*` e jobs `raiz-fetch-calendar` e `raiz-sync-calendar` |
 
 A Etapa 6 "Funcionar sem internet" não mudou o banco.
 

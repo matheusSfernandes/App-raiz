@@ -300,12 +300,12 @@ button { font-family: inherit; }
   padding: 14px; margin-bottom: 16px; display: none; box-shadow: var(--shadow);
 }
 .add-form.open { display: block; }
-.add-form input, .add-form select, .profile-field input, .reschedule-row input {
+.add-form input, .add-form select, .profile-field input, .reschedule-row input, .cal-form input {
   width: 100%; border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px;
   font-size: 14px; font-family: inherit; margin-bottom: 8px; background: var(--bg); color: var(--ink);
   transition: border-color .15s ease, box-shadow .15s ease;
 }
-.add-form input:focus, .add-form select:focus, .profile-field input:focus, .reschedule-row input:focus {
+.add-form input:focus, .add-form select:focus, .profile-field input:focus, .reschedule-row input:focus, .cal-form input:focus {
   outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
 }
 .add-form input::placeholder, .profile-field input::placeholder { color: var(--ink-faint); }

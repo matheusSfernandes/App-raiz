@@ -172,6 +172,7 @@ Pomodoro: **Foco de 25 minutos** e **Pausa de 5 minutos**, com anel de tempo e o
 - **Aparência:** Claro, Escuro ou Automático (segue o celular ou computador).
 - **Lembretes no celular:** liga ou desliga o push neste aparelho; escolhe os tipos (Hábitos, no horário de cada hábito; Tarefas, na hora de início; Revisão da semana, domingo às 19h); "Enviar lembrete de teste". No iPhone fora da tela inicial, explica que é preciso instalar o app primeiro.
 - **Som ao concluir:** liga ou desliga o toque curto (guardado no aparelho).
+- **Agenda > Google Agenda** (`CalendarSettings.jsx`): passo a passo para achar o endereço secreto iCal, campo para colar, status (última atualização, quantidade de eventos ou erro), "Sincronizar agora", "Trocar link" e "Desligar". O link nunca aparece de volta. Os eventos aparecem no Seu dia (Início) e na Semana (Rotina), em azul e sem caixa de marcar.
 - **Seus dados:** baixa a planilha .xlsx de backup com hábitos, tarefas, recorrentes, finanças, contas fixas, diário, metas e treinos (uma aba por tabela).
 
 Tabelas: `profiles`, `push_subscriptions`; para conquistas e backup, lê as demais.
