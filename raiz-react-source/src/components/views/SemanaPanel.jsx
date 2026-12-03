@@ -1,0 +1,209 @@
+// Tela Semana (método Fluxo): próximos 7 dias e, embaixo, as listas.
+// Tocar numa tarefa abre "Mover para": um dia da semana ou uma lista.
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useAppData } from '../../context/AppDataContext';
+import { sb } from '../../lib/supabaseClient';
+import { todayKey, dateToKey } from '../../lib/helpers';
+import { loadRecurring, materializeRecurring } from '../../lib/recurring';
+import { HORIZONS, horizonOf } from '../../lib/horizons';
+import { CheckIcon } from '../ui/Icons';
+import { burstConfetti, playSuccessSound } from '../../lib/effects';
+
+const WEEKDAY = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+function addDays(key, n) {
+  const d = new Date(key + 'T12:00:00');
+  d.setDate(d.getDate() + n);
+  return dateToKey(d);
+}
+function dayLabel(key) {
+  const t = todayKey();
+  if (key === t) return 'Hoje';
+  if (key === addDays(t, 1)) return 'Amanhã';
+  const d = new Date(key + 'T12:00:00');
+  return `${WEEKDAY[d.getDay()]} ${d.getDate()}`;
+}
+function rangeLabel(a, b) {
+  const da = new Date(a + 'T12:00:00'), db = new Date(b + 'T12:00:00');
+  const m = (d) => d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');
+  return da.getMonth() === db.getMonth()
+    ? `${da.getDate()} a ${db.getDate()} de ${m(db)}`
+    : `${da.getDate()} de ${m(da)} a ${db.getDate()} de ${m(db)}`;
+}
+
+function QuickAdd({ placeholder, onAdd }) {
+  const [text, setText] = useState('');
+  const lock = useRef(false);
+  async function submit() {
+    const title = text.trim();
+    if (!title || lock.current) return;
+    lock.current = true;
+    try { await onAdd(title); setText(''); } finally { lock.current = false; }
+  }
+  return (
+    <input className="week-add" type="text" placeholder={placeholder} value={text}
+      onChange={e => setText(e.target.value)}
+      onKeyDown={e => e.key === 'Enter' && submit()} onBlur={submit} />
+  );
+}
+
+export default function SemanaPanel() {
+  const { user, toggleTask, rescheduleTask, saveTask, refreshTasks } = useAppData();
+  const [start, setStart] = useState(todayKey());
+  const days = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(start, i)), [start]);
+  const [dated, setDated] = useState([]);
+  const [undated, setUndated] = useState([]);
+  const [selected, setSelected] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    const rules = await loadRecurring(user.id);
+    await Promise.all(days.map(d => materializeRecurring(user.id, d, rules)));
+    const [{ data: a }, { data: b }] = await Promise.all([
+      sb.from('tasks').select('*').eq('user_id', user.id).gte('date_key', days[0]).lte('date_key', days[6]).order('start_time'),
+      sb.from('tasks').select('*').eq('user_id', user.id).is('date_key', null).eq('done', false).order('created_at'),
+    ]);
+    setDated(a || []);
+    setUndated(b || []);
+    setLoading(false);
+  }, [user, days]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const byDay = useMemo(() => {
+    const m = Object.fromEntries(days.map(d => [d, []]));
+    dated.forEach(t => { if (m[t.date_key]) m[t.date_key].push(t); });
+    Object.values(m).forEach(list => list.sort((x, y) =>
+      (x.done - y.done) || (x.start_time || '99:99').localeCompare(y.start_time || '99:99')));
+    return m;
+  }, [dated, days]);
+  const byList = useMemo(() => {
+    const m = Object.fromEntries(HORIZONS.map(h => [h.key, []]));
+    undated.forEach(t => m[horizonOf(t)].push(t));
+    return m;
+  }, [undated]);
+
+  const all = [...dated, ...undated];
+  const sel = all.find(t => t.id === selected) || null;
+
+  async function handleToggle(task, evt) {
+    const rect = evt.currentTarget.getBoundingClientRect();
+    const willBeDone = await toggleTask(task);
+    if (willBeDone) { burstConfetti(rect.x, rect.y); playSuccessSound(); }
+    setDated(list => list.map(t => (t.id === task.id ? { ...t, done: willBeDone } : t)));
+  }
+
+  async function moveToDay(task, day) {
+    setSelected(null);
+    await rescheduleTask(task.id, day);
+    const moved = { ...task, date_key: day };
+    setUndated(list => list.filter(t => t.id !== task.id));
+    setDated(list => (days.includes(day)
+      ? [...list.filter(t => t.id !== task.id), moved]
+      : list.filter(t => t.id !== task.id)));
+  }
+  async function moveToList(task, key) {
+    setSelected(null);
+    const fields = { date_key: null, start_time: '', end_time: '', horizon: key };
+    await saveTask(task.id, fields);
+    setDated(list => list.filter(t => t.id !== task.id));
+    setUndated(list => [...list.filter(t => t.id !== task.id), { ...task, ...fields }]);
+  }
+
+  async function addTask(title, fields) {
+    const { data } = await sb.from('tasks').insert({
+      user_id: user.id, done: false, title, notes: null, category: 'Geral', priority: 'none', flagged: false,
+      start_time: '', end_time: '', ...fields,
+    }).select().single();
+    if (!data) return;
+    if (data.date_key) {
+      setDated(list => [...list, data]);
+      if (data.date_key === todayKey()) await refreshTasks();
+    } else {
+      setUndated(list => [...list, data]);
+    }
+  }
+
+  function MoveBar({ task }) {
+    return (
+      <div className="move-quick week-move">
+        <span className="week-move-label">Mover para</span>
+        {days.filter(d => d !== task.date_key).map(d => (
+          <button key={d} className="move-chip" onClick={() => moveToDay(task, d)}>{dayLabel(d)}</button>
+        ))}
+        {!task.recurring_id && HORIZONS.filter(h => task.date_key || h.key !== horizonOf(task)).map(h => (
+          <button key={h.key} className="move-chip list" onClick={() => moveToList(task, h.key)}>{h.label}</button>
+        ))}
+        <button className="move-chip ghost" aria-label="Fechar" onClick={() => setSelected(null)}>×</button>
+      </div>
+    );
+  }
+
+  function TaskItem({ task, withCheck }) {
+    const isSel = selected === task.id;
+    return (
+      <>
+        <div className={`week-task ${task.done ? 'done' : ''} ${isSel ? 'sel' : ''}`}>
+          {withCheck && (
+            <button className={`check small ${task.done ? 'checked' : ''}`} aria-label={task.done ? 'Desmarcar' : 'Concluir'}
+              onClick={e => handleToggle(task, e)}><CheckIcon /></button>
+          )}
+          <button className="week-task-title" disabled={task.done} onClick={() => setSelected(isSel ? null : task.id)}>
+            {task.title}
+            {task.start_time ? <span className="week-task-time">{task.start_time}</span> : null}
+          </button>
+        </div>
+        {isSel && sel && <MoveBar task={sel} />}
+      </>
+    );
+  }
+
+  const isThisWeek = start === todayKey();
+
+  return (
+    <div className="week">
+      <div className="day-nav">
+        <button className="cal-arrow" aria-label="Semana anterior" onClick={() => { setSelected(null); setStart(addDays(start, -7)); }}>‹</button>
+        <div className="day-nav-label">
+          {rangeLabel(days[0], days[6])}
+          {!isThisWeek && <button className="day-nav-today" onClick={() => { setSelected(null); setStart(todayKey()); }}>Hoje</button>}
+        </div>
+        <button className="cal-arrow" aria-label="Próxima semana" onClick={() => { setSelected(null); setStart(addDays(start, 7)); }}>›</button>
+      </div>
+      <div className="notif-hint" style={{ marginBottom: 10 }}>Toque numa tarefa para mandá-la para outro dia ou para uma lista.</div>
+
+      <div className="week-grid">
+        {days.map(d => {
+          const list = byDay[d];
+          const pending = list.filter(t => !t.done).length;
+          return (
+            <div key={d} className={`week-day ${d === todayKey() ? 'today' : ''}`}>
+              <div className="week-day-head">
+                <span>{dayLabel(d)}</span>
+                {pending ? <span className="week-count">{pending}</span> : null}
+              </div>
+              {list.map(t => <TaskItem key={t.id} task={t} withCheck />)}
+              {d >= todayKey() && <QuickAdd placeholder="+ Nova" onAdd={title => addTask(title, { date_key: d })} />}
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="week-lists-title">Listas</div>
+      <div className="week-grid lists">
+        {HORIZONS.map(h => (
+          <div key={h.key} className="week-day list">
+            <div className="week-day-head">
+              <span>{h.label}</span>
+              {byList[h.key].length ? <span className="week-count">{byList[h.key].length}</span> : null}
+            </div>
+            {byList[h.key].map(t => <TaskItem key={t.id} task={t} />)}
+            <QuickAdd placeholder="+ Nova" onAdd={title => addTask(title, { date_key: null, horizon: h.key })} />
+          </div>
+        ))}
+      </div>
+      {loading && !all.length && <div className="empty">Carregando…</div>}
+    </div>
+  );
+}

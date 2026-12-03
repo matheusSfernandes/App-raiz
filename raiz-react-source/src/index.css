@@ -1009,3 +1009,33 @@ h1.greeting { margin-bottom: 0; }
 a.setting-row { text-decoration: none; color: inherit; }
 .delete-account .link-btn, .delete-account label { display: block; }
 .delete-account label { margin-bottom: 4px; }
+
+/* Semana (método Fluxo) */
+.week-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 16px; }
+@media (min-width: 700px) { .week-grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); } }
+.week-day { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; min-width: 0; }
+.week-day.today { border-color: var(--accent); }
+.week-day.list { background: var(--surface-2); border-color: transparent; }
+.week-day-head { display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+.week-day.today .week-day-head { color: var(--accent); }
+.week-count { font-size: 12px; font-weight: 600; color: var(--ink-soft); background: var(--surface-2); border-radius: 999px; padding: 1px 8px; }
+.week-day.list .week-count { background: var(--surface); }
+.week-task { display: flex; align-items: center; gap: 8px; padding: 4px 0; min-height: 32px; }
+.week-task.sel .week-task-title { color: var(--accent); font-weight: 600; }
+.week-task-title {
+  flex: 1; min-width: 0; text-align: left; background: none; border: 0; padding: 4px 0; font: inherit; font-size: 14px;
+  color: var(--ink); cursor: pointer; display: flex; gap: 6px; align-items: baseline; overflow-wrap: anywhere;
+}
+.week-task.done .week-task-title { text-decoration: line-through; color: var(--ink-faint); cursor: default; }
+.week-task-time { font-size: 12px; color: var(--ink-soft); flex-shrink: 0; }
+.week-move { margin: 2px 0 8px; align-items: center; }
+.week-move-label { font-size: 12px; color: var(--ink-soft); width: 100%; }
+.move-chip.list { background: var(--surface-2); }
+.move-chip.ghost { border-color: transparent; background: none; }
+.week-add {
+  width: 100%; border: 0; background: none; color: var(--ink); font: inherit; font-size: 16px; padding: 6px 0; margin-top: 2px;
+}
+@media (min-width: 700px) { .week-add { font-size: 13.5px; } }
+.week-add::placeholder { color: var(--ink-faint); }
+.week-add:focus { outline: none; }
+.week-lists-title { font-weight: 600; font-size: 15px; margin: 4px 0 8px; }

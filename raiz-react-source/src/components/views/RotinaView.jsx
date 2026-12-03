@@ -7,16 +7,8 @@ import { loadRecurring, materializeRecurring, describeRecurrence } from '../../l
 import { CheckIcon, FlagIcon, PencilIcon, TrashIcon, CalendarIcon, ListIcon, MoreIcon } from '../ui/Icons';
 import { burstConfetti, playSuccessSound } from '../../lib/effects';
 import { timeToMin } from '../../lib/validate';
-
-// Listas do método Fluxo para tarefas sem data
-const HORIZONS = [
-  { key: 'entrada', label: 'Entrada', hint: 'Anote aqui tudo o que surgir. Depois decida para onde cada tarefa vai.' },
-  { key: 'semana', label: 'Esta semana', hint: 'O que precisa sair até o fim da semana, ainda sem dia marcado.' },
-  { key: 'mes', label: 'Este mês', hint: 'O que precisa sair este mês, sem pressa para esta semana.' },
-  { key: 'nao_urgente', label: 'Não urgente', hint: 'Ideias e coisas sem prazo. Revise de vez em quando.' },
-];
-const horizonOf = (t) => t.horizon || 'entrada';
-const horizonLabel = (k) => (HORIZONS.find(h => h.key === k) || HORIZONS[0]).label;
+import { HORIZONS, horizonOf, horizonLabel } from '../../lib/horizons';
+import SemanaPanel from './SemanaPanel';
 
 function formatDateLabel(dateKey) {
   const d = new Date(dateKey + 'T12:00:00');
@@ -305,6 +297,7 @@ export default function RotinaView({ startNew = false }) {
   const [noDateMode, setNoDateMode] = useState(false);
   const [horizon, setHorizon] = useState('entrada');
   const [recMode, setRecMode] = useState(false);
+  const [weekMode, setWeekMode] = useState(false);
   const [rules, setRules] = useState([]);
   const rulesById = useMemo(() => Object.fromEntries(rules.map(r => [r.id, r])), [rules]);
   const [viewedDate, setViewedDate] = useState(todayKey());
@@ -340,10 +333,11 @@ export default function RotinaView({ startNew = false }) {
   }, [user, loadSubtasksFor]);
 
   useEffect(() => {
+    if (weekMode) return;
     if (recMode) loadRecurring(user.id).then(setRules);
     else if (noDateMode) loadNoDate();
     else loadDay(viewedDate);
-  }, [recMode, noDateMode, viewedDate, loadDay, loadNoDate, user]);
+  }, [weekMode, recMode, noDateMode, viewedDate, loadDay, loadNoDate, user]);
 
   // B6: depois de uma ação na lista, ajusta só o item mexido em vez de recarregar o dia
   async function applyChange(change) {
@@ -437,7 +431,7 @@ export default function RotinaView({ startNew = false }) {
   function openEdit(task) { setEditing(task); setFormOpen(true); }
   function closeForm() { setFormOpen(false); setEditing(null); }
   function afterSave(savedDate, savedHorizon) {
-    setFormOpen(false); setEditing(null); setRecMode(false);
+    setFormOpen(false); setEditing(null); setRecMode(false); setWeekMode(false);
     if (savedDate === null) { setNoDateMode(true); setHorizon(savedHorizon || 'entrada'); loadNoDate(); }
     else { setNoDateMode(false); setViewedDate(savedDate); loadDay(savedDate); }
   }
@@ -445,20 +439,22 @@ export default function RotinaView({ startNew = false }) {
     setFormOpen(false); setEditing(null);
     setRecMode(m === 'rec');
     setNoDateMode(m === 'nodate');
+    setWeekMode(m === 'week');
   }
   const activeRules = rules.filter(r => r.active);
 
   return (
     <div className="view active">
-      <div className="section-title">Tarefas <span className="count">{recMode ? `${activeRules.length} recorrentes` : shownTasks.length}</span></div>
+      <div className="section-title">Tarefas {!weekMode && <span className="count">{recMode ? `${activeRules.length} recorrentes` : shownTasks.length}</span>}</div>
 
       <div className="segmented">
-        <button className={`seg-btn ${!noDateMode && !recMode ? 'active' : ''}`} onClick={() => chooseMode('date')}>Por data</button>
+        <button className={`seg-btn ${!noDateMode && !recMode && !weekMode ? 'active' : ''}`} onClick={() => chooseMode('date')}>Por data</button>
+        <button className={`seg-btn ${weekMode ? 'active' : ''}`} onClick={() => chooseMode('week')}>Semana</button>
         <button className={`seg-btn ${noDateMode && !recMode ? 'active' : ''}`} onClick={() => chooseMode('nodate')}>Listas</button>
         <button className={`seg-btn ${recMode ? 'active' : ''}`} onClick={() => chooseMode('rec')}>Recorrentes</button>
       </div>
 
-      {recMode ? (
+      {weekMode ? <SemanaPanel /> : recMode ? (
         <>
           <div className="notif-hint" style={{ marginBottom: 10 }}>Para criar uma, use "+ Nova tarefa" em Por data e escolha como ela se repete.</div>
           {activeRules.length === 0 ? (
