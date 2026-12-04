@@ -1,40 +1,20 @@
 import { useState, useEffect } from 'react';
 import { useAppData } from '../../context/AppDataContext';
-import { computeAchievements, TIER_COLORS, ACHIEVEMENTS } from '../../lib/achievements';
-import { sb } from '../../lib/supabaseClient';
+import { computeAchievements, TIER_COLORS, ACHIEVEMENTS, AREAS, loadAchievementStats } from '../../lib/achievements';
 import { LockIcon } from '../ui/Icons';
 
 export default function ConquistasView() {
   const { habits, transactions, profile, user } = useAppData();
   const [info, setInfo] = useState(null);
+  const [area, setArea] = useState('todas');
 
   useEffect(() => {
-    (async () => {
-      const [{ count: completedTasksEver }, { count: totalHabitLogs }] = await Promise.all([
-        sb.from('tasks').select('*', { count: 'exact', head: true }).eq('user_id', user.id).eq('done', true),
-        sb.from('habit_logs').select('*', { count: 'exact', head: true }).eq('user_id', user.id),
-      ]);
-      const distinctCategories = new Set(habits.map(h => h.category || 'Geral')).size;
-      const freezeLog = profile.freeze_log || [];
-      const accountAgeDays = user.created_at ? Math.floor((Date.now() - new Date(user.created_at).getTime()) / 86400000) : 0;
-      const stats = {
-        habitsCount: habits.length,
-        completedTasksEver: completedTasksEver || 0,
-        totalHabitLogs: totalHabitLogs || 0,
-        totalTransactions: transactions.length,
-        maxStreak: habits.reduce((m, h) => Math.max(m, h.streak), 0),
-        hasGoal: !!(profile.goal_label && profile.goal_date),
-        freezesUsedTotal: freezeLog.length,
-        distinctCategories,
-        accountAgeDays,
-      };
-      setInfo(computeAchievements(stats));
-    })();
+    loadAchievementStats({ user, habits, transactions, profile }).then(st => setInfo(computeAchievements(st))).catch(() => {});
   }, [habits, transactions, profile, user]);
 
   return (
     <div className="view active">
-      <div className="section-title">Conquistas <span className="count">{info ? `${info.unlockedCount}/${ACHIEVEMENTS.length}` : '0/30'}</span></div>
+      <div className="section-title">Conquistas <span className="count">{info ? info.unlockedCount : 0}/{ACHIEVEMENTS.length}</span></div>
       {info && (
         <div className="level-card" style={{ marginBottom: 20 }}>
           <div className="level-top">
@@ -50,8 +30,18 @@ export default function ConquistasView() {
           </div>
         </div>
       )}
+      <div className="list-chips" style={{ marginBottom: 14 }}>
+        {AREAS.map(ar => {
+          const list = info ? info.cards.filter(a => ar.id === 'todas' || a.area === ar.id) : [];
+          return (
+            <button type="button" key={ar.id} className={`list-chip ${area === ar.id ? 'on' : ''}`} onClick={() => setArea(ar.id)}>
+              {ar.label}{info && <span className="list-chip-count">{list.filter(a => a.unlocked).length}/{list.length}</span>}
+            </button>
+          );
+        })}
+      </div>
       <div className="achievements-grid">
-        {info && info.cards.map(a => {
+        {info && info.cards.filter(a => area === 'todas' || a.area === area).map(a => {
           const tc = TIER_COLORS[a.tier];
           return (
             <div className={`ach-card ${a.unlocked ? 'unlocked' : ''}`} key={a.id}>
@@ -67,7 +57,7 @@ export default function ConquistasView() {
               ) : (
                 <>
                   <div className="ach-bar-track"><div className="ach-bar-fill" style={{ width: `${(a.current / a.target) * 100}%` }} /></div>
-                  <div className="ach-pts">{a.current}/{a.target}</div>
+                  <div className="ach-pts">{a.current.toLocaleString('pt-BR')}/{a.target.toLocaleString('pt-BR')}{a.unit ? ` ${a.unit}` : ''}</div>
                 </>
               )}
             </div>

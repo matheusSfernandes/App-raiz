@@ -60,3 +60,15 @@ Em mapa-40-exercicios.py (nome no Raiz, slug no Workout Guide). Aproximados: Rem
 - Ressalvas: exercício sem carga soma 0 no volume; volume não mede força (para isso, carga máxima).
 - Antes: 4-antes-historico.png. Prévia aprovada: 4-previa-resumo-semana.png, 4-previa-evolucao.png.
 - Conferido no app real (conta do Matheus): resumo "1 de 5" e Evolução com o gráfico. Ajuste: quando o período atual e o anterior são zero (ex: treino sem carga, volume 0), a variação mostra um traço em vez de "sem treinos". Sem carga em nenhuma das 8 semanas, o gráfico mostra barras pela quantidade de treinos ("Treinos por semana"). Antes do ajuste: 4-antes-ajuste-sem-carga-app-real.jpg. Depois: 4-depois-evolucao-app-real.jpg.
+
+## Parte 3 publicada: conquistas de treino, diário e metas (2026-12-04)
+- Sem mudança de banco. Arquivos: src/lib/achievements.js (conquistas, estatísticas e loadAchievementStats, usado pela tela Conquistas e pelo Perfil), ConquistasView.jsx, PerfilView.jsx.
+- 19 conquistas novas (total 49), mantendo emojis (ícones desenhados foram testados e recusados por Matheus):
+  - Treino: Primeiro Treino, Pegando o Ritmo (10), Cinquenta Treinos, Cem Treinos; Semana Completa; Mês de Disciplina (4 semanas completas seguidas); Primeira Tonelada (1.000 kg), 10 Toneladas, 100 Toneladas, 500 Toneladas; Novo Recorde e Sempre Mais Forte (10 recordes).
+  - Diário: Primeira Página, Semana Registrada (7 dias seguidos), Autoconhecimento (30 dias). Dia conta se tem humor ou texto.
+  - Metas (menu Metas): Primeira Meta, Primeiro Degrau (etapa concluída), Meta Cumprida, Realizador (5 metas).
+- Regras: kg levantados = soma de carga x repetições de todas as séries. Metas de tonelada escolhidas pelo realista (pedido do Matheus): 10 t sairia em cerca de 2 treinos, 100 t em cerca de 1 mês, 500 t em 5 a 6 meses, com 5 treinos por semana.
+- Semana completa (escolha do Matheus: por quantidade): treinos da semana (seg a dom) >= dias com treino na semana programada atual. Ressalva: a semana programada não tem histórico; semanas antigas usam a programação atual.
+- Recorde de carga: carga maior que a maior já feita antes no mesmo exercício; uma vez por exercício por treino; o primeiro registro não conta.
+- Tela: filtros por área (Todas, Hábitos, Tarefas, Finanças, Treino, Diário, Metas, Geral) com ganhas/total; contador 49; cards ordenados por nível. Nível Lendário passa a exigir todos os pontos (2.740, antes 2.080). Perfil: "X de 49 desbloqueadas".
+- Antes: 5-antes-conquistas-app-real.jpg. Prévias: 5-previa-conquistas-diario.png, 5-previa-conquistas-metas.png.

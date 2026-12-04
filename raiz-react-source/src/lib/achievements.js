@@ -1,3 +1,5 @@
+import { sb } from './supabaseClient';
+
 export const TIER_COLORS = {
   bronze: { color: '#B07A4E', label: 'Bronze' },
   prata: { color: '#8A939E', label: 'Prata' },
@@ -7,37 +9,73 @@ export const TIER_COLORS = {
 };
 
 export const ACHIEVEMENTS = [
-  { id: 'first_habit', icon: '🌱', title: 'Primeiro Passo', desc: 'Crie seu primeiro hábito', tier: 'bronze', pts: 10, target: 1, current: s => Math.min(s.habitsCount, 1) },
-  { id: 'first_task', icon: '✅', title: 'Primeira Vitória', desc: 'Conclua sua primeira tarefa', tier: 'bronze', pts: 10, target: 1, current: s => Math.min(s.completedTasksEver, 1) },
-  { id: 'first_tx', icon: '💵', title: 'Primeiro Registro', desc: 'Registre 1 transação', tier: 'bronze', pts: 10, target: 1, current: s => Math.min(s.totalTransactions, 1) },
-  { id: 'streak3', icon: '🔥', title: 'Primeiros Passos', desc: '3 dias seguidos num hábito', tier: 'bronze', pts: 10, target: 3, current: s => Math.min(s.maxStreak, 3) },
-  { id: 'logs10', icon: '📝', title: 'Consciência', desc: 'Registre 10 conclusões de hábito', tier: 'bronze', pts: 10, target: 10, current: s => Math.min(s.totalHabitLogs, 10) },
-  { id: 'has_goal', icon: '🎯', title: 'Visão de Futuro', desc: 'Defina uma meta em destaque', tier: 'bronze', pts: 10, target: 1, current: s => (s.hasGoal ? 1 : 0) },
-  { id: 'freeze1', icon: '🧊', title: 'Resiliente', desc: 'Use 1 congelamento de sequência', tier: 'bronze', pts: 10, target: 1, current: s => Math.min(s.freezesUsedTotal, 1) },
-  { id: 'cats3', icon: '🎨', title: 'Multitarefa', desc: 'Use 3 categorias diferentes', tier: 'bronze', pts: 10, target: 3, current: s => Math.min(s.distinctCategories, 3) },
-  { id: 'streak7', icon: '🔥', title: 'Uma Semana de Foco', desc: '7 dias seguidos num hábito', tier: 'prata', pts: 25, target: 7, current: s => Math.min(s.maxStreak, 7) },
-  { id: 'habits5', icon: '📋', title: 'Rotineiro', desc: 'Tenha 5 hábitos ativos', tier: 'prata', pts: 25, target: 5, current: s => Math.min(s.habitsCount, 5) },
-  { id: 'tasks20', icon: '⚡', title: 'Produtivo', desc: 'Conclua 20 tarefas', tier: 'prata', pts: 25, target: 20, current: s => Math.min(s.completedTasksEver, 20) },
-  { id: 'tx10', icon: '💰', title: 'Organizador', desc: 'Registre 10 transações', tier: 'prata', pts: 25, target: 10, current: s => Math.min(s.totalTransactions, 10) },
-  { id: 'age30', icon: '📅', title: 'Um Mês de Jornada', desc: 'Use o app por 30 dias', tier: 'prata', pts: 25, target: 30, current: s => Math.min(s.accountAgeDays, 30) },
-  { id: 'cats8', icon: '🌈', title: 'Vida Equilibrada', desc: 'Use todas as 8 categorias', tier: 'prata', pts: 25, target: 8, current: s => Math.min(s.distinctCategories, 8) },
-  { id: 'streak30', icon: '💪', title: 'Constância', desc: '30 dias seguidos num hábito', tier: 'ouro', pts: 50, target: 30, current: s => Math.min(s.maxStreak, 30) },
-  { id: 'habits10', icon: '🗂️', title: 'Organizador de Rotina', desc: 'Tenha 10 hábitos ativos', tier: 'ouro', pts: 50, target: 10, current: s => Math.min(s.habitsCount, 10) },
-  { id: 'logs100', icon: '📆', title: 'Mês Completo', desc: '100 conclusões de hábitos', tier: 'ouro', pts: 50, target: 100, current: s => Math.min(s.totalHabitLogs, 100) },
-  { id: 'tasks100', icon: '🏆', title: 'Cem Tarefas', desc: 'Conclua 100 tarefas', tier: 'ouro', pts: 50, target: 100, current: s => Math.min(s.completedTasksEver, 100) },
-  { id: 'tx50', icon: '📊', title: 'Controle Financeiro', desc: 'Registre 50 transações', tier: 'ouro', pts: 50, target: 50, current: s => Math.min(s.totalTransactions, 50) },
-  { id: 'streak100', icon: '💎', title: 'Centurião', desc: '100 dias seguidos num hábito', tier: 'diamante', pts: 100, target: 100, current: s => Math.min(s.maxStreak, 100) },
-  { id: 'logs500', icon: '🏃', title: 'Maratonista', desc: '500 conclusões de hábitos', tier: 'diamante', pts: 100, target: 500, current: s => Math.min(s.totalHabitLogs, 500) },
-  { id: 'tasks300', icon: '🚀', title: 'Imparável', desc: 'Conclua 300 tarefas', tier: 'diamante', pts: 100, target: 300, current: s => Math.min(s.completedTasksEver, 300) },
-  { id: 'tx200', icon: '🏦', title: 'Contador Nato', desc: 'Registre 200 transações', tier: 'diamante', pts: 100, target: 200, current: s => Math.min(s.totalTransactions, 200) },
-  { id: 'habits15', icon: '🧠', title: 'Multitarefa Avançada', desc: 'Tenha 15 hábitos ativos', tier: 'diamante', pts: 100, target: 15, current: s => Math.min(s.habitsCount, 15) },
-  { id: 'age180', icon: '🌗', title: 'Seis Meses de Evolução', desc: 'Use o app por 180 dias', tier: 'diamante', pts: 100, target: 180, current: s => Math.min(s.accountAgeDays, 180) },
-  { id: 'streak365', icon: '👑', title: 'Lenda Viva', desc: '365 dias seguidos num hábito', tier: 'lendario', pts: 200, target: 365, current: s => Math.min(s.maxStreak, 365) },
-  { id: 'logs1000', icon: '🌟', title: 'Lendário do Hábito', desc: '1000 conclusões de hábitos', tier: 'lendario', pts: 200, target: 1000, current: s => Math.min(s.totalHabitLogs, 1000) },
-  { id: 'tasks500', icon: '🏅', title: 'Mestre da Produtividade', desc: 'Conclua 500 tarefas', tier: 'lendario', pts: 200, target: 500, current: s => Math.min(s.completedTasksEver, 500) },
-  { id: 'tx500', icon: '💎', title: 'Magnata', desc: 'Registre 500 transações', tier: 'lendario', pts: 200, target: 500, current: s => Math.min(s.totalTransactions, 500) },
-  { id: 'age365', icon: '🌳', title: 'Um Ano de Raiz', desc: 'Use o app por 365 dias', tier: 'lendario', pts: 200, target: 365, current: s => Math.min(s.accountAgeDays, 365) },
+  { id: 'first_habit', area: 'habitos', icon: '🌱', title: 'Primeiro Passo', desc: 'Crie seu primeiro hábito', tier: 'bronze', pts: 10, target: 1, current: s => Math.min(s.habitsCount, 1) },
+  { id: 'first_task', area: 'tarefas', icon: '✅', title: 'Primeira Vitória', desc: 'Conclua sua primeira tarefa', tier: 'bronze', pts: 10, target: 1, current: s => Math.min(s.completedTasksEver, 1) },
+  { id: 'first_tx', area: 'financas', icon: '💵', title: 'Primeiro Registro', desc: 'Registre 1 transação', tier: 'bronze', pts: 10, target: 1, current: s => Math.min(s.totalTransactions, 1) },
+  { id: 'streak3', area: 'habitos', icon: '🔥', title: 'Primeiros Passos', desc: '3 dias seguidos num hábito', tier: 'bronze', pts: 10, target: 3, current: s => Math.min(s.maxStreak, 3) },
+  { id: 'logs10', area: 'habitos', icon: '📝', title: 'Consciência', desc: 'Registre 10 conclusões de hábito', tier: 'bronze', pts: 10, target: 10, current: s => Math.min(s.totalHabitLogs, 10) },
+  { id: 'has_goal', area: 'metas', icon: '🎯', title: 'Visão de Futuro', desc: 'Defina uma meta em destaque', tier: 'bronze', pts: 10, target: 1, current: s => (s.hasGoal ? 1 : 0) },
+  { id: 'freeze1', area: 'habitos', icon: '🧊', title: 'Resiliente', desc: 'Use 1 congelamento de sequência', tier: 'bronze', pts: 10, target: 1, current: s => Math.min(s.freezesUsedTotal, 1) },
+  { id: 'cats3', area: 'habitos', icon: '🎨', title: 'Multitarefa', desc: 'Use 3 categorias diferentes', tier: 'bronze', pts: 10, target: 3, current: s => Math.min(s.distinctCategories, 3) },
+  { id: 'streak7', area: 'habitos', icon: '🔥', title: 'Uma Semana de Foco', desc: '7 dias seguidos num hábito', tier: 'prata', pts: 25, target: 7, current: s => Math.min(s.maxStreak, 7) },
+  { id: 'habits5', area: 'habitos', icon: '📋', title: 'Rotineiro', desc: 'Tenha 5 hábitos ativos', tier: 'prata', pts: 25, target: 5, current: s => Math.min(s.habitsCount, 5) },
+  { id: 'tasks20', area: 'tarefas', icon: '⚡', title: 'Produtivo', desc: 'Conclua 20 tarefas', tier: 'prata', pts: 25, target: 20, current: s => Math.min(s.completedTasksEver, 20) },
+  { id: 'tx10', area: 'financas', icon: '💰', title: 'Organizador', desc: 'Registre 10 transações', tier: 'prata', pts: 25, target: 10, current: s => Math.min(s.totalTransactions, 10) },
+  { id: 'age30', area: 'geral', icon: '📅', title: 'Um Mês de Jornada', desc: 'Use o app por 30 dias', tier: 'prata', pts: 25, target: 30, current: s => Math.min(s.accountAgeDays, 30) },
+  { id: 'cats8', area: 'habitos', icon: '🌈', title: 'Vida Equilibrada', desc: 'Use todas as 8 categorias', tier: 'prata', pts: 25, target: 8, current: s => Math.min(s.distinctCategories, 8) },
+  { id: 'streak30', area: 'habitos', icon: '💪', title: 'Constância', desc: '30 dias seguidos num hábito', tier: 'ouro', pts: 50, target: 30, current: s => Math.min(s.maxStreak, 30) },
+  { id: 'habits10', area: 'habitos', icon: '🗂️', title: 'Organizador de Rotina', desc: 'Tenha 10 hábitos ativos', tier: 'ouro', pts: 50, target: 10, current: s => Math.min(s.habitsCount, 10) },
+  { id: 'logs100', area: 'habitos', icon: '📆', title: 'Mês Completo', desc: '100 conclusões de hábitos', tier: 'ouro', pts: 50, target: 100, current: s => Math.min(s.totalHabitLogs, 100) },
+  { id: 'tasks100', area: 'tarefas', icon: '🏆', title: 'Cem Tarefas', desc: 'Conclua 100 tarefas', tier: 'ouro', pts: 50, target: 100, current: s => Math.min(s.completedTasksEver, 100) },
+  { id: 'tx50', area: 'financas', icon: '📊', title: 'Controle Financeiro', desc: 'Registre 50 transações', tier: 'ouro', pts: 50, target: 50, current: s => Math.min(s.totalTransactions, 50) },
+  { id: 'streak100', area: 'habitos', icon: '💎', title: 'Centurião', desc: '100 dias seguidos num hábito', tier: 'diamante', pts: 100, target: 100, current: s => Math.min(s.maxStreak, 100) },
+  { id: 'logs500', area: 'habitos', icon: '🏃', title: 'Maratonista', desc: '500 conclusões de hábitos', tier: 'diamante', pts: 100, target: 500, current: s => Math.min(s.totalHabitLogs, 500) },
+  { id: 'tasks300', area: 'tarefas', icon: '🚀', title: 'Imparável', desc: 'Conclua 300 tarefas', tier: 'diamante', pts: 100, target: 300, current: s => Math.min(s.completedTasksEver, 300) },
+  { id: 'tx200', area: 'financas', icon: '🏦', title: 'Contador Nato', desc: 'Registre 200 transações', tier: 'diamante', pts: 100, target: 200, current: s => Math.min(s.totalTransactions, 200) },
+  { id: 'habits15', area: 'habitos', icon: '🧠', title: 'Multitarefa Avançada', desc: 'Tenha 15 hábitos ativos', tier: 'diamante', pts: 100, target: 15, current: s => Math.min(s.habitsCount, 15) },
+  { id: 'age180', area: 'geral', icon: '🌗', title: 'Seis Meses de Evolução', desc: 'Use o app por 180 dias', tier: 'diamante', pts: 100, target: 180, current: s => Math.min(s.accountAgeDays, 180) },
+  { id: 'streak365', area: 'habitos', icon: '👑', title: 'Lenda Viva', desc: '365 dias seguidos num hábito', tier: 'lendario', pts: 200, target: 365, current: s => Math.min(s.maxStreak, 365) },
+  { id: 'logs1000', area: 'habitos', icon: '🌟', title: 'Lendário do Hábito', desc: '1000 conclusões de hábitos', tier: 'lendario', pts: 200, target: 1000, current: s => Math.min(s.totalHabitLogs, 1000) },
+  { id: 'tasks500', area: 'tarefas', icon: '🏅', title: 'Mestre da Produtividade', desc: 'Conclua 500 tarefas', tier: 'lendario', pts: 200, target: 500, current: s => Math.min(s.completedTasksEver, 500) },
+  { id: 'tx500', area: 'financas', icon: '💎', title: 'Magnata', desc: 'Registre 500 transações', tier: 'lendario', pts: 200, target: 500, current: s => Math.min(s.totalTransactions, 500) },
+  { id: 'age365', area: 'geral', icon: '🌳', title: 'Um Ano de Raiz', desc: 'Use o app por 365 dias', tier: 'lendario', pts: 200, target: 365, current: s => Math.min(s.accountAgeDays, 365) },
+  // Treino
+  { id: 'wk_first', area: 'treino', icon: '🏋️', title: 'Primeiro Treino', desc: 'Conclua seu primeiro treino', tier: 'bronze', pts: 10, target: 1, current: s => Math.min(s.workouts, 1) },
+  { id: 'wk_record1', area: 'treino', icon: '📈', title: 'Novo Recorde', desc: 'Supere sua maior carga em um exercício', tier: 'bronze', pts: 10, target: 1, current: s => Math.min(s.loadRecords, 1) },
+  { id: 'wk_vol1k', area: 'treino', icon: '🧱', title: 'Primeira Tonelada', desc: 'Some 1.000 kg levantados (carga x repetições)', tier: 'bronze', pts: 10, target: 1000, unit: 'kg', current: s => Math.min(s.liftedKg, 1000) },
+  { id: 'wk_10', area: 'treino', icon: '💪', title: 'Pegando o Ritmo', desc: 'Conclua 10 treinos', tier: 'prata', pts: 25, target: 10, current: s => Math.min(s.workouts, 10) },
+  { id: 'wk_week', area: 'treino', icon: '🗓️', title: 'Semana Completa', desc: 'Faça na semana todos os treinos programados', tier: 'prata', pts: 25, target: 1, current: s => Math.min(s.fullWeeks, 1) },
+  { id: 'wk_vol10k', area: 'treino', icon: '🏗️', title: '10 Toneladas', desc: 'Some 10.000 kg levantados', tier: 'prata', pts: 25, target: 10000, unit: 'kg', current: s => Math.min(s.liftedKg, 10000) },
+  { id: 'wk_record10', area: 'treino', icon: '🚀', title: 'Sempre Mais Forte', desc: 'Bata 10 recordes de carga', tier: 'prata', pts: 25, target: 10, current: s => Math.min(s.loadRecords, 10) },
+  { id: 'wk_50', area: 'treino', icon: '🔩', title: 'Cinquenta Treinos', desc: 'Conclua 50 treinos', tier: 'ouro', pts: 50, target: 50, current: s => Math.min(s.workouts, 50) },
+  { id: 'wk_4weeks', area: 'treino', icon: '🏅', title: 'Mês de Disciplina', desc: '4 semanas completas seguidas', tier: 'ouro', pts: 50, target: 4, current: s => Math.min(s.fullWeeksRun, 4) },
+  { id: 'wk_vol100k', area: 'treino', icon: '🏔️', title: '100 Toneladas', desc: 'Some 100.000 kg levantados', tier: 'ouro', pts: 50, target: 100000, unit: 'kg', current: s => Math.min(s.liftedKg, 100000) },
+  { id: 'wk_100', area: 'treino', icon: '🦾', title: 'Cem Treinos', desc: 'Conclua 100 treinos', tier: 'diamante', pts: 100, target: 100, current: s => Math.min(s.workouts, 100) },
+  { id: 'wk_vol500k', area: 'treino', icon: '🌋', title: '500 Toneladas', desc: 'Some 500.000 kg levantados', tier: 'diamante', pts: 100, target: 500000, unit: 'kg', current: s => Math.min(s.liftedKg, 500000) },
+  // Diário
+  { id: 'jr_first', area: 'diario', icon: '📔', title: 'Primeira Página', desc: 'Escreva ou registre o humor no diário', tier: 'bronze', pts: 10, target: 1, current: s => Math.min(s.journalDays, 1) },
+  { id: 'jr_streak7', area: 'diario', icon: '🖊️', title: 'Semana Registrada', desc: '7 dias seguidos no diário', tier: 'prata', pts: 25, target: 7, current: s => Math.min(s.journalStreak, 7) },
+  { id: 'jr_30', area: 'diario', icon: '📚', title: 'Autoconhecimento', desc: '30 dias anotados no diário', tier: 'ouro', pts: 50, target: 30, current: s => Math.min(s.journalDays, 30) },
+  // Metas
+  { id: 'gl_first', area: 'metas', icon: '🧭', title: 'Primeira Meta', desc: 'Crie uma meta no menu Metas', tier: 'bronze', pts: 10, target: 1, current: s => Math.min(s.goalsCount, 1) },
+  { id: 'gl_step', area: 'metas', icon: '🪜', title: 'Primeiro Degrau', desc: 'Conclua uma etapa de meta', tier: 'bronze', pts: 10, target: 1, current: s => Math.min(s.goalStepsDone, 1) },
+  { id: 'gl_done', area: 'metas', icon: '🏁', title: 'Meta Cumprida', desc: 'Conclua uma meta', tier: 'prata', pts: 25, target: 1, current: s => Math.min(s.goalsDone, 1) },
+  { id: 'gl_done5', area: 'metas', icon: '🏆', title: 'Realizador', desc: 'Conclua 5 metas', tier: 'ouro', pts: 50, target: 5, current: s => Math.min(s.goalsDone, 5) },
 ];
+
+export const AREAS = [
+  { id: 'todas', label: 'Todas' },
+  { id: 'habitos', label: 'Hábitos' },
+  { id: 'tarefas', label: 'Tarefas' },
+  { id: 'financas', label: 'Finanças' },
+  { id: 'treino', label: 'Treino' },
+  { id: 'diario', label: 'Diário' },
+  { id: 'metas', label: 'Metas' },
+  { id: 'geral', label: 'Geral' },
+];
+
+const TIER_ORDER = ['bronze', 'prata', 'ouro', 'diamante', 'lendario'];
+const ALL_POINTS = ACHIEVEMENTS.reduce((t, a) => t + a.pts, 0);
 
 export const LEVELS = [
   { name: 'Iniciante', icon: '🌱', min: 0 },
@@ -46,13 +84,14 @@ export const LEVELS = [
   { name: 'Consistente', icon: '🔥', min: 500 },
   { name: 'Avançado', icon: '⭐', min: 900 },
   { name: 'Mestre', icon: '👑', min: 1500 },
-  { name: 'Lendário', icon: '💎', min: 2080 },
+  { name: 'Lendário', icon: '💎', min: ALL_POINTS }, // exige todas as conquistas
 ];
 
 export function computeAchievements(stats) {
   let totalPoints = 0;
   let unlockedCount = 0;
-  const cards = ACHIEVEMENTS.map(a => {
+  const sorted = [...ACHIEVEMENTS].sort((a, b) => TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier));
+  const cards = sorted.map(a => {
     const current = a.current(stats);
     const unlocked = current >= a.target;
     if (unlocked) { totalPoints += a.pts; unlockedCount++; }
@@ -66,4 +105,93 @@ export function computeAchievements(stats) {
   }
   const barPct = nextLevel ? ((totalPoints - level.min) / (nextLevel.min - level.min)) * 100 : 100;
   return { cards, totalPoints, unlockedCount, level, nextLevel, barPct };
+}
+
+/* ---------- Estatísticas de treino, diário e metas ---------- */
+
+function mondayKey(dateKey) {
+  const d = new Date(`${dateKey}T12:00:00`);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return d.toISOString().slice(0, 10);
+}
+function daysBetween(a, b) {
+  return Math.round((new Date(`${b}T12:00:00`) - new Date(`${a}T12:00:00`)) / 86400000);
+}
+// Maior sequência de chaves seguidas, com passo em dias (1 para dias, 7 para semanas)
+function longestRun(keys, step) {
+  const list = [...new Set(keys)].sort();
+  let best = 0, run = 0;
+  list.forEach((k, i) => {
+    run = i && daysBetween(list[i - 1], k) === step ? run + 1 : 1;
+    best = Math.max(best, run);
+  });
+  return best;
+}
+
+// sessions: [{id, date_key, created_at}]; sets: [{session_id, exercise_name, weight, reps}]; plannedDays: dias com treino na semana programada
+export function workoutStats(sessions, sets, plannedDays) {
+  let liftedKg = 0;
+  const bySession = {};
+  sets.forEach(st => {
+    liftedKg += (Number(st.weight) || 0) * (st.reps || 0);
+    (bySession[st.session_id] = bySession[st.session_id] || []).push(st);
+  });
+  // Recorde de carga: num treino, carga maior que a maior já feita antes no mesmo exercício (conta uma vez por exercício por treino)
+  const ordered = [...sessions].sort((a, b) => (a.date_key + (a.created_at || '')).localeCompare(b.date_key + (b.created_at || '')));
+  const best = {};
+  let loadRecords = 0;
+  ordered.forEach(se => {
+    const top = {};
+    (bySession[se.id] || []).forEach(st => {
+      const w = Number(st.weight) || 0;
+      if (w > (top[st.exercise_name] || 0)) top[st.exercise_name] = w;
+    });
+    Object.entries(top).forEach(([ex, w]) => {
+      if (best[ex] > 0 && w > best[ex]) loadRecords++;
+      if (!(best[ex] >= w)) best[ex] = w;
+    });
+  });
+  // Semana completa: treinos da semana (segunda a domingo) chegam ao número de dias programados
+  const perWeek = {};
+  sessions.forEach(se => { const k = mondayKey(se.date_key); perWeek[k] = (perWeek[k] || 0) + 1; });
+  const fullKeys = plannedDays > 0 ? Object.keys(perWeek).filter(k => perWeek[k] >= plannedDays) : [];
+  return { workouts: sessions.length, liftedKg: Math.round(liftedKg), loadRecords, fullWeeks: fullKeys.length, fullWeeksRun: longestRun(fullKeys, 7) };
+}
+
+export function journalStats(entries) {
+  const keys = entries.filter(e => e.mood || (e.note && e.note.trim())).map(e => String(e.date_key));
+  return { journalDays: new Set(keys).size, journalStreak: longestRun(keys, 1) };
+}
+
+// Junta tudo o que as conquistas precisam (usado em Conquistas e no Perfil)
+export async function loadAchievementStats({ user, habits, transactions, profile }) {
+  const [{ count: completedTasksEver }, { count: totalHabitLogs }, ws, wst, wsc, jr, gl, gs] = await Promise.all([
+    sb.from('tasks').select('*', { count: 'exact', head: true }).eq('user_id', user.id).eq('done', true),
+    sb.from('habit_logs').select('*', { count: 'exact', head: true }).eq('user_id', user.id),
+    sb.from('workout_sessions').select('id, date_key, created_at').eq('user_id', user.id),
+    sb.from('workout_sets').select('session_id, exercise_name, weight, reps').eq('user_id', user.id),
+    sb.from('workout_schedule').select('plan_id').eq('user_id', user.id),
+    sb.from('journal_entries').select('date_key, mood, note').eq('user_id', user.id),
+    sb.from('goals').select('done_at').eq('user_id', user.id),
+    sb.from('goal_steps').select('*', { count: 'exact', head: true }).eq('user_id', user.id).eq('done', true),
+  ]);
+  const plannedDays = (wsc.data || []).filter(r => r.plan_id).length;
+  const goals = gl.data || [];
+  const freezeLog = profile.freeze_log || [];
+  return {
+    habitsCount: habits.length,
+    completedTasksEver: completedTasksEver || 0,
+    totalHabitLogs: totalHabitLogs || 0,
+    totalTransactions: transactions.length,
+    maxStreak: habits.reduce((m, h) => Math.max(m, h.streak), 0),
+    hasGoal: !!(profile.goal_label && profile.goal_date),
+    freezesUsedTotal: freezeLog.length,
+    distinctCategories: new Set(habits.map(h => h.category || 'Geral')).size,
+    accountAgeDays: user.created_at ? Math.floor((Date.now() - new Date(user.created_at).getTime()) / 86400000) : 0,
+    ...workoutStats(ws.data || [], wst.data || [], plannedDays),
+    ...journalStats(jr.data || []),
+    goalsCount: goals.length,
+    goalsDone: goals.filter(g => g.done_at).length,
+    goalStepsDone: gs.count || 0,
+  };
 }

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAppData } from '../../context/AppDataContext';
 import { todayKey } from '../../lib/helpers';
-import { computeAchievements } from '../../lib/achievements';
+import { computeAchievements, ACHIEVEMENTS, loadAchievementStats } from '../../lib/achievements';
 import { sb } from '../../lib/supabaseClient';
 import { getTheme, setTheme } from '../../lib/theme';
 import { downloadBackup } from '../../lib/backup';
@@ -53,24 +53,8 @@ export default function PerfilView({ onNavigate }) {
 
   useEffect(() => {
     (async () => {
-      const [{ count: completedTasksEver }, { count: totalHabitLogs }] = await Promise.all([
-        sb.from('tasks').select('*', { count: 'exact', head: true }).eq('user_id', user.id).eq('done', true),
-        sb.from('habit_logs').select('*', { count: 'exact', head: true }).eq('user_id', user.id),
-      ]);
-      const distinctCategories = new Set(habits.map(h => h.category || 'Geral')).size;
-      const freezeLog = profile.freeze_log || [];
-      const accountAgeDays = user.created_at ? Math.floor((Date.now() - new Date(user.created_at).getTime()) / 86400000) : 0;
-      const stats = {
-        habitsCount: habits.length,
-        completedTasksEver: completedTasksEver || 0,
-        totalHabitLogs: totalHabitLogs || 0,
-        totalTransactions: transactions.length,
-        maxStreak: habits.reduce((m, h) => Math.max(m, h.streak), 0),
-        hasGoal: !!(profile.goal_label && profile.goal_date),
-        freezesUsedTotal: freezeLog.length,
-        distinctCategories,
-        accountAgeDays,
-      };
+      const stats = await loadAchievementStats({ user, habits, transactions, profile }).catch(() => null);
+      if (!stats) return;
       setLevelInfo(computeAchievements(stats));
     })();
   }, [habits, transactions, profile, user]);
@@ -261,7 +245,7 @@ export default function PerfilView({ onNavigate }) {
       <div className="notif-hint" style={{ marginTop: 8 }}>{Math.max(0, 2 - usedThisMonth)} de 2 congelamentos de sequência disponíveis este mês</div>
 
       <button className="setting-row link-row" style={{ marginTop: 12 }} onClick={() => onNavigate('conquistas')}>
-        <div><div className="setting-text">Conquistas</div><div className="setting-sub">{levelInfo ? `${levelInfo.unlockedCount} de 30 desbloqueadas` : 'Ver todas'}</div></div>
+        <div><div className="setting-text">Conquistas</div><div className="setting-sub">{levelInfo ? `${levelInfo.unlockedCount} de ${ACHIEVEMENTS.length} desbloqueadas` : 'Ver todas'}</div></div>
         <span className="chev">›</span>
       </button>
     </div>
