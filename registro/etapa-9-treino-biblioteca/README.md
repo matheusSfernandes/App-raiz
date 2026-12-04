@@ -72,3 +72,4 @@ Em mapa-40-exercicios.py (nome no Raiz, slug no Workout Guide). Aproximados: Rem
 - Recorde de carga: carga maior que a maior já feita antes no mesmo exercício; uma vez por exercício por treino; o primeiro registro não conta.
 - Tela: filtros por área (Todas, Hábitos, Tarefas, Finanças, Treino, Diário, Metas, Geral) com ganhas/total; contador 49; cards ordenados por nível. Nível Lendário passa a exigir todos os pontos (2.740, antes 2.080). Perfil: "X de 49 desbloqueadas".
 - Antes: 5-antes-conquistas-app-real.jpg. Prévias: 5-previa-conquistas-diario.png, 5-previa-conquistas-metas.png.
+- Conferido no app real (conta do Matheus) em 04/12: 5/49, filtros com contagem (Treino 1/12: Primeiro Treino). Diário 0/3 está certo: os 4 registros dele no diário estão vazios (sem humor e sem texto). Nenhum dado de teste criado. Depois: 5-depois-conquistas-app-real.jpg.
