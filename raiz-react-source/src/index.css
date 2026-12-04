@@ -1319,3 +1319,17 @@ a.setting-row { text-decoration: none; color: inherit; }
 .rest-bar-btns button.skip { background: var(--bg); color: var(--ink); }
 @media (min-width: 900px) { .rest-bar { left: auto; right: 28px; bottom: 24px; transform: none; width: 420px; } }
 .rest-space { height: 72px; }
+
+/* Treino: cor por treino e consistência */
+.color-pick { display: flex; gap: 12px; margin: 6px 0 12px; }
+.color-dot { width: 32px; height: 32px; border-radius: 50%; border: 2px solid transparent; background: var(--pc); cursor: pointer; padding: 0; box-shadow: inset 0 0 0 2px var(--surface); }
+.color-dot.on { border-color: var(--ink); }
+.tr-card.has-color { border-left: 4px solid var(--pc); }
+.wk-today[style*="--pc"] { border-left: 4px solid var(--pc); }
+.wk-time { font-weight: 500; opacity: .75; }
+.wk-dot.has-color { background: var(--pc); }
+.wk-row.wk-today .wk-dot.has-color, .wk-today .wk-dot.has-color { background: var(--pc); box-shadow: 0 0 0 3px var(--accent-soft); }
+.wk-row.wk-missed .wk-dot.has-color { opacity: .45; }
+.cons-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0 12px; text-align: center; }
+.cons-grid b { display: block; font-size: 22px; font-weight: 700; }
+.cons-grid span { font-size: 11.5px; color: var(--ink-soft); line-height: 1.25; display: block; }

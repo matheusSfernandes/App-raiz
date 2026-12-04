@@ -158,6 +158,45 @@ export function workoutStats(sessions, sets, plannedDays) {
   return { workouts: sessions.length, liftedKg: Math.round(liftedKg), loadRecords, fullWeeks: fullKeys.length, fullWeeksRun: longestRun(fullKeys, 7) };
 }
 
+// Níveis de disciplina do treino, pela maior sequência de semanas completas seguidas
+export const DISCIPLINE = [
+  { name: 'Bronze', icon: '🥉', min: 0 },
+  { name: 'Prata', icon: '🥈', min: 4 },
+  { name: 'Ouro', icon: '🥇', min: 12 },
+  { name: 'Diamante', icon: '💎', min: 26 },
+];
+
+function shiftWeek(key, days) {
+  const d = new Date(`${key}T12:00:00`);
+  d.setDate(d.getDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+// Consistência do treino. Semana completa = treinos da semana (segunda a domingo) chegam ao número de
+// dias programados hoje (plannedDays). A semana em andamento não quebra a sequência: se ainda não está
+// completa, a contagem parte da semana anterior.
+export function workoutConsistency(sessions, plannedDays, today) {
+  const perWeek = {};
+  sessions.forEach(se => { const k = mondayKey(se.date_key); perWeek[k] = (perWeek[k] || 0) + 1; });
+  const full = plannedDays > 0 ? Object.keys(perWeek).filter(k => perWeek[k] >= plannedDays) : [];
+  const fullSet = new Set(full);
+  const thisWeek = mondayKey(today);
+  let k = fullSet.has(thisWeek) ? thisWeek : shiftWeek(thisWeek, -7);
+  let current = 0;
+  while (fullSet.has(k)) { current++; k = shiftWeek(k, -7); }
+  const best = Math.max(longestRun(full, 7), current);
+  const monthSessions = sessions.filter(se => se.date_key.startsWith(today.slice(0, 7)));
+  let level = DISCIPLINE[0], next = null;
+  DISCIPLINE.forEach((l, i) => { if (best >= l.min) { level = l; next = DISCIPLINE[i + 1] || null; } });
+  return {
+    current, best, level, next,
+    monthWorkouts: monthSessions.length,
+    monthDays: new Set(monthSessions.map(se => se.date_key)).size,
+    thisWeekCount: perWeek[thisWeek] || 0,
+    thisWeekFull: fullSet.has(thisWeek),
+  };
+}
+
 export function journalStats(entries) {
   const keys = entries.filter(e => e.mood || (e.note && e.note.trim())).map(e => String(e.date_key));
   return { journalDays: new Set(keys).size, journalStreak: longestRun(keys, 1) };

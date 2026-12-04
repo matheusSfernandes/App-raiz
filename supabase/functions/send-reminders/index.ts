@@ -1,5 +1,5 @@
-// Raiz: envia os lembretes push (hábitos com horário, tarefas com hora de início e
-// revisão da semana aos domingos, 19h). Chamado a cada minuto pelo pg_cron do banco.
+// Raiz: envia os lembretes push (hábitos com horário, tarefas com hora de início, treino do dia
+// no horário do treino e revisão da semana aos domingos, 19h). Chamado a cada minuto pelo pg_cron do banco.
 // Segredos ficam no Vault: o segredo do agendamento e as chaves VAPID (geradas aqui
 // na primeira execução). Só a chave pública vai para a tabela app_config.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
@@ -60,7 +60,7 @@ type Msg = { ref: string; title: string; body: string; url: string };
 async function messagesFor(userId: string, tz: string): Promise<Msg[]> {
   const now = localNow(tz);
   const today = now.dateKey;
-  const { data: prof } = await sb.from("profiles").select("notify_habits,notify_tasks,notify_review").eq("id", userId).maybeSingle();
+  const { data: prof } = await sb.from("profiles").select("notify_habits,notify_tasks,notify_review,notify_workouts").eq("id", userId).maybeSingle();
   const out: Msg[] = [];
 
   if (prof?.notify_habits !== false) {
@@ -83,6 +83,20 @@ async function messagesFor(userId: string, tz: string): Promise<Msg[]> {
     (tasks || []).filter((t) => inWindow(now.minutes, toMin(t.start_time))).forEach((t) => {
       out.push({ ref: `t:${t.id}:${today}`, title: `Tarefa às ${t.start_time}`, body: t.title, url: "/?view=rotina" });
     });
+  }
+
+  // Treino programado para hoje, no horário do treino (só se ainda não treinou hoje)
+  if (prof?.notify_workouts !== false) {
+    const { data: sch } = await sb.from("workout_schedule").select("plan_id").eq("user_id", userId).eq("weekday", now.dow).maybeSingle();
+    if (sch?.plan_id) {
+      const { data: plan } = await sb.from("workout_plans").select("id,name,start_time").eq("id", sch.plan_id).maybeSingle();
+      if (plan && inWindow(now.minutes, toMin(plan.start_time))) {
+        const { data: done } = await sb.from("workout_sessions").select("id").eq("user_id", userId).eq("date_key", today).limit(1);
+        if (!(done || []).length) {
+          out.push({ ref: `w:${plan.id}:${today}`, title: `Treino às ${plan.start_time}`, body: plan.name, url: "/?view=treino" });
+        }
+      }
+    }
   }
 
   // Domingo 19h: revisão da semana que terminou (domingo a sábado)

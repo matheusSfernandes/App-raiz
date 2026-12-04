@@ -5,6 +5,9 @@ import { todayKey, formatKeyBR, dateToKey } from '../../lib/helpers';
 import { CheckIcon, TrashIcon } from '../ui/Icons';
 import { LIMITS, toNum, maxMsg } from '../../lib/validate';
 import { burstConfetti, playSuccessSound, primeRestAudio, playRestDoneAlert } from '../../lib/effects';
+import TimeInput from '../ui/TimeInput';
+import { PLAN_COLORS, planColor, nextFreeColor } from '../../lib/planColors';
+import { workoutConsistency } from '../../lib/achievements';
 import ExerciseFigure, { ExerciseSheet, figKeyFor } from '../ui/ExerciseFigure';
 import { TEMPLATES, GROUPS, findExercise, searchExercises, groupsOf, repsLabel, parseReps } from '../../lib/exercises';
 
@@ -43,9 +46,11 @@ function shiftKey(days) {
 
 const newRow = (name, group = null, custom = false) => ({ key: Math.random().toString(36).slice(2), name, group, custom, sets: 3, reps: '10 a 12' });
 
-function PlanForm({ editing, onCancel, onSaved }) {
+function PlanForm({ editing, plans = [], onCancel, onSaved }) {
   const { user } = useAppData();
   const [name, setName] = useState(editing?.name || '');
+  const [color, setColor] = useState(editing?.color || nextFreeColor(plans));
+  const [startTime, setStartTime] = useState(editing?.start_time || '');
   const [rows, setRows] = useState(
     editing?.exercises?.length
       ? editing.exercises.map(e => ({
@@ -89,10 +94,10 @@ function PlanForm({ editing, onCancel, onSaved }) {
     setSaving(true);
     let planId = editing?.id;
     if (planId) {
-      await sb.from('workout_plans').update({ name: name.trim() }).eq('id', planId);
+      await sb.from('workout_plans').update({ name: name.trim(), color, start_time: startTime || null }).eq('id', planId);
       await sb.from('workout_plan_exercises').delete().eq('plan_id', planId);
     } else {
-      const { data } = await sb.from('workout_plans').insert({ user_id: user.id, name: name.trim() }).select().single();
+      const { data } = await sb.from('workout_plans').insert({ user_id: user.id, name: name.trim(), color, start_time: startTime || null }).select().single();
       planId = data?.id;
     }
     if (planId) {
@@ -116,6 +121,16 @@ function PlanForm({ editing, onCancel, onSaved }) {
   return (
     <div className="add-form open">
       <input type="text" placeholder="Nome do treino (ex: Treino A, Peito e tríceps)" value={name} onChange={e => setName(e.target.value)} />
+
+      <div className="pf-label">Cor do treino</div>
+      <div className="color-pick" role="radiogroup" aria-label="Cor do treino">
+        {PLAN_COLORS.map(c => (
+          <button key={c.key} type="button" role="radio" aria-checked={color === c.key} aria-label={c.name} title={c.name}
+            className={`color-dot ${color === c.key ? 'on' : ''}`} style={{ '--pc': c.hex }} onClick={() => setColor(c.key)} />
+        ))}
+      </div>
+      <div className="pf-label">Horário do treino (avisa no celular)</div>
+      <TimeInput value={startTime} onChange={setStartTime} label="Horário do treino (avisa no celular)" emptyLabel="Sem horário" />
 
       {rows.length > 0 && <div className="pf-label">Exercícios do treino <span className="count">{rows.length}</span></div>}
       {rows.map((r, i) => (
@@ -206,11 +221,11 @@ function PlanCard({ p, open, onToggle, onStart, onEdit, onRemove, onInfo }) {
   const groups = groupsOf(p.exercises);
   const n = p.exercises.length;
   return (
-    <div className={`tr-card ${open ? 'open' : ''}`}>
+    <div className={`tr-card ${open ? 'open' : ''} ${p.color ? 'has-color' : ''}`} style={p.color ? { '--pc': planColor(p) } : undefined}>
       <button type="button" className="tr-card-head" aria-expanded={open} onClick={onToggle}>
         <div className="grow">
           <div className="tr-card-title">{p.name}</div>
-          <div className="tr-card-meta">{groups.length ? `${groups.join(', ')} · ` : ''}{n} exercício{n === 1 ? '' : 's'}</div>
+          <div className="tr-card-meta">{groups.length ? `${groups.join(', ')} · ` : ''}{n} exercício{n === 1 ? '' : 's'}{p.start_time ? ` · ${p.start_time}` : ''}</div>
         </div>
         <span className="tr-chev" aria-hidden="true">⌄</span>
       </button>
@@ -278,8 +293,11 @@ function PlansTab({ plans, onChanged, onStart, startChooser, onChooserShown }) {
     if (using) return;
     setUsing(t.id);
     let ok = true;
+    const taken = [...plans];
     for (const tp of t.plans) {
-      const { data, error } = await sb.from('workout_plans').insert({ user_id: user.id, name: tp.name }).select().single();
+      const color = nextFreeColor(taken);
+      taken.push({ color });
+      const { data, error } = await sb.from('workout_plans').insert({ user_id: user.id, name: tp.name, color }).select().single();
       if (error || !data) { ok = false; break; }
       const { error: e2 } = await sb.from('workout_plan_exercises').insert(tp.exercises.map((e, i) => ({
         user_id: user.id, plan_id: data.id, name: e.name, target_sets: e.sets, target_reps: e.reps, target_reps_max: e.max ?? null, position: i,
@@ -311,7 +329,7 @@ function PlansTab({ plans, onChanged, onStart, startChooser, onChooserShown }) {
           <button type="button" className="link-btn" onClick={() => setChooser(false)}>Cancelar</button>
         </div>
       )}
-      {formOpen && <PlanForm editing={editing} onCancel={() => setFormOpen(false)} onSaved={() => { setFormOpen(false); onChanged(); }} />}
+      {formOpen && <PlanForm editing={editing} plans={plans} onCancel={() => setFormOpen(false)} onSaved={() => { setFormOpen(false); onChanged(); }} />}
       {plans.length === 0 && !formOpen && (
         <div className="empty">Crie o seu ou escolha um modelo pronto abaixo.</div>
       )}
@@ -413,6 +431,7 @@ function WeekHome({ plans, schedule, sessions, sets, onStart, onNewWorkout, onSc
   const todayWd = new Date().getDay();
   const todayPlan = plannedFor(todayWd);
   const todaySessions = sessions.filter(x => x.date_key === today);
+  const todayColor = todayPlan?.color ? { '--pc': planColor(todayPlan) } : undefined;
   const hasSchedule = WEEK_ORDER.some(wd => plannedFor(wd));
 
   if (!plans.length) {
@@ -439,7 +458,7 @@ function WeekHome({ plans, schedule, sessions, sets, onStart, onNewWorkout, onSc
   let card;
   if (todaySessions.length) {
     card = (
-      <div className="next-task-card wk-today">
+      <div className="next-task-card wk-today" style={todayColor}>
         <div className="next-task-label">Treino de hoje · {WD_LONG[todayWd]}</div>
         <div className="next-task-title">Feito: {todaySessions.map(x => x.plan_name || 'Treino').join(' + ')}</div>
         <div className="next-task-meta">Bom trabalho. Quer treinar mais alguma coisa?</div>
@@ -450,9 +469,9 @@ function WeekHome({ plans, schedule, sessions, sets, onStart, onNewWorkout, onSc
   } else if (todayPlan) {
     const groups = groupsOf(todayPlan.exercises);
     card = (
-      <div className="next-task-card wk-today">
+      <div className="next-task-card wk-today" style={todayColor}>
         <div className="next-task-label">Treino de hoje · {WD_LONG[todayWd]}</div>
-        <div className="next-task-title">{todayPlan.name}</div>
+        <div className="next-task-title">{todayPlan.name}{todayPlan.start_time ? <span className="wk-time"> · {todayPlan.start_time}</span> : null}</div>
         <div className="next-task-meta">{groups.length ? `${groups.join(', ')} · ` : ''}{todayPlan.exercises.length} exercícios</div>
         <div className="wk-thumbs">
           {todayPlan.exercises.slice(0, 6).map(e => (
@@ -471,7 +490,7 @@ function WeekHome({ plans, schedule, sessions, sets, onStart, onNewWorkout, onSc
     );
   } else {
     card = (
-      <div className="next-task-card wk-today">
+      <div className="next-task-card wk-today" style={todayColor}>
         <div className="next-task-label">Treino de hoje · {WD_LONG[todayWd]}</div>
         <div className="next-task-title">{hasSchedule ? 'Hoje é descanso' : 'Monte sua semana de treino'}</div>
         <div className="next-task-meta">{hasSchedule ? 'Se quiser, pode treinar mesmo assim.' : 'Escolha o treino de cada dia e ele aparece aqui.'}</div>
@@ -497,11 +516,12 @@ function WeekHome({ plans, schedule, sessions, sets, onStart, onNewWorkout, onSc
       ) : (
         <div className="wk-list">
           {week.map(day => {
-            const d = dayInfo(day, today, plannedFor(day.wd), sessions.filter(x => x.date_key === day.key));
+            const pl = plannedFor(day.wd);
+            const d = dayInfo(day, today, pl, sessions.filter(x => x.date_key === day.key));
             return (
               <div key={day.key} className={`wk-row wk-${d.state} ${day.key === today ? 'is-today' : ''}`}>
                 <div className="wk-day"><b>{WD_SHORT[day.wd]}</b><span>{day.label}</span></div>
-                <span className="wk-dot" aria-hidden="true" />
+                <span className={`wk-dot ${pl?.color && d.state !== 'rest' ? 'has-color' : ''}`} style={pl?.color ? { '--pc': planColor(pl) } : undefined} aria-hidden="true" />
                 <div className="wk-text">{d.text}</div>
                 {d.badge && <span className="wk-badge">{d.badge}</span>}
               </div>
@@ -754,7 +774,7 @@ function TrainTab({ plans, schedule, sessions, sets, draft, setDraft, lastByExer
 
   return (
     <>
-      <div className="next-task-card" ref={topRef}>
+      <div className="next-task-card" ref={topRef} style={draft.color ? { '--pc': draft.color, borderLeft: '4px solid var(--pc)' } : undefined}>
         <div className="next-task-label">Treinando agora</div>
         <div className="next-task-title">{draft.planName}</div>
         <div className="next-task-meta">{doneSets} de {totalSets} séries feitas</div>
@@ -833,6 +853,7 @@ function newDraft(plan, lastByExercise) {
   return {
     planId: plan.id,
     planName: plan.name,
+    color: planColor(plan),
     startedAt: Date.now(),
     current: 0,
     rest: null,
@@ -967,7 +988,39 @@ function WeeklyChart({ sessions, sets }) {
   );
 }
 
-function HistoryTab({ sessions, sets, onChanged }) {
+function ConsistencyCard({ sessions, plannedDays }) {
+  const c = useMemo(() => workoutConsistency(sessions, plannedDays, todayKey()), [sessions, plannedDays]);
+  const [help, setHelp] = useState(false);
+  const pct = c.next ? Math.min(100, Math.round((c.best / c.next.min) * 100)) : 100;
+  const wk = n => `${n} semana${n === 1 ? '' : 's'}`;
+  return (
+    <div className="level-card" style={{ marginBottom: 18 }}>
+      <div className="budget-top">
+        <div className="budget-label">Consistência</div>
+        <div className="budget-values">{c.level.icon} {c.level.name}</div>
+      </div>
+      <div className="cons-grid">
+        <div><b>{c.current}</b><span>{c.current === 1 ? 'semana seguida' : 'semanas seguidas'}</span></div>
+        <div><b>{c.best}</b><span>melhor sequência</span></div>
+        <div><b>{c.monthWorkouts}</b><span>treinos no mês</span></div>
+        <div><b>{c.monthDays}</b><span>{c.monthDays === 1 ? 'dia treinado' : 'dias treinados'} no mês</span></div>
+      </div>
+      <div className="level-bar-track"><div className="level-bar-fill" style={{ width: `${pct}%` }} /></div>
+      <div className="notif-hint" style={{ marginTop: 8 }}>
+        {c.next ? `Faltam ${wk(c.next.min - c.best)} na melhor sequência para o nível ${c.next.name}.` : 'Você chegou ao nível máximo.'}
+        {plannedDays > 0 ? ` Esta semana: ${c.thisWeekCount} de ${plannedDays} treinos${c.thisWeekFull ? ', completa' : ''}.` : ' Monte sua semana na aba Semana para contar as semanas completas.'}
+      </div>
+      <button type="button" className="link-btn" onClick={() => setHelp(h => !h)}>{help ? 'Fechar' : 'Como é calculado'}</button>
+      {help && (
+        <div className="notif-hint">
+          Semana completa (segunda a domingo) é a que tem tantos treinos feitos quanto os dias que você programou hoje na aba Semana. Sequência é o número de semanas completas seguidas; a semana em andamento ainda não quebra a sequência. Níveis pela melhor sequência: Prata com 4 semanas, Ouro com 12 e Diamante com 26. Limitação: o app guarda só a programação atual da semana, então semanas antigas são avaliadas com os dias programados de agora.
+        </div>
+      )}
+    </div>
+  );
+}
+
+function HistoryTab({ sessions, sets, plannedDays, onChanged }) {
   const exerciseNames = useMemo(() => {
     const count = {};
     sets.forEach(s => { count[s.exercise_name] = (count[s.exercise_name] || 0) + 1; });
@@ -998,6 +1051,7 @@ function HistoryTab({ sessions, sets, onChanged }) {
   const best = points.length ? Math.max(...points.map(p => p.value)) : null;
   return (
     <>
+      <ConsistencyCard sessions={sessions} plannedDays={plannedDays} />
       <Evolution sessions={sessions} sets={sets} />
       {exerciseNames.length > 0 && (
         <div className="level-card" style={{ marginBottom: 18 }}>
@@ -1125,7 +1179,7 @@ export default function TreinoView() {
               setDraft(newDraft(p, lastByExercise)); setTab('treinar');
             }} />
           )}
-          {tab === 'historico' && <HistoryTab sessions={sessions} sets={sets} onChanged={load} />}
+          {tab === 'historico' && <HistoryTab sessions={sessions} sets={sets} plannedDays={Object.values(schedule).filter(Boolean).length} onChanged={load} />}
           {draft?.rest && <><div className="rest-space" /><RestBar rest={draft.rest} onChange={setRest} /></>}
         </>
       )}
