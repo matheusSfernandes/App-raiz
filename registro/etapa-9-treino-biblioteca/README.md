@@ -33,3 +33,9 @@ Em mapa-40-exercicios.py (nome no Raiz, slug no Workout Guide). Aproximados: Rem
 ### Ajuste da ficha no celular (04/12, pedido do Matheus)
 - Problema: no celular a ficha do "i" era difícil de fechar e a tela de fundo rolava junto.
 - Correção: tela de fundo travada enquanto a ficha está aberta (mesma trava do menu), botão X fixo no topo, fechar arrastando para baixo ou tocando fora, figura menor no celular para o botão Fechar caber na tela. Depois: 2b-depois-ficha-celular.png.
+
+## Próximas partes (decididas em 04/12, inspiradas na aba Treino do Evolua Já)
+1. Semana de treino flexível (fazer primeiro): Matheus escolhe o treino de cada dia (Seg a Dom, ou descanso; tabela nova no banco). Topo com Treino de hoje (figurinhas e Iniciar); embaixo a semana com estado de cada dia (feito, hoje, a fazer, passou sem treino, substituído). Nada trava: qualquer treino pode ser iniciado em qualquer dia; se for diferente do programado, ao concluir aparece "Treino de costas substituído na terça por Perna completo" e o dia fica marcado. SEM remanejamento automático. Botão Novo treino leva aos modelos com duas opções: modelo pronto ou criar do zero (criar do zero = antigo passo 3: busca, grupo muscular, 3x 10 a 12, exercício personalizado).
+2. Resumo e evolução: X de Y treinos programados na semana, volume da semana; no Histórico evolução 7 e 30 dias contra o período anterior e gráfico de volume e frequência.
+3. Conquistas de treino (e de diário e metas) na tela Conquistas: primeiro treino, 10/50/100 treinos, semana completa, 4 semanas completas seguidas, 10 t e 100 t levantadas, recorde de carga.
+4. Treino um exercício por vez com cronômetro de descanso, mantendo a opção de lista.
