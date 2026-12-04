@@ -1,4 +1,4 @@
-// Raiz: service worker (v3: abre sem internet + lembretes push)
+// Raiz: service worker (v3: abre sem internet + lembretes push; v3.1: guarda as ilustrações do Treino)
 // - Páginas: rede primeiro; sem internet, usa a última versão guardada do app.
 // - Arquivos do app (/assets, ícones, fontes): guardados no aparelho na primeira vez.
 // - Dados do Supabase não passam por aqui (a camada offline do app cuida deles).
@@ -16,7 +16,16 @@ async function cacheShell(res) {
   await cache.put('/', res.clone());
   const assets = assetsIn(html);
   await Promise.all(assets.map(async a => { if (!(await cache.match(a))) { try { await cache.add(a); } catch { /* tenta depois */ } } }));
-  const keep = new Set(assets);
+  // Partes do app carregadas depois (ex: ilustrações do Treino) também ficam guardadas
+  const lazy = new Set();
+  for (const a of assets.filter(x => x.endsWith('.js'))) {
+    try {
+      const js = await (await cache.match(a)).text();
+      for (const m of js.matchAll(/(?:\.\/|assets\/)([\w-]+\.(?:js|css))/g)) lazy.add('/assets/' + m[1]);
+    } catch { /* ignora */ }
+  }
+  await Promise.all([...lazy].filter(a => a.includes('exerciseFigures')).map(async a => { if (!(await cache.match(a))) { try { await cache.add(a); } catch { /* tenta depois */ } } }));
+  const keep = new Set([...assets, ...lazy]);
   for (const req of await cache.keys()) {
     const path = new URL(req.url).pathname;
     if (path.startsWith('/assets/') && !keep.has(path)) await cache.delete(req);

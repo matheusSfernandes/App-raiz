@@ -500,10 +500,10 @@ button { font-family: inherit; }
 .focus-session-count { text-align: center; margin-top: 18px; font-size: 13px; color: var(--ink-soft); }
 
 /* ============ Treino ============ */
-.ex-head, .ex-row { display: grid; grid-template-columns: minmax(0,1fr) 58px 58px 30px; gap: 6px; align-items: center; }
+.ex-head, .ex-row { display: grid; grid-template-columns: minmax(0,1fr) 52px 78px 30px; gap: 6px; align-items: center; }
 .ex-head { font-size: 12px; color: var(--ink-faint); margin: 4px 2px 4px; }
 .add-form .ex-row input { margin-bottom: 6px; }
-.add-form .ex-row input[type="number"] { text-align: center; padding-left: 4px; padding-right: 4px; }
+.add-form .ex-row input[type="number"], .add-form .ex-row .reps-input { text-align: center; padding-left: 4px; padding-right: 4px; }
 .workout-ex {
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 14px; margin-bottom: 10px;
@@ -530,6 +530,49 @@ button { font-family: inherit; }
 .progress-chart .line { stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .progress-chart .dot { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
 .btn:disabled { opacity: .6; cursor: default; }
+
+/* ============ Treino: biblioteca, cards e ficha ============ */
+.ex-fig { display: block; width: 100%; height: 100%; color: var(--ink); }
+.ex-fig-muscle { fill: #D64541; fill-opacity: .72; stroke: #D64541; stroke-opacity: .72; stroke-width: 7; stroke-linejoin: round; }
+.tr-sub { font-size: 12px; font-weight: 600; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .04em; margin: 18px 2px 8px; }
+.tr-sub:first-child { margin-top: 4px; }
+.tr-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 10px; }
+.tr-card-head { display: flex; align-items: center; gap: 10px; width: 100%; background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.tr-card-head .grow { flex: 1; min-width: 0; }
+.tr-card-title { font-weight: 600; font-size: 15px; }
+.tr-card-meta { font-size: 12.5px; color: var(--ink-soft); margin-top: 2px; }
+.tr-chev { color: var(--ink-soft); font-size: 13px; transition: transform .15s; }
+.tr-card.open .tr-chev { transform: rotate(180deg); }
+.tr-ex { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); }
+.tr-card .tr-ex:first-of-type { margin-top: 10px; }
+.tr-day { font-size: 13px; font-weight: 600; margin: 12px 0 2px; }
+.tr-thumb { width: 46px; height: 46px; border-radius: var(--radius-sm); background: var(--surface-2); padding: 2px; flex: none; }
+.tr-ex-body { flex: 1; min-width: 0; }
+.tr-ex-name { font-size: 14px; font-weight: 500; }
+.tr-ex-meta { font-size: 12px; color: var(--ink-soft); }
+.info-btn {
+  width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--ink-faint); background: none; color: var(--ink-soft);
+  font: italic 700 13px Georgia, serif; display: flex; align-items: center; justify-content: center; cursor: pointer; flex: none; padding: 0;
+}
+.info-btn:hover { border-color: var(--accent); color: var(--accent); }
+.tr-actions { display: flex; gap: 8px; margin-top: 10px; }
+.tr-actions .btn { width: auto; flex: 1; padding: 9px 12px; font-size: 14px; }
+.tr-actions .del-btn { align-self: center; }
+.workout-ex-top { display: flex; align-items: center; gap: 10px; }
+.workout-ex-top .grow { flex: 1; min-width: 0; }
+.sheet-backdrop { position: fixed; inset: 0; background: rgba(10,12,11,.45); z-index: 200; display: flex; align-items: flex-end; justify-content: center; }
+.sheet {
+  background: var(--surface); width: 100%; max-width: 440px; max-height: 92vh; overflow-y: auto;
+  border-radius: 20px 20px 0 0; padding: 10px 18px calc(18px + env(safe-area-inset-bottom)); border: 1px solid var(--line);
+}
+@media (min-width: 700px) { .sheet-backdrop { align-items: center; } .sheet { border-radius: 20px; } }
+.sheet-grab { width: 40px; height: 4px; border-radius: 3px; background: var(--line); margin: 0 auto 10px; }
+.sheet-fig { background: var(--surface-2); border-radius: 16px; padding: 10px; aspect-ratio: 1; max-height: 52vh; margin: 0 auto; }
+.sheet-title { font-size: 19px; font-weight: 700; margin: 14px 0 6px; }
+.sheet-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { font-size: 12px; background: var(--surface-2); padding: 4px 9px; border-radius: 20px; color: var(--ink-soft); }
+.sheet-tips { padding-left: 20px; margin: 14px 0 0; font-size: 14px; line-height: 1.45; }
+.sheet-tips li { margin-bottom: 6px; }
 
 /* ============ Hábitos: quantidade e página ============ */
 .form-label { font-size: 12.5px; color: var(--ink-soft); font-weight: 500; margin: 6px 2px 6px; }

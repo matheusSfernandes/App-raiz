@@ -16,3 +16,12 @@ Em mapa-40-exercicios.py (nome no Raiz, slug no Workout Guide). Aproximados: Rem
 - Escolher em cada exercício o quadro (1, 2 ou 3) que mostra o esforço.
 - Recortar o viewBox em volta da pessoa para a figura ocupar o quadro.
 - Supino reto: desenho original com encosto um pouco levantado; avisar Matheus.
+
+## Passo 2 publicado (2026-12-03)
+- Biblioteca: src/lib/exercises.js (40 exercícios com nome padrão, grupo, equipamento, dicas e apelidos; modelos prontos).
+- Figuras: src/lib/exerciseFigures.js, gerado por gerar-figuras.mjs a partir de quadros-escolhidos.py, crop automático e poligonos-vermelho.py (traço em currentColor, vermelho #D64541 por baixo). Carregado à parte e guardado pelo service worker para funcionar sem internet.
+- Tela: aba Modelos com "Seus treinos" e "Modelos prontos" (cards fechados e abertos, "Usar este"), botão "i" com a ficha, figurinha e meta no treino em andamento, campo de repetições aceita "10 a 12".
+- Banco: coluna target_reps_max (sql/2026-12-03-treino-faixa-repeticoes.sql).
+- Perfil: Créditos das ilustrações (CC BY-SA 4.0, modificadas).
+- Figuras com detalhes a corrigir: PENDENCIAS-FIGURAS.md.
+- Antes e depois: 2-antes-modelos.png, 2-depois-modelos-ficha-andamento.png, 2-depois-40-figuras.png.

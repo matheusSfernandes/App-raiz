@@ -2,9 +2,11 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useAppData } from '../../context/AppDataContext';
 import { sb } from '../../lib/supabaseClient';
 import { todayKey, formatKeyBR } from '../../lib/helpers';
-import { CheckIcon, PencilIcon, TrashIcon } from '../ui/Icons';
+import { CheckIcon, TrashIcon } from '../ui/Icons';
 import { LIMITS, toNum, maxMsg } from '../../lib/validate';
 import { burstConfetti, playSuccessSound } from '../../lib/effects';
+import ExerciseFigure, { ExerciseSheet, figKeyFor } from '../ui/ExerciseFigure';
+import { TEMPLATES, findExercise, groupsOf, repsLabel, parseReps } from '../../lib/exercises';
 
 const DRAFT_KEY = 'raiz_treino_em_andamento';
 
@@ -28,8 +30,8 @@ function PlanForm({ editing, onCancel, onSaved }) {
   const [name, setName] = useState(editing?.name || '');
   const [rows, setRows] = useState(
     editing?.exercises?.length
-      ? editing.exercises.map(e => ({ name: e.name, sets: e.target_sets, reps: e.target_reps }))
-      : [{ name: '', sets: 3, reps: 10 }]
+      ? editing.exercises.map(e => ({ name: e.name, sets: e.target_sets, reps: repsLabel(e.target_reps, e.target_reps_max) }))
+      : [{ name: '', sets: 3, reps: '10 a 12' }]
   );
   const [saving, setSaving] = useState(false);
   const lock = useRef(false); // trava imediata contra cliques no mesmo instante
@@ -41,7 +43,7 @@ function PlanForm({ editing, onCancel, onSaved }) {
   const [tried, setTried] = useState(false);
   const clean = rows.filter(r => r.name.trim());
   const over = clean.some(r => toNum(r.sets) > LIMITS.sets) ? maxMsg('Séries', LIMITS.sets)
-    : clean.some(r => toNum(r.reps) > LIMITS.reps) ? maxMsg('Repetições', LIMITS.reps) : '';
+    : clean.some(r => { const p = parseReps(r.reps); return (p.max || p.min) > LIMITS.reps; }) ? maxMsg('Repetições', LIMITS.reps) : '';
   const missing = !name.trim() ? 'Dê um nome ao treino.' : !clean.length ? 'Adicione pelo menos um exercício com nome.' : '';
   const hint = over || (tried ? missing : '');
 
@@ -59,12 +61,16 @@ function PlanForm({ editing, onCancel, onSaved }) {
       planId = data?.id;
     }
     if (planId) {
-      await sb.from('workout_plan_exercises').insert(clean.map((r, i) => ({
-        user_id: user.id, plan_id: planId, name: r.name.trim(),
-        target_sets: Math.max(1, parseInt(r.sets, 10) || 1),
-        target_reps: Math.max(1, parseInt(r.reps, 10) || 1),
-        position: i,
-      })));
+      await sb.from('workout_plan_exercises').insert(clean.map((r, i) => {
+        const p = parseReps(r.reps);
+        return {
+          user_id: user.id, plan_id: planId, name: r.name.trim(),
+          target_sets: Math.max(1, parseInt(r.sets, 10) || 1),
+          target_reps: Math.max(1, p.min || 1),
+          target_reps_max: p.max,
+          position: i,
+        };
+      }));
     }
     lock.current = false;
     setSaving(false);
@@ -79,11 +85,11 @@ function PlanForm({ editing, onCancel, onSaved }) {
         <div className="ex-row" key={i}>
           <input type="text" placeholder="Ex: Supino reto" value={r.name} onChange={e => setRow(i, 'name', e.target.value)} />
           <input type="number" inputMode="numeric" min="1" max={LIMITS.sets} value={r.sets} onChange={e => setRow(i, 'sets', e.target.value)} />
-          <input type="number" inputMode="numeric" min="1" max={LIMITS.reps} value={r.reps} onChange={e => setRow(i, 'reps', e.target.value)} />
+          <input type="text" className="reps-input" inputMode="text" placeholder="10 a 12" aria-label="Repetições" value={r.reps} onChange={e => setRow(i, 'reps', e.target.value)} />
           <button type="button" className="del-btn" aria-label="Remover exercício" onClick={() => setRows(rs => rs.filter((_, idx) => idx !== i))}><TrashIcon /></button>
         </div>
       ))}
-      <button type="button" className="add-toggle" onClick={() => setRows(r => [...r, { name: '', sets: 3, reps: 10 }])}>+ Exercício</button>
+      <button type="button" className="add-toggle" onClick={() => setRows(r => [...r, { name: '', sets: 3, reps: '10 a 12' }])}>+ Exercício</button>
       {hint && <div className="form-hint" role="alert">{hint}</div>}
       <div className="btn-row">
         <button className="btn ghost" onClick={onCancel}>Cancelar</button>
@@ -93,9 +99,83 @@ function PlanForm({ editing, onCancel, onSaved }) {
   );
 }
 
+function ExRow({ name, sets, reps, repsMax, onInfo }) {
+  const unit = findExercise(name)?.unit;
+  const group = findExercise(name)?.group;
+  return (
+    <div className="tr-ex">
+      <span className="tr-thumb"><ExerciseFigure fig={figKeyFor(name)} /></span>
+      <div className="tr-ex-body">
+        <div className="tr-ex-name">{name}</div>
+        <div className="tr-ex-meta">{group ? `${group} · ` : ''}{sets} x {repsLabel(reps, repsMax, unit)}</div>
+      </div>
+      <button type="button" className="info-btn" aria-label={`Como fazer: ${name}`} onClick={() => onInfo(name)}>i</button>
+    </div>
+  );
+}
+
+function PlanCard({ p, open, onToggle, onStart, onEdit, onRemove, onInfo }) {
+  const groups = groupsOf(p.exercises);
+  const n = p.exercises.length;
+  return (
+    <div className={`tr-card ${open ? 'open' : ''}`}>
+      <button type="button" className="tr-card-head" aria-expanded={open} onClick={onToggle}>
+        <div className="grow">
+          <div className="tr-card-title">{p.name}</div>
+          <div className="tr-card-meta">{groups.length ? `${groups.join(', ')} · ` : ''}{n} exercício{n === 1 ? '' : 's'}</div>
+        </div>
+        <span className="tr-chev" aria-hidden="true">⌄</span>
+      </button>
+      {open && (
+        <>
+          {p.exercises.map(e => <ExRow key={e.id} name={e.name} sets={e.target_sets} reps={e.target_reps} repsMax={e.target_reps_max} onInfo={onInfo} />)}
+          <div className="tr-actions">
+            <button className="del-btn" aria-label="Apagar" onClick={onRemove}><TrashIcon /></button>
+            <button className="btn ghost" onClick={onEdit}>Editar</button>
+            <button className="btn" onClick={onStart}>Treinar</button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function TemplateCard({ t, open, onToggle, onUse, using, onInfo }) {
+  const total = t.plans.reduce((n, p) => n + p.exercises.length, 0);
+  return (
+    <div className={`tr-card ${open ? 'open' : ''}`}>
+      <button type="button" className="tr-card-head" aria-expanded={open} onClick={onToggle}>
+        <div className="grow">
+          <div className="tr-card-title">{t.name}</div>
+          <div className="tr-card-meta">{t.plans.length} treino{t.plans.length === 1 ? '' : 's'} · {total} exercícios · {t.desc}</div>
+        </div>
+        <span className="tr-chev" aria-hidden="true">⌄</span>
+      </button>
+      {open && (
+        <>
+          {t.plans.map(p => (
+            <div key={p.name}>
+              <div className="tr-day">{p.name}</div>
+              {p.exercises.map((e, i) => <ExRow key={i} name={e.name} sets={e.sets} reps={e.reps} repsMax={e.max} onInfo={onInfo} />)}
+            </div>
+          ))}
+          <div className="notif-hint" style={{ marginTop: 10 }}>"Usar este" cria uma cópia em Seus treinos, que você pode editar à vontade.</div>
+          <div className="tr-actions">
+            <button className="btn" onClick={onUse} disabled={using}>{using ? 'Criando…' : 'Usar este'}</button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 function PlansTab({ plans, onChanged, onStart }) {
+  const { user, showToast } = useAppData();
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState(null);
+  const [openId, setOpenId] = useState(null);
+  const [info, setInfo] = useState(null);
+  const [using, setUsing] = useState(null);
 
   async function remove(p) {
     if (!confirm(`Apagar o modelo "${p.name}"? O histórico dos treinos feitos continua salvo.`)) return;
@@ -103,23 +183,47 @@ function PlansTab({ plans, onChanged, onStart }) {
     onChanged();
   }
 
+  async function useTemplate(t) {
+    if (using) return;
+    setUsing(t.id);
+    let ok = true;
+    for (const tp of t.plans) {
+      const { data, error } = await sb.from('workout_plans').insert({ user_id: user.id, name: tp.name }).select().single();
+      if (error || !data) { ok = false; break; }
+      const { error: e2 } = await sb.from('workout_plan_exercises').insert(tp.exercises.map((e, i) => ({
+        user_id: user.id, plan_id: data.id, name: e.name, target_sets: e.sets, target_reps: e.reps, target_reps_max: e.max ?? null, position: i,
+      })));
+      if (e2) { ok = false; break; }
+    }
+    setUsing(null);
+    showToast(ok ? `${t.name}: ${t.plans.length} treino${t.plans.length === 1 ? '' : 's'} criado${t.plans.length === 1 ? '' : 's'} em Seus treinos.` : 'Não deu para criar tudo. Confira a internet e tente de novo.');
+    setOpenId(null);
+    onChanged();
+  }
+
+  const toggle = id => setOpenId(cur => (cur === id ? null : id));
+
   return (
     <>
+      <div className="tr-sub">Seus treinos</div>
       {!formOpen && <button className="add-toggle" onClick={() => { setEditing(null); setFormOpen(true); }}>+ Novo modelo de treino</button>}
       {formOpen && <PlanForm editing={editing} onCancel={() => setFormOpen(false)} onSaved={() => { setFormOpen(false); onChanged(); }} />}
-      {plans.length === 0 && !formOpen ? (
-        <div className="empty">Crie um modelo, como "Treino A", com os exercícios, séries e repetições.</div>
-      ) : plans.map(p => (
-        <div className="row" key={p.id}>
-          <div className="row-body">
-            <div className="title">{p.name}</div>
-            <div className="meta">{p.exercises.length} exercício{p.exercises.length === 1 ? '' : 's'} · {p.exercises.map(e => e.name).slice(0, 3).join(', ')}{p.exercises.length > 3 ? '…' : ''}</div>
-          </div>
-          <button className="subtask-save-btn" onClick={() => onStart(p)}>Treinar</button>
-          <button className="edit-btn" aria-label="Editar" onClick={() => { setEditing(p); setFormOpen(true); }}><PencilIcon /></button>
-          <button className="del-btn" aria-label="Apagar" onClick={() => remove(p)}><TrashIcon /></button>
-        </div>
+      {plans.length === 0 && !formOpen && (
+        <div className="empty">Crie o seu ou escolha um modelo pronto abaixo.</div>
+      )}
+      {plans.map(p => (
+        <PlanCard key={p.id} p={p} open={openId === p.id} onToggle={() => toggle(p.id)} onInfo={setInfo}
+          onStart={() => onStart(p)} onEdit={() => { setEditing(p); setFormOpen(true); setOpenId(null); }} onRemove={() => remove(p)} />
       ))}
+
+      <div className="tr-sub">Modelos prontos</div>
+      {TEMPLATES.map(t => (
+        <TemplateCard key={t.id} t={t} open={openId === t.id} onToggle={() => toggle(t.id)} onInfo={setInfo}
+          using={using === t.id} onUse={() => useTemplate(t)} />
+      ))}
+      <div className="notif-hint" style={{ margin: '14px 2px 0' }}>Ilustrações: Workout Guide e Everkinetic (CC BY-SA 4.0), modificadas. Detalhes em Perfil.</div>
+
+      {info && <ExerciseSheet name={info} onClose={() => setInfo(null)} />}
     </>
   );
 }
@@ -129,6 +233,7 @@ function PlansTab({ plans, onChanged, onStart }) {
 function TrainTab({ plans, draft, setDraft, lastByExercise, onFinished, goToPlans }) {
   const { user, showToast } = useAppData();
   const [saving, setSaving] = useState(false);
+  const [info, setInfo] = useState(null);
   const lock = useRef(false); // trava imediata contra cliques no mesmo instante
 
   if (!draft) {
@@ -231,8 +336,16 @@ function TrainTab({ plans, draft, setDraft, lastByExercise, onFinished, goToPlan
         return (
           <div className="workout-ex" key={ei}>
             <div className="workout-ex-top">
-              <div className="title">{ex.name}</div>
-              {last && <div className="meta">Última: {last.sets}×{last.reps ?? '–'}{last.weight ? ` · ${fmtKg(last.weight)} kg` : ''}</div>}
+              <span className="tr-thumb"><ExerciseFigure fig={figKeyFor(ex.name)} /></span>
+              <div className="grow">
+                <div className="title">{ex.name}</div>
+                <div className="meta">
+                  {ex.reps ? `Meta ${ex.sets.length} x ${repsLabel(ex.reps, ex.repsMax, findExercise(ex.name)?.unit)}` : ''}
+                  {ex.reps && last ? ' · ' : ''}
+                  {last ? `Última: ${last.sets}×${last.reps ?? '–'}${last.weight ? ` · ${fmtKg(last.weight)} kg` : ''}` : ''}
+                </div>
+              </div>
+              <button type="button" className="info-btn" aria-label={`Como fazer: ${ex.name}`} onClick={() => setInfo(ex.name)}>i</button>
             </div>
             <div className="set-head"><span>Série</span><span>Reps</span><span>Carga (kg)</span><span /></div>
             {ex.sets.map((s, si) => (
@@ -251,6 +364,7 @@ function TrainTab({ plans, draft, setDraft, lastByExercise, onFinished, goToPlan
         <button className="btn ghost" onClick={cancel}>Descartar</button>
         <button className="btn" onClick={finish} disabled={saving}>{saving ? 'Salvando…' : 'Concluir treino'}</button>
       </div>
+      {info && <ExerciseSheet name={info} onClose={() => setInfo(null)} />}
     </>
   );
 }
@@ -264,6 +378,8 @@ function newDraft(plan, lastByExercise) {
       const last = lastByExercise[e.name];
       return {
         name: e.name,
+        reps: e.target_reps,
+        repsMax: e.target_reps_max ?? null,
         sets: Array.from({ length: e.target_sets }, () => ({
           reps: e.target_reps,
           weight: last?.weight ?? '',

@@ -1,0 +1,176 @@
+// Biblioteca de exercícios do Raiz (fica dentro do app, funciona sem internet).
+// O histórico e o gráfico de carga juntam os exercícios pelo nome, por isso os modelos
+// usam sempre estes nomes padrão. "fig" é a chave da ilustração em exerciseFigures.js.
+
+export const GROUPS = ['Peito', 'Costas', 'Ombros', 'Bíceps', 'Tríceps', 'Pernas', 'Glúteos', 'Panturrilha', 'Abdômen'];
+
+export const EXERCISES = [
+  { name: 'Supino reto', group: 'Peito', equipment: 'Barra e banco reto', fig: 'bench-press', aka: ['supino'],
+    tips: ['Pés firmes no chão e escápulas encaixadas no banco.', 'Desça a barra controlando até a linha do peito.', 'Empurre para cima sem travar os cotovelos.'] },
+  { name: 'Supino inclinado', group: 'Peito', equipment: 'Barra e banco inclinado', fig: 'incline-bench-press',
+    tips: ['Banco entre 30 e 45 graus.', 'Desça a barra até a parte de cima do peito.', 'Mantenha os ombros para trás durante toda a série.'] },
+  { name: 'Supino declinado', group: 'Peito', equipment: 'Barra e banco declinado', fig: 'decline-bench-press',
+    tips: ['Prenda bem as pernas no apoio antes de tirar a barra.', 'Desça até a parte de baixo do peito.', 'Peça ajuda para tirar e devolver a barra.'] },
+  { name: 'Fly', group: 'Peito', equipment: 'Halteres e banco', fig: 'dumbbell-fly', aka: ['crucifixo', 'crucifixo reto', 'fly com halteres'],
+    tips: ['Cotovelos levemente dobrados do início ao fim.', 'Abra os braços até sentir o peito alongar, sem forçar o ombro.', 'Feche como se abraçasse uma árvore.'] },
+  { name: 'Crossover', group: 'Peito', equipment: 'Polia (cross)', fig: 'cable-fly', aka: ['cross over', 'crucifixo na polia'],
+    tips: ['Um pé à frente e tronco levemente inclinado.', 'Traga as mãos juntas à frente do corpo, abaixo do peito.', 'Volte devagar, sem deixar o peso puxar os braços.'] },
+  { name: 'Flexão', group: 'Peito', equipment: 'Peso do corpo', fig: 'push-up', aka: ['flexao de braco', 'flexão de braço'],
+    tips: ['Corpo reto da cabeça aos pés, abdômen firme.', 'Mãos um pouco mais abertas que os ombros.', 'Desça até o peito quase encostar no chão.'] },
+
+  { name: 'Puxada aberta', group: 'Costas', equipment: 'Polia alta (pulley)', fig: 'wide-grip-lat-pulldown', aka: ['puxada frontal', 'pulldown'],
+    tips: ['Pegada mais aberta que os ombros.', 'Puxe a barra até a parte de cima do peito, peito estufado.', 'Não jogue o tronco para trás para ajudar.'] },
+  { name: 'Barra fixa', group: 'Costas', equipment: 'Barra fixa', fig: 'pull-up', aka: ['barra'],
+    tips: ['Comece com os braços estendidos.', 'Suba até o queixo passar da barra.', 'Desça controlando, sem balançar o corpo.'] },
+  { name: 'Remada curvada', group: 'Costas', equipment: 'Barra', fig: 'barbell-row',
+    tips: ['Tronco inclinado à frente e coluna reta.', 'Puxe a barra em direção ao umbigo.', 'Aperte as escápulas no fim do movimento.'] },
+  { name: 'Remada aberta', group: 'Costas', equipment: 'Barra T ou máquina com apoio', fig: 'chest-supported-row', aka: ['remada cavalinho', 'remada t'],
+    tips: ['Pegada aberta, cotovelos apontando para fora.', 'Puxe até a barra chegar perto do peito.', 'Mantenha a coluna reta, sem arredondar as costas.'] },
+  { name: 'Remada baixa', group: 'Costas', equipment: 'Polia baixa', fig: 'seated-row', aka: ['remada sentada'],
+    tips: ['Sente com a coluna reta e joelhos levemente dobrados.', 'Puxe o triângulo até o abdômen.', 'Volte devagar, sem curvar as costas.'] },
+  { name: 'Remada unilateral', group: 'Costas', equipment: 'Halter e banco', fig: 'one-arm-dumbbell-row', aka: ['serrote'],
+    tips: ['Apoie joelho e mão do mesmo lado no banco.', 'Puxe o halter em direção ao quadril.', 'Costas paralelas ao chão durante toda a série.'] },
+  { name: 'Levantamento terra', group: 'Costas', equipment: 'Barra', fig: 'deadlift', aka: ['terra'],
+    tips: ['Barra perto da canela e coluna reta.', 'Suba empurrando o chão com as pernas.', 'Termine em pé, sem jogar o tronco para trás.'] },
+
+  { name: 'Desenvolvimento', group: 'Ombros', equipment: 'Halteres e banco', fig: 'seated-dumbbell-press', aka: ['desenvolvimento com halteres'],
+    tips: ['Costas apoiadas no banco.', 'Comece com os halteres na altura das orelhas.', 'Empurre para cima sem bater um halter no outro.'] },
+  { name: 'Elevação lateral', group: 'Ombros', equipment: 'Halteres', fig: 'lateral-raise',
+    tips: ['Cotovelos levemente dobrados.', 'Suba os braços até a altura dos ombros.', 'Desça devagar, sem dar impulso com o corpo.'] },
+  { name: 'Elevação frontal', group: 'Ombros', equipment: 'Halteres', fig: 'front-raise',
+    tips: ['Suba o braço à frente até a altura dos ombros.', 'Tronco parado, sem balançar.', 'Pode alternar os braços ou subir os dois juntos.'] },
+  { name: 'Crucifixo inverso', group: 'Ombros', equipment: 'Halteres ou máquina (peck deck)', fig: 'rear-delt-fly', aka: ['crucifixo invertido', 'voador invertido'],
+    tips: ['Tronco inclinado à frente, coluna reta.', 'Abra os braços para os lados até a linha dos ombros.', 'Trabalha a parte de trás do ombro: use pouco peso.'] },
+  { name: 'Encolhimento', group: 'Ombros', equipment: 'Halteres', fig: 'dumbbell-shrug',
+    tips: ['Braços estendidos ao lado do corpo.', 'Suba os ombros em direção às orelhas.', 'Segure um segundo em cima e desça devagar.'] },
+
+  { name: 'Rosca direta', group: 'Bíceps', equipment: 'Barra (reta ou W)', fig: 'ez-bar-curl',
+    tips: ['Cotovelos colados ao corpo.', 'Suba a barra sem balançar o tronco.', 'Desça até quase estender os braços.'] },
+  { name: 'Rosca martelo', group: 'Bíceps', equipment: 'Halteres', fig: 'hammer-curl',
+    tips: ['Palmas das mãos viradas uma para a outra.', 'Cotovelos parados ao lado do corpo.', 'Suba e desça controlando.'] },
+  { name: 'Rosca scott', group: 'Bíceps', equipment: 'Banco scott e barra W', fig: 'preacher-curl',
+    tips: ['Parte de trás do braço apoiada no banco.', 'Não estenda o braço todo na descida.', 'Suba sem tirar o cotovelo do apoio.'] },
+  { name: 'Rosca alternada', group: 'Bíceps', equipment: 'Halteres', fig: 'bicep-curl',
+    tips: ['Um braço de cada vez.', 'Gire a palma para cima enquanto sobe.', 'Cotovelos parados ao lado do corpo.'] },
+
+  { name: 'Tríceps corda', group: 'Tríceps', equipment: 'Polia alta com corda', fig: 'rope-tricep-pushdown', aka: ['triceps na corda'],
+    tips: ['Cotovelos colados ao corpo.', 'Estenda os braços e abra a corda no final.', 'Volte só até o antebraço passar da linha do cotovelo.'] },
+  { name: 'Tríceps francês', group: 'Tríceps', equipment: 'Halter', fig: 'dumbbell-overhead-tricep-extension', aka: ['frances'],
+    tips: ['Segure o halter com as duas mãos acima da cabeça.', 'Desça atrás da cabeça dobrando só os cotovelos.', 'Cotovelos apontando para cima, perto da cabeça.'] },
+  { name: 'Tríceps testa', group: 'Tríceps', equipment: 'Barra W e banco', fig: 'skull-crusher',
+    tips: ['Deitado, braços apontando para o teto.', 'Desça a barra em direção à testa dobrando os cotovelos.', 'Mexa só os antebraços, cotovelos parados.'] },
+  { name: 'Mergulho no banco', group: 'Tríceps', equipment: 'Banco', fig: 'bench-dip', aka: ['triceps banco'],
+    tips: ['Mãos no banco atrás do corpo, dedos para a frente.', 'Desça até os cotovelos formarem um ângulo reto.', 'Quadril perto do banco.'] },
+
+  { name: 'Leg press', group: 'Pernas', equipment: 'Leg press 45', fig: 'leg-press',
+    tips: ['Pés na largura dos ombros no meio da plataforma.', 'Desça até os joelhos formarem um ângulo reto.', 'Não trave os joelhos no fim e não tire o quadril do banco.'] },
+  { name: 'Agachamento livre', group: 'Pernas', equipment: 'Barra', fig: 'squat', aka: ['agachamento'],
+    tips: ['Pés na largura dos ombros, pontas levemente para fora.', 'Desça como se fosse sentar, peito aberto.', 'Joelhos na direção dos pés.'] },
+  { name: 'Agachamento hack', group: 'Pernas', equipment: 'Máquina hack', fig: 'hack-squat', aka: ['hack'],
+    tips: ['Costas e ombros bem apoiados na máquina.', 'Desça até as coxas ficarem paralelas à plataforma.', 'Suba empurrando com o pé inteiro.'] },
+  { name: 'Cadeira extensora', group: 'Pernas', equipment: 'Cadeira extensora', fig: 'leg-extension', aka: ['extensora'],
+    tips: ['Ajuste o encosto para o joelho ficar alinhado ao eixo.', 'Estenda as pernas e segure um segundo em cima.', 'Desça devagar.'] },
+  { name: 'Mesa flexora', group: 'Pernas', equipment: 'Mesa flexora', fig: 'lying-leg-curl', aka: ['flexora deitada'],
+    tips: ['Quadril colado no banco.', 'Traga o rolo em direção ao glúteo.', 'Desça devagar, sem deixar o peso bater.'] },
+  { name: 'Cadeira flexora', group: 'Pernas', equipment: 'Cadeira flexora', fig: 'seated-leg-curl', aka: ['flexora sentada'],
+    tips: ['Prenda bem as coxas com o apoio.', 'Dobre os joelhos levando o rolo para baixo e para trás.', 'Volte devagar. O músculo trabalhado fica na parte de trás da coxa.'] },
+  { name: 'Adutora', group: 'Pernas', equipment: 'Cadeira adutora', fig: 'hip-adduction-machine', aka: ['cadeira adutora'],
+    tips: ['Costas apoiadas no encosto.', 'Feche as pernas apertando a parte interna da coxa.', 'Abra devagar até onde for confortável.'] },
+  { name: 'Abdutora', group: 'Glúteos', equipment: 'Cadeira abdutora', fig: 'hip-abduction-machine', aka: ['cadeira abdutora'],
+    tips: ['Costas apoiadas no encosto.', 'Abra as pernas empurrando para fora.', 'Volte devagar, sem deixar as placas baterem.'] },
+  { name: 'Stiff', group: 'Pernas', equipment: 'Barra', fig: 'romanian-deadlift',
+    tips: ['Joelhos levemente dobrados e parados.', 'Desça a barra rente às pernas levando o quadril para trás.', 'Coluna reta; sinta alongar a parte de trás da coxa.'] },
+  { name: 'Afundo', group: 'Pernas', equipment: 'Peso do corpo ou halteres', fig: 'forward-lunge', aka: ['passada'],
+    tips: ['Dê um passo à frente e desça o joelho de trás.', 'Joelho da frente alinhado com o pé.', 'Tronco reto.'] },
+  { name: 'Elevação pélvica', group: 'Glúteos', equipment: 'Barra e banco', fig: 'hip-thrust', aka: ['hip thrust'],
+    tips: ['Parte de cima das costas apoiada no banco.', 'Suba o quadril até o corpo ficar reto dos ombros aos joelhos.', 'Aperte o glúteo em cima.'] },
+  { name: 'Panturrilha em pé', group: 'Panturrilha', equipment: 'Máquina ou degrau', fig: 'standing-calf-raise', aka: ['panturrilha'],
+    tips: ['Ponta dos pés no degrau, calcanhar livre.', 'Suba o máximo que conseguir.', 'Desça devagar até alongar.'] },
+
+  { name: 'Abdominal supra', group: 'Abdômen', equipment: 'Colchonete', fig: 'crunch', aka: ['abdominal'],
+    tips: ['Mãos atrás da cabeça sem puxar o pescoço.', 'Tire só os ombros do chão.', 'Solte o ar enquanto sobe.'] },
+  { name: 'Prancha', group: 'Abdômen', equipment: 'Colchonete', fig: 'plank', unit: 's',
+    tips: ['Cotovelos abaixo dos ombros.', 'Corpo reto, sem levantar ou baixar o quadril.', 'Repetições aqui são segundos parado.'] },
+];
+
+// Figura usada para um exercício personalizado, pelo grupo escolhido
+export const GROUP_FIG = {
+  Peito: 'bench-press', Costas: 'wide-grip-lat-pulldown', Ombros: 'seated-dumbbell-press', 'Bíceps': 'ez-bar-curl',
+  'Tríceps': 'rope-tricep-pushdown', Pernas: 'squat', 'Glúteos': 'hip-thrust', Panturrilha: 'standing-calf-raise', 'Abdômen': 'crunch',
+};
+
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+const INDEX = new Map();
+EXERCISES.forEach(e => {
+  INDEX.set(norm(e.name), e);
+  (e.aka || []).forEach(a => { if (!INDEX.has(norm(a))) INDEX.set(norm(a), e); });
+});
+
+export function findExercise(name) {
+  return INDEX.get(norm(name)) || null;
+}
+
+export function groupsOf(exercises) {
+  const seen = [];
+  exercises.forEach(x => { const g = findExercise(x.name)?.group; if (g && !seen.includes(g)) seen.push(g); });
+  return seen;
+}
+
+export function repsLabel(min, max, unit) {
+  const u = unit === 's' ? ' s' : '';
+  return max && max > min ? `${min} a ${max}${u}` : `${min}${u}`;
+}
+
+// Lê "10", "10 a 12", "10-12" ou "10/12"
+export function parseReps(text) {
+  const nums = String(text ?? '').match(/\d+/g)?.map(Number) || [];
+  const min = nums[0] || 0;
+  const max = nums[1] && nums[1] > min ? nums[1] : null;
+  return { min, max };
+}
+
+/* ---------- Modelos prontos ---------- */
+
+const ex = (name, sets = 3, reps = 10, max = 12) => ({ name, sets, reps, max });
+
+export const TEMPLATES = [
+  {
+    id: 'abcde', name: 'ABCDE', desc: '5 dias, um grupo por dia',
+    plans: [
+      { name: 'A: Peito e tríceps', exercises: ['Supino reto', 'Supino inclinado', 'Fly', 'Tríceps corda', 'Tríceps francês', 'Tríceps testa'].map(n => ex(n)) },
+      { name: 'B: Costas e bíceps', exercises: ['Remada curvada', 'Remada aberta', 'Puxada aberta', 'Rosca scott', 'Rosca martelo', 'Rosca direta'].map(n => ex(n)) },
+      { name: 'C: Perna completo', exercises: ['Agachamento hack', 'Cadeira extensora', 'Adutora', 'Mesa flexora', 'Cadeira flexora', 'Leg press'].map(n => ex(n)) },
+      { name: 'D: Ombro isolado', exercises: ['Crucifixo inverso', 'Elevação frontal', 'Elevação lateral', 'Desenvolvimento'].map(n => ex(n)) },
+      { name: 'E: Bíceps e tríceps', exercises: ['Tríceps corda', 'Tríceps francês', 'Tríceps testa', 'Rosca direta', 'Rosca martelo', 'Rosca scott'].map(n => ex(n)) },
+    ],
+  },
+  {
+    id: 'abc', name: 'ABC clássico', desc: '3 dias, para quem treina de 3 a 6 vezes por semana',
+    plans: [
+      { name: 'A: Peito, ombro e tríceps', exercises: ['Supino reto', 'Supino inclinado', 'Crossover', 'Desenvolvimento', 'Elevação lateral', 'Tríceps corda'].map(n => ex(n)) },
+      { name: 'B: Costas e bíceps', exercises: ['Puxada aberta', 'Remada baixa', 'Remada unilateral', 'Encolhimento', 'Rosca direta', 'Rosca martelo'].map(n => ex(n)) },
+      { name: 'C: Pernas', exercises: [ex('Agachamento livre'), ex('Leg press'), ex('Cadeira extensora'), ex('Mesa flexora'), ex('Elevação pélvica'), ex('Panturrilha em pé', 3, 12, 15)] },
+    ],
+  },
+  {
+    id: 'fullbody', name: 'Corpo todo 3x por semana', desc: '1 treino, feito em 3 dias alternados',
+    plans: [
+      { name: 'Corpo todo', exercises: [ex('Agachamento livre'), ex('Supino reto'), ex('Remada curvada'), ex('Desenvolvimento'), ex('Stiff'), ex('Rosca direta'), ex('Tríceps corda'), ex('Prancha', 3, 30, 45)] },
+    ],
+  },
+  {
+    id: 'ppl', name: 'Empurrar, Puxar, Pernas', desc: '3 dias divididos por tipo de movimento',
+    plans: [
+      { name: 'Empurrar', exercises: ['Supino reto', 'Supino inclinado', 'Desenvolvimento', 'Elevação lateral', 'Tríceps corda', 'Tríceps francês'].map(n => ex(n)) },
+      { name: 'Puxar', exercises: ['Puxada aberta', 'Remada baixa', 'Remada unilateral', 'Crucifixo inverso', 'Rosca direta', 'Rosca martelo'].map(n => ex(n)) },
+      { name: 'Pernas', exercises: [ex('Agachamento livre'), ex('Leg press'), ex('Cadeira extensora'), ex('Mesa flexora'), ex('Elevação pélvica'), ex('Panturrilha em pé', 3, 12, 15)] },
+    ],
+  },
+  {
+    id: 'ul', name: 'Superior e Inferior', desc: '2 treinos alternados, 4 dias por semana',
+    plans: [
+      { name: 'Superior', exercises: ['Supino reto', 'Puxada aberta', 'Desenvolvimento', 'Remada baixa', 'Rosca direta', 'Tríceps corda'].map(n => ex(n)) },
+      { name: 'Inferior', exercises: [ex('Agachamento livre'), ex('Stiff'), ex('Leg press'), ex('Cadeira flexora'), ex('Elevação pélvica'), ex('Panturrilha em pé', 3, 12, 15)] },
+    ],
+  },
+];

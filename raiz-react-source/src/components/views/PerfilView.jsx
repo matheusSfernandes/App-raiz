@@ -229,6 +229,13 @@ export default function PerfilView({ onNavigate }) {
         <div><div className="setting-text">Termos de uso</div><div className="setting-sub">Regras para usar o app</div></div>
         <span className="chev">›</span>
       </a>
+      <a className="setting-row link-row" href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br" target="_blank" rel="noopener">
+        <div>
+          <div className="setting-text">Créditos das ilustrações</div>
+          <div className="setting-sub">Exercícios do Treino: Workout Guide (Bryl Lim) a partir de Everkinetic, licença CC BY-SA 4.0. Modificadas no Raiz: recorte, cor do traço e músculo destacado em vermelho.</div>
+        </div>
+        <span className="chev">›</span>
+      </a>
       <button className="setting-row link-row" onClick={() => setDeleteOpen(o => !o)} aria-expanded={deleteOpen}>
         <div><div className="setting-text danger-text">Excluir conta</div><div className="setting-sub">Apaga a conta e todos os seus dados</div></div>
         <span className="chev">›</span>
