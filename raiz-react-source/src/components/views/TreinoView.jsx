@@ -566,18 +566,20 @@ function RestBar({ rest, onChange }) {
   }, [rest]);
 
   const done = !!rest && left <= 0;
+  // Terminou com a página fechada (há mais de 3 s): some sem avisar, sem mostrar "Bora!" fora de hora
+  const stale = !!rest && Date.now() - rest.endsAt >= 3000;
   useEffect(() => {
     if (!done) return;
+    if (stale) { onChange(null); return; }
     if (alerted.current !== rest.endsAt) {
       alerted.current = rest.endsAt;
-      // Só toca se acabou agora há pouco (se a página ficou fechada e o tempo passou, apenas encerra)
-      if (Date.now() - rest.endsAt < 3000) playRestDoneAlert();
+      playRestDoneAlert();
     }
     const t = setTimeout(() => onChange(null), 2500);
     return () => clearTimeout(t);
-  }, [done, rest, onChange]);
+  }, [done, stale, rest, onChange]);
 
-  if (!rest) return null;
+  if (!rest || stale) return null;
   const pct = done ? 100 : Math.min(100, Math.max(0, 100 - (left / rest.total) * 100));
   function shift(sec) {
     const endsAt = rest.endsAt + sec * 1000;

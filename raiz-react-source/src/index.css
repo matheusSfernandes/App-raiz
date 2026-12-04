@@ -1313,7 +1313,7 @@ a.setting-row { text-decoration: none; color: inherit; }
 .rest-bar-clock { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
 .rest-bar-btns { display: flex; gap: 6px; }
 .rest-bar-btns button {
-  border: 0; border-radius: 10px; padding: 9px 11px; font: 600 13.5px inherit; font-family: inherit; cursor: pointer;
+  border: 0; border-radius: 10px; padding: 9px 11px; font-family: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
   background: color-mix(in srgb, currentColor 16%, transparent); color: inherit; font-variant-numeric: tabular-nums;
 }
 .rest-bar-btns button.skip { background: var(--bg); color: var(--ink); }
