@@ -4,7 +4,7 @@ import { sb } from '../../lib/supabaseClient';
 import { todayKey, formatKeyBR, dateToKey } from '../../lib/helpers';
 import { CheckIcon, TrashIcon } from '../ui/Icons';
 import { LIMITS, toNum, maxMsg } from '../../lib/validate';
-import { burstConfetti, playSuccessSound } from '../../lib/effects';
+import { burstConfetti, playSuccessSound, primeRestAudio, playRestDoneAlert } from '../../lib/effects';
 import ExerciseFigure, { ExerciseSheet, figKeyFor } from '../ui/ExerciseFigure';
 import { TEMPLATES, GROUPS, findExercise, searchExercises, groupsOf, repsLabel, parseReps } from '../../lib/exercises';
 
@@ -539,15 +539,123 @@ function WeekSummary({ week, plannedFor, sessions, sets }) {
 
 /* ---------- Treinar ---------- */
 
+const MODE_KEY = 'raiz_treino_modo';      // 'um' (um por vez) ou 'lista'
+const REST_KEY = 'raiz_treino_descanso';  // segundos de descanso escolhidos
+const REST_OPTIONS = [30, 60, 90, 120];
+function loadPref(key, fallback) {
+  try { return localStorage.getItem(key) || fallback; } catch { return fallback; }
+}
+function savePref(key, value) {
+  try { localStorage.setItem(key, String(value)); } catch { /* ignore */ }
+}
+function fmtClock(sec) {
+  const s = Math.max(0, Math.ceil(sec));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+// Barra fixa do descanso: o fim fica guardado no treino em andamento (endsAt), então continua contando se recarregar a página
+function RestBar({ rest, onChange }) {
+  const [now, setNow] = useState(Date.now());
+  const alerted = useRef(null);
+  const left = rest ? (rest.endsAt - now) / 1000 : 0;
+
+  useEffect(() => {
+    if (!rest) return;
+    const t = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(t);
+  }, [rest]);
+
+  const done = !!rest && left <= 0;
+  useEffect(() => {
+    if (!done) return;
+    if (alerted.current !== rest.endsAt) {
+      alerted.current = rest.endsAt;
+      // Só toca se acabou agora há pouco (se a página ficou fechada e o tempo passou, apenas encerra)
+      if (Date.now() - rest.endsAt < 3000) playRestDoneAlert();
+    }
+    const t = setTimeout(() => onChange(null), 2500);
+    return () => clearTimeout(t);
+  }, [done, rest, onChange]);
+
+  if (!rest) return null;
+  const pct = done ? 100 : Math.min(100, Math.max(0, 100 - (left / rest.total) * 100));
+  function shift(sec) {
+    const endsAt = rest.endsAt + sec * 1000;
+    if (endsAt <= Date.now()) { onChange(null); return; }
+    onChange({ endsAt, total: Math.max(rest.total + sec, 1) });
+  }
+  return (
+    <div className={`rest-bar ${done ? 'done' : ''}`} role="timer" aria-live="polite">
+      <div className="rest-bar-fill" style={{ width: `${pct}%` }} />
+      <div className="rest-bar-body">
+        <div className="rest-bar-time">
+          <span className="rest-bar-label">{done ? 'Descanso terminado' : 'Descanso'}</span>
+          <span className="rest-bar-clock">{done ? 'Bora!' : fmtClock(left)}</span>
+        </div>
+        {!done && (
+          <div className="rest-bar-btns">
+            <button type="button" onClick={() => shift(-15)} aria-label="Menos 15 segundos">-15</button>
+            <button type="button" onClick={() => shift(15)} aria-label="Mais 15 segundos">+15</button>
+            <button type="button" className="skip" onClick={() => onChange(null)}>Pular</button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function SetTable({ ex, ei, updateSet, toggleSet, addSet }) {
+  return (
+    <>
+      <div className="set-head"><span>Série</span><span>Reps</span><span>Carga (kg)</span><span /></div>
+      {ex.sets.map((s, si) => (
+        <div className={`set-row ${s.done ? 'done' : ''}`} key={si}>
+          <span className="set-n">{si + 1}</span>
+          <input type="number" inputMode="numeric" min="0" max={LIMITS.reps} value={s.reps} onChange={e => updateSet(ei, si, { reps: e.target.value })} />
+          <input type="number" inputMode="decimal" step="0.5" min="0" max={LIMITS.weight} value={s.weight} placeholder="0" onChange={e => updateSet(ei, si, { weight: e.target.value })} />
+          <button className={`check ${s.done ? 'checked' : ''}`} aria-label={s.done ? 'Desmarcar série' : 'Série feita'} onClick={e => toggleSet(ei, si, e)}><CheckIcon /></button>
+        </div>
+      ))}
+      <button className="link-btn" onClick={() => addSet(ei)}>+ Série</button>
+    </>
+  );
+}
+
+function exMeta(ex, last) {
+  const goal = ex.reps ? `Meta ${ex.sets.length} x ${repsLabel(ex.reps, ex.repsMax, findExercise(ex.name)?.unit)}` : '';
+  const lastTxt = last ? `Última: ${last.sets}×${last.reps ?? '–'}${last.weight ? ` · ${fmtKg(last.weight)} kg` : ''}` : '';
+  return { goal, lastTxt };
+}
+
 function TrainTab({ plans, schedule, sessions, sets, draft, setDraft, lastByExercise, onFinished, onNewWorkout, onScheduleSaved }) {
   const { user, showToast } = useAppData();
   const [saving, setSaving] = useState(false);
   const [info, setInfo] = useState(null);
+  const [mode, setModeState] = useState(() => (loadPref(MODE_KEY, 'um') === 'lista' ? 'lista' : 'um'));
+  const [restSec, setRestSec] = useState(() => {
+    const n = parseInt(loadPref(REST_KEY, '60'), 10);
+    return REST_OPTIONS.includes(n) ? n : 60;
+  });
   const lock = useRef(false); // trava imediata contra cliques no mesmo instante
+  const advanceTimer = useRef(null);
+  const topRef = useRef(null);
+
+  useEffect(() => () => clearTimeout(advanceTimer.current), []);
 
   if (!draft) {
     return <WeekHome plans={plans} schedule={schedule} sessions={sessions} sets={sets} onNewWorkout={onNewWorkout} onScheduleSaved={onScheduleSaved}
       onStart={p => setDraft(newDraft(p, lastByExercise))} />;
+  }
+
+  const total = draft.exercises.length;
+  const current = Math.min(Math.max(draft.current || 0, 0), Math.max(total - 1, 0));
+
+  function setMode(m) { setModeState(m); savePref(MODE_KEY, m); }
+  function chooseRest(n) { setRestSec(n); savePref(REST_KEY, n); }
+  function goTo(i) {
+    clearTimeout(advanceTimer.current);
+    setDraft(d => ({ ...d, current: Math.min(Math.max(i, 0), d.exercises.length - 1) }));
+    topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function updateSet(ei, si, patch) {
@@ -570,11 +678,27 @@ function TrainTab({ plans, schedule, sessions, sets, draft, setDraft, lastByExer
   }
   function toggleSet(ei, si, evt) {
     const s = draft.exercises[ei].sets[si];
-    if (!s.done) {
+    const marking = !s.done;
+    if (marking) {
       const rect = evt.currentTarget.getBoundingClientRect();
       burstConfetti(rect.x, rect.y);
+      primeRestAudio(); // libera o som no iPhone enquanto há um toque
     }
-    updateSet(ei, si, { done: !s.done });
+    const exDone = marking && draft.exercises[ei].sets.every((x, j) => j === si || x.done);
+    const allDone = marking && draft.exercises.every((ex, i) => ex.sets.every((x, j) => x.done || (i === ei && j === si)));
+    setDraft(d => ({
+      ...d,
+      exercises: d.exercises.map((ex, i) => i !== ei ? ex : {
+        ...ex, sets: ex.sets.map((x, j) => (j === si ? { ...x, done: marking } : x)),
+      }),
+      // Descanso começa ao marcar uma série (não quando o treino inteiro já terminou)
+      rest: marking && !allDone ? { endsAt: Date.now() + restSec * 1000, total: restSec } : d.rest,
+    }));
+    // Um por vez: ao marcar a última série do exercício, passa sozinho ao próximo
+    if (mode === 'um' && exDone && ei === current && ei < total - 1) {
+      clearTimeout(advanceTimer.current);
+      advanceTimer.current = setTimeout(() => goTo(ei + 1), 700);
+    }
   }
 
   const doneSets = draft.exercises.reduce((n, ex) => n + ex.sets.filter(s => s.done).length, 0);
@@ -623,42 +747,77 @@ function TrainTab({ plans, schedule, sessions, sets, draft, setDraft, lastByExer
     setDraft(null);
   }
 
+  const ex = draft.exercises[current];
+  const setProps = { updateSet, toggleSet, addSet };
+
   return (
     <>
-      <div className="next-task-card">
+      <div className="next-task-card" ref={topRef}>
         <div className="next-task-label">Treinando agora</div>
         <div className="next-task-title">{draft.planName}</div>
         <div className="next-task-meta">{doneSets} de {totalSets} séries feitas</div>
       </div>
-      {draft.exercises.map((ex, ei) => {
-        const last = lastByExercise[ex.name];
+
+      <div className="segmented tr-mode">
+        <button className={`seg-btn ${mode === 'um' ? 'active' : ''}`} onClick={() => setMode('um')}>Um por vez</button>
+        <button className={`seg-btn ${mode === 'lista' ? 'active' : ''}`} onClick={() => setMode('lista')}>Lista</button>
+      </div>
+      <div className="rest-pick">
+        <span>Descanso</span>
+        {REST_OPTIONS.map(n => (
+          <button key={n} type="button" className={`list-chip ${restSec === n ? 'on' : ''}`} onClick={() => chooseRest(n)}>{n} s</button>
+        ))}
+      </div>
+
+      {mode === 'um' && ex && (() => {
+        const { goal, lastTxt } = exMeta(ex, lastByExercise[ex.name]);
         return (
-          <div className="workout-ex" key={ei}>
-            <div className="workout-ex-top">
-              <span className="tr-thumb"><ExerciseFigure fig={figKeyFor(ex.name, ex.group)} /></span>
+          <div className="workout-ex one-ex">
+            <div className="one-dots" role="tablist" aria-label="Exercícios">
+              {draft.exercises.map((x, i) => {
+                const full = x.sets.length > 0 && x.sets.every(s => s.done);
+                return <button key={i} type="button" aria-label={`Exercício ${i + 1}: ${x.name}`} aria-current={i === current}
+                  className={`one-dot ${full ? 'full' : ''} ${i === current ? 'on' : ''}`} onClick={() => goTo(i)} />;
+              })}
+            </div>
+            <div className="one-count">Exercício {current + 1} de {total}</div>
+            <button type="button" className="one-fig" onClick={() => setInfo(ex.name)} aria-label={`Ver como fazer: ${ex.name}`}>
+              <ExerciseFigure fig={figKeyFor(ex.name, ex.group)} />
+            </button>
+            <div className="one-head">
               <div className="grow">
-                <div className="title">{ex.name}</div>
-                <div className="meta">
-                  {ex.reps ? `Meta ${ex.sets.length} x ${repsLabel(ex.reps, ex.repsMax, findExercise(ex.name)?.unit)}` : ''}
-                  {ex.reps && last ? ' · ' : ''}
-                  {last ? `Última: ${last.sets}×${last.reps ?? '–'}${last.weight ? ` · ${fmtKg(last.weight)} kg` : ''}` : ''}
-                </div>
+                <div className="one-name">{ex.name}</div>
+                {goal && <div className="meta">{goal}</div>}
+                {lastTxt && <div className="meta">{lastTxt}</div>}
               </div>
               <button type="button" className="info-btn" aria-label={`Como fazer: ${ex.name}`} onClick={() => setInfo(ex.name)}>i</button>
             </div>
-            <div className="set-head"><span>Série</span><span>Reps</span><span>Carga (kg)</span><span /></div>
-            {ex.sets.map((s, si) => (
-              <div className={`set-row ${s.done ? 'done' : ''}`} key={si}>
-                <span className="set-n">{si + 1}</span>
-                <input type="number" inputMode="numeric" min="0" max={LIMITS.reps} value={s.reps} onChange={e => updateSet(ei, si, { reps: e.target.value })} />
-                <input type="number" inputMode="decimal" step="0.5" min="0" max={LIMITS.weight} value={s.weight} placeholder="0" onChange={e => updateSet(ei, si, { weight: e.target.value })} />
-                <button className={`check ${s.done ? 'checked' : ''}`} aria-label={s.done ? 'Desmarcar série' : 'Série feita'} onClick={e => toggleSet(ei, si, e)}><CheckIcon /></button>
+            <SetTable ex={ex} ei={current} {...setProps} />
+            <div className="one-nav">
+              <button className="btn ghost" onClick={() => goTo(current - 1)} disabled={current === 0}>‹ Anterior</button>
+              <button className="btn ghost" onClick={() => goTo(current + 1)} disabled={current >= total - 1}>Próximo ›</button>
+            </div>
+          </div>
+        );
+      })()}
+
+      {mode === 'lista' && draft.exercises.map((x, ei) => {
+        const { goal, lastTxt } = exMeta(x, lastByExercise[x.name]);
+        return (
+          <div className="workout-ex" key={ei}>
+            <div className="workout-ex-top">
+              <span className="tr-thumb"><ExerciseFigure fig={figKeyFor(x.name, x.group)} /></span>
+              <div className="grow">
+                <div className="title">{x.name}</div>
+                <div className="meta">{goal}{goal && lastTxt ? ' · ' : ''}{lastTxt}</div>
               </div>
-            ))}
-            <button className="link-btn" onClick={() => addSet(ei)}>+ Série</button>
+              <button type="button" className="info-btn" aria-label={`Como fazer: ${x.name}`} onClick={() => setInfo(x.name)}>i</button>
+            </div>
+            <SetTable ex={x} ei={ei} {...setProps} />
           </div>
         );
       })}
+
       <div className="btn-row" style={{ marginTop: 6 }}>
         <button className="btn ghost" onClick={cancel}>Descartar</button>
         <button className="btn" onClick={finish} disabled={saving}>{saving ? 'Salvando…' : 'Concluir treino'}</button>
@@ -673,6 +832,8 @@ function newDraft(plan, lastByExercise) {
     planId: plan.id,
     planName: plan.name,
     startedAt: Date.now(),
+    current: 0,
+    rest: null,
     exercises: plan.exercises.map(e => {
       const last = lastByExercise[e.name];
       return {
@@ -888,6 +1049,8 @@ export default function TreinoView() {
     });
   }, []);
 
+  const setRest = useCallback(rest => setDraft(d => (d ? { ...d, rest } : d)), [setDraft]);
+
   const load = useCallback(async () => {
     const [p, e, s, st, sc] = await Promise.all([
       sb.from('workout_plans').select('*').eq('user_id', user.id).order('created_at'),
@@ -961,6 +1124,7 @@ export default function TreinoView() {
             }} />
           )}
           {tab === 'historico' && <HistoryTab sessions={sessions} sets={sets} onChanged={load} />}
+          {draft?.rest && <><div className="rest-space" /><RestBar rest={draft.rest} onChange={setRest} /></>}
         </>
       )}
     </div>

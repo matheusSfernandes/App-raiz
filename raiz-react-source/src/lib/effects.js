@@ -36,3 +36,35 @@ export function playSuccessSound() {
     osc.stop(t + 0.2);
   } catch { /* ignore */ }
 }
+
+// Som do fim do descanso. O áudio é "destravado" no toque que inicia o descanso
+// (o iPhone só libera som depois de um toque), e reaproveitado quando o tempo acaba.
+let restCtx = null;
+export function primeRestAudio() {
+  try {
+    if (!restCtx) restCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (restCtx.state === 'suspended') restCtx.resume();
+  } catch { /* ignore */ }
+}
+export function playRestDoneAlert() {
+  try { if (navigator.vibrate) navigator.vibrate([250, 120, 250]); } catch { /* ignore */ }
+  if (localStorage.getItem('raiz_sound_enabled') === '0') return;
+  try {
+    primeRestAudio();
+    const ctx = restCtx;
+    const t0 = ctx.currentTime + 0.02;
+    [0, 0.22, 0.44].forEach((d, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = i === 2 ? 1175 : 880;
+      const t = t0 + d;
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.18, t + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.2);
+    });
+  } catch { /* ignore */ }
+}
