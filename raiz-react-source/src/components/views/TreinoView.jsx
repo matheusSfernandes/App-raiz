@@ -963,13 +963,13 @@ function WeeklyChart({ sessions, sets }) {
   // Sem carga registrada em nenhuma semana, as barras mostram a quantidade de treinos
   const byVolume = weeks.some(w => w.volume > 0);
   const val = w => (byVolume ? w.volume : w.workouts);
-  const max = Math.max(...weeks.map(val), 1);
+  const max = Math.max(...weeks.map(val), byVolume ? 1 : 5); // com poucos treinos, a barra não ocupa a altura toda
   const bw = (W - P.l - P.r) / weeks.length;
   const y = v => P.t + (1 - v / max) * (H - P.t - P.b);
   return (
     <>
       <div className="evo-chart-title">{byVolume ? <>Volume por semana <span>(número = treinos feitos)</span></> : <>Treinos por semana <span>(sem carga registrada ainda)</span></>}</div>
-      <svg className="progress-chart" viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="Volume e treinos nas últimas 8 semanas">
+      <svg className="progress-chart evo-svg" viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="Volume e treinos nas últimas 8 semanas">
         <line className="grid" x1={P.l} x2={W - P.r} y1={H - P.b} y2={H - P.b} />
         {weeks.map((w, i) => {
           const x = P.l + i * bw + bw * 0.18, v = val(w), h = H - P.b - y(v);
