@@ -26,7 +26,6 @@ Em mapa-40-exercicios.py (nome no Raiz, slug no Workout Guide). Aproximados: Rem
 - Figuras com detalhes a corrigir: PENDENCIAS-FIGURAS.md.
 - Antes e depois: 2-antes-modelos.png, 2-depois-modelos-ficha-andamento.png, 2-depois-40-figuras.png.
 
-### Pendente do passo 2
-- Conferir no app real (aba Treino: cards, botão "i", ficha, figurinhas no treino em andamento) assim que o Chrome do computador estiver conectado.
-- Atualizar a checklist (linha 54) com o passo 2 publicado.
+### Conferência do passo 2
+- 04/12: conferido no app real (cards, botão "i", ficha, figurinhas e meta no treino em andamento; treino de teste descartado sem salvar). Checklist linha 54 atualizada (segue Em andamento até o passo 3).
 - ABCDE já criado na conta do Matheus direto no banco em 2026-12-03 (5 treinos, 28 exercícios, 3x 10 a 12).
