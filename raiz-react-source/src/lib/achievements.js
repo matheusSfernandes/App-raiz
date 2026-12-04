@@ -1,3 +1,4 @@
+import { dateToKey } from './helpers';
 import { sb } from './supabaseClient';
 
 export const TIER_COLORS = {
@@ -112,7 +113,7 @@ export function computeAchievements(stats) {
 function mondayKey(dateKey) {
   const d = new Date(`${dateKey}T12:00:00`);
   d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-  return d.toISOString().slice(0, 10);
+  return dateToKey(d);
 }
 function daysBetween(a, b) {
   return Math.round((new Date(`${b}T12:00:00`) - new Date(`${a}T12:00:00`)) / 86400000);
@@ -169,7 +170,7 @@ export const DISCIPLINE = [
 function shiftWeek(key, days) {
   const d = new Date(`${key}T12:00:00`);
   d.setDate(d.getDate() + days);
-  return d.toISOString().slice(0, 10);
+  return dateToKey(d);
 }
 
 // Consistência do treino. Semana completa = treinos da semana (segunda a domingo) chegam ao número de
