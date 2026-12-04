@@ -777,21 +777,24 @@ function WeeklyChart({ sessions, sets }) {
   }, [sessions, sets]);
   if (!weeks.some(w => w.workouts)) return null;
   const W = 340, H = 150, P = { l: 6, r: 6, t: 18, b: 22 };
-  const max = Math.max(...weeks.map(w => w.volume), 1);
+  // Sem carga registrada em nenhuma semana, as barras mostram a quantidade de treinos
+  const byVolume = weeks.some(w => w.volume > 0);
+  const val = w => (byVolume ? w.volume : w.workouts);
+  const max = Math.max(...weeks.map(val), 1);
   const bw = (W - P.l - P.r) / weeks.length;
   const y = v => P.t + (1 - v / max) * (H - P.t - P.b);
   return (
     <>
-      <div className="evo-chart-title">Volume por semana <span>(número = treinos feitos)</span></div>
+      <div className="evo-chart-title">{byVolume ? <>Volume por semana <span>(número = treinos feitos)</span></> : <>Treinos por semana <span>(sem carga registrada ainda)</span></>}</div>
       <svg className="progress-chart" viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="Volume e treinos nas últimas 8 semanas">
         <line className="grid" x1={P.l} x2={W - P.r} y1={H - P.b} y2={H - P.b} />
         {weeks.map((w, i) => {
-          const x = P.l + i * bw + bw * 0.18, h = H - P.b - y(w.volume);
+          const x = P.l + i * bw + bw * 0.18, v = val(w), h = H - P.b - y(v);
           return (
             <g key={i}>
               <title>{`Semana de ${w.label}: ${w.workouts} treino${w.workouts === 1 ? '' : 's'}, ${fmtKg(w.volume)} kg`}</title>
-              <rect className={`evo-bar ${i === weeks.length - 1 ? 'now' : ''}`} x={x} y={y(w.volume)} width={bw * 0.64} height={Math.max(h, w.workouts ? 2 : 0)} rx="3" />
-              {w.workouts > 0 && <text className="axis evo-n" x={x + bw * 0.32} y={y(w.volume) - 5} textAnchor="middle">{w.workouts}</text>}
+              <rect className={`evo-bar ${i === weeks.length - 1 ? 'now' : ''}`} x={x} y={y(v)} width={bw * 0.64} height={Math.max(h, w.workouts ? 2 : 0)} rx="3" />
+              {w.workouts > 0 && <text className="axis evo-n" x={x + bw * 0.32} y={y(v) - 5} textAnchor="middle">{w.workouts}</text>}
               <text className="axis" x={x + bw * 0.32} y={H - 6} textAnchor="middle">{w.label}</text>
             </g>
           );
