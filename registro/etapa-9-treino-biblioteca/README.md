@@ -48,3 +48,7 @@ Em mapa-40-exercicios.py (nome no Raiz, slug no Workout Guide). Aproximados: Rem
 - Backup .xlsx inclui a Semana de treino.
 - Semana do Matheus montada direto no banco (conta matheus9130): Seg A, Ter B, Qua C, Qui D, Sex E, Sáb e Dom descanso.
 - Antes: 3-antes-treinar.png. Prévia aprovada: 3-previa-semana.png, 3-previa-novo-treino.png, 3-previa-criar-do-zero.png.
+
+### Conferência da parte 1 (04/12)
+- No app real (conta do Matheus): semana aparece com Seg a Sex A a E. Teste: na sexta (programado E) foi iniciado e concluído o A com uma série; apareceu "Treino E: Bíceps e tríceps substituído na sexta por A: Peito e tríceps." e a sexta ficou Substituído (3-depois-substituido-app-real.jpg). O treino de teste foi apagado do banco em seguida.
+- Observação: segunda a quarta aparecem como "Passou sem treino" porque a semana foi montada hoje; os treinos feitos antes desta mudança aparecem como Feito, sem marca de substituição.
