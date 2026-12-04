@@ -87,3 +87,16 @@ Em mapa-40-exercicios.py (nome no Raiz, slug no Workout Guide). Aproximados: Rem
 - No app real (conta do Matheus), depois do deploy: marcar série abre a barra de descanso fixa (0:59, padrão 60 s); +15 e -15 mudam o tempo; ao marcar a 3ª série do exercício 1 passou sozinho para o 2 ("Exercício 2 de 6"); recarregando a página o descanso seguiu contando (0:50) e o exercício atual foi mantido; modo Lista mostra os 6 exercícios e a escolha fica guardada; Pular fecha a barra.
 - Treino de teste só existiu no aparelho (rascunho em localStorage): nada foi gravado no banco; rascunho e preferências de teste apagados.
 - Observação: depois de publicar, o service worker pode mostrar a versão antiga por uma abertura; basta recarregar.
+
+## Parte 5 publicada (04/12)
+
+Ideias aproveitadas do Evolua Já, adaptadas ao Raiz.
+
+- **Cor por treino:** paleta de 6 tons terrosos que combinam com o verde-musgo (musgo, terracota, mostarda, petróleo, ameixa, pedra), em `src/lib/planColors.js`. A cor aparece no card do treino, na bolinha da semana, no card de hoje e no "Treinando agora". Novos treinos recebem a primeira cor livre; modelos prontos recebem cores em sequência.
+- **Horário do treino:** campo no formulário do treino. A função `send-reminders` manda push no horário do treino do dia, só se a pessoa ainda não treinou naquele dia. Interruptor "Treino" no Perfil (`profiles.notify_workouts`).
+- **Card de Consistência no Histórico:** semanas seguidas, melhor sequência, treinos e dias treinados no mês, nível de disciplina (Bronze, Prata com 4 semanas, Ouro com 12, Diamante com 26) e botão "Como é calculado". Ressalva: o app guarda só a programação atual, então semanas antigas usam os dias programados de hoje.
+- **Banco:** `sql/2026-12-04-treino-cor-horario.sql` (workout_plans.color e start_time, profiles.notify_workouts). Cores dos 5 treinos de Matheus já atribuídas.
+- **Conferência no app real:** cores nas 5 bolinhas e no card de hoje, card de Consistência, formulário com 6 cores e horário. Nenhum dado de teste criado.
+- Pendente: ver chegar um push no horário do treino (precisa definir horário num treino e aguardar).
+
+![Prévia da parte 5](7-previa-cor-consistencia.png)
