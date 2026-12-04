@@ -82,3 +82,8 @@ Em mapa-40-exercicios.py (nome no Raiz, slug no Workout Guide). Aproximados: Rem
 - O fim do descanso (rest.endsAt) e o exercício atual (current) ficam dentro do treino em andamento (raiz_treino_em_andamento), então o cronômetro continua contando depois de recarregar a página. Se o tempo acabou com a página fechada, só encerra, sem tocar.
 - Ressalvas: iPhone não vibra em sites (só som); som e vibração só funcionam com o app aberto na tela; depois de recarregar, o som volta ao primeiro toque; sons desligados no Perfil deixam o bipe mudo.
 - Prévia aprovada: 6-previa-um-por-vez-descanso.png.
+
+### Conferência da parte 4 (04/12)
+- No app real (conta do Matheus), depois do deploy: marcar série abre a barra de descanso fixa (0:59, padrão 60 s); +15 e -15 mudam o tempo; ao marcar a 3ª série do exercício 1 passou sozinho para o 2 ("Exercício 2 de 6"); recarregando a página o descanso seguiu contando (0:50) e o exercício atual foi mantido; modo Lista mostra os 6 exercícios e a escolha fica guardada; Pular fecha a barra.
+- Treino de teste só existiu no aparelho (rascunho em localStorage): nada foi gravado no banco; rascunho e preferências de teste apagados.
+- Observação: depois de publicar, o service worker pode mostrar a versão antiga por uma abertura; basta recarregar.
