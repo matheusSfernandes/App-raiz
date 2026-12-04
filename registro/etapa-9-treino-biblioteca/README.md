@@ -29,3 +29,7 @@ Em mapa-40-exercicios.py (nome no Raiz, slug no Workout Guide). Aproximados: Rem
 ### Conferência do passo 2
 - 04/12: conferido no app real (cards, botão "i", ficha, figurinhas e meta no treino em andamento; treino de teste descartado sem salvar). Checklist linha 54 atualizada (segue Em andamento até o passo 3).
 - ABCDE já criado na conta do Matheus direto no banco em 2026-12-03 (5 treinos, 28 exercícios, 3x 10 a 12).
+
+### Ajuste da ficha no celular (04/12, pedido do Matheus)
+- Problema: no celular a ficha do "i" era difícil de fechar e a tela de fundo rolava junto.
+- Correção: tela de fundo travada enquanto a ficha está aberta (mesma trava do menu), botão X fixo no topo, fechar arrastando para baixo ou tocando fora, figura menor no celular para o botão Fechar caber na tela. Depois: 2b-depois-ficha-celular.png.
