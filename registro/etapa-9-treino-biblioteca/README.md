@@ -104,6 +104,6 @@ Ideias aproveitadas do Evolua Já, adaptadas ao Raiz.
 ### Conferência da parte 5 (04/12, conta de teste)
 - Som do descanso: com descanso de 30 s, a barra contou e sumiu sozinha; Matheus ouviu os 3 bipes no PC. Conferido.
 - Treino programado para hoje aparece como "Treino de hoje" com figurinhas e Iniciar.
-- Push no horário do treino: ainda não confirmado. No Chrome do PC a permissão de notificação não foi dada (Matheus preferiu não testar ali). Os pushes que chegam no celular de Matheus são de hábitos; o registro de envios (push_log) ainda não tem nenhum aviso de treino (ref w:). Para confirmar: pôr horário no treino do dia numa conta com o celular inscrito e aguardar.
+- Push no horário do treino: conferido. Horário 11:29 posto no treino do dia (E: Bíceps e tríceps) da conta do Matheus; a função mandou às 11:29:00 (push_log w:...) e o aviso chegou no celular. Horário de teste apagado depois.
 - Observação no PC: durante o descanso, a barra fica por cima do botão Concluir treino (some ao fim do descanso).
 - Dados de teste apagados: treino "Teste push", seus exercícios, a programação da sexta e os 2 treinos concluídos com ele (e as séries), além do rascunho no navegador.
