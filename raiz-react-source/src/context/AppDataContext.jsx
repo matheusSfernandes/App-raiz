@@ -45,10 +45,10 @@ export function AppDataProvider({ user, children }) {
   const [toasts, setToasts] = useState([]);
   const toastId = useRef(0);
 
-  const showToast = useCallback((msg) => {
+  const showToast = useCallback((msg, ms = 3400) => {
     const id = ++toastId.current;
     setToasts(t => [...t, { id, msg }]);
-    setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), 3400);
+    setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), ms);
   }, []);
 
   const checkStreakBreaks = useCallback(async (habitsList, currentProfile) => {

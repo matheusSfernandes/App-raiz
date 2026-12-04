@@ -19,6 +19,7 @@ const TABLES = [
   ['Exercícios dos modelos', 'workout_plan_exercises', 'user_id'],
   ['Treinos feitos', 'workout_sessions', 'user_id'],
   ['Séries', 'workout_sets', 'user_id'],
+  ['Semana de treino', 'workout_schedule', 'user_id'],
 ];
 
 async function fetchAll(table, column, userId) {

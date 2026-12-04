@@ -106,13 +106,20 @@ EXERCISES.forEach(e => {
   (e.aka || []).forEach(a => { if (!INDEX.has(norm(a))) INDEX.set(norm(a), e); });
 });
 
+// Busca por parte do nome ou apelido, opcionalmente só de um grupo
+export function searchExercises(q, group) {
+  const n = norm(q);
+  return EXERCISES.filter(e => (!group || e.group === group)
+    && (!n || norm(e.name).includes(n) || (e.aka || []).some(a => norm(a).includes(n))));
+}
+
 export function findExercise(name) {
   return INDEX.get(norm(name)) || null;
 }
 
 export function groupsOf(exercises) {
   const seen = [];
-  exercises.forEach(x => { const g = findExercise(x.name)?.group; if (g && !seen.includes(g)) seen.push(g); });
+  exercises.forEach(x => { const g = findExercise(x.name)?.group || x.muscle_group; if (g && !seen.includes(g)) seen.push(g); });
   return seen;
 }
 

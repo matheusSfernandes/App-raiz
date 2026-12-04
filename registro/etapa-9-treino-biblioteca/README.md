@@ -39,3 +39,12 @@ Em mapa-40-exercicios.py (nome no Raiz, slug no Workout Guide). Aproximados: Rem
 2. Resumo e evolução: X de Y treinos programados na semana, volume da semana; no Histórico evolução 7 e 30 dias contra o período anterior e gráfico de volume e frequência.
 3. Conquistas de treino (e de diário e metas) na tela Conquistas: primeiro treino, 10/50/100 treinos, semana completa, 4 semanas completas seguidas, 10 t e 100 t levantadas, recorde de carga.
 4. Treino um exercício por vez com cronômetro de descanso, mantendo a opção de lista.
+
+## Parte 1 publicada: semana de treino flexível (2026-12-04)
+- Banco (sql/2026-12-04-treino-semana.sql): tabela workout_schedule (um registro por dia da semana, plan_id vazio = descanso); workout_sessions ganhou scheduled_plan_id e scheduled_plan_name (o treino que estava programado no dia, guardado no momento de concluir, para a marca "substituído" não mudar se a semana for editada depois); workout_plan_exercises ganhou muscle_group (grupo do exercício personalizado, para a figura).
+- Aba Treino: a primeira aba passou de "Treinar" para "Semana". Topo com Treino de hoje (figurinhas que abrem a ficha, Iniciar, Trocar treino); dia de descanso mostra "Treinar mesmo assim"; sem semana montada mostra "Montar semana". Embaixo a semana de Seg a Dom com estado: Feito, Hoje, A fazer, Passou sem treino, Substituído, Descanso (treino em dia de descanso aparece como extra). Editar semana: uma lista por dia.
+- Nada trava: qualquer treino em qualquer dia. Ao concluir um treino diferente do programado aparece "Treino X substituído na terça por Y" (aviso fica 6,5 s; showToast ganhou duração opcional) e a semana marca o dia. Sem remanejamento automático. Depois de concluir, a tela fica na Semana.
+- Novo treino: escolha entre "Usar modelo pronto" (desce até os modelos) e "Criar do zero" (busca por nome e apelido, toque no grupo muscular, 3x 10 a 12 editável, setas para ordenar, exercício personalizado com nome livre e grupo, que usa a figura do grupo).
+- Backup .xlsx inclui a Semana de treino.
+- Semana do Matheus montada direto no banco (conta matheus9130): Seg A, Ter B, Qua C, Qui D, Sex E, Sáb e Dom descanso.
+- Antes: 3-antes-treinar.png. Prévia aprovada: 3-previa-semana.png, 3-previa-novo-treino.png, 3-previa-criar-do-zero.png.
