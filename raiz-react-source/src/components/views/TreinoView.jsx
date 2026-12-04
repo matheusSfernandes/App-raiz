@@ -431,7 +431,6 @@ function WeekHome({ plans, schedule, sessions, sets, onStart, onNewWorkout, onSc
   const todayWd = new Date().getDay();
   const todayPlan = plannedFor(todayWd);
   const todaySessions = sessions.filter(x => x.date_key === today);
-  const todayColor = todayPlan?.color ? { '--pc': planColor(todayPlan) } : undefined;
   const hasSchedule = WEEK_ORDER.some(wd => plannedFor(wd));
 
   if (!plans.length) {
@@ -458,7 +457,7 @@ function WeekHome({ plans, schedule, sessions, sets, onStart, onNewWorkout, onSc
   let card;
   if (todaySessions.length) {
     card = (
-      <div className="next-task-card wk-today" style={todayColor}>
+      <div className="next-task-card wk-today">
         <div className="next-task-label">Treino de hoje · {WD_LONG[todayWd]}</div>
         <div className="next-task-title">Feito: {todaySessions.map(x => x.plan_name || 'Treino').join(' + ')}</div>
         <div className="next-task-meta">Bom trabalho. Quer treinar mais alguma coisa?</div>
@@ -469,7 +468,7 @@ function WeekHome({ plans, schedule, sessions, sets, onStart, onNewWorkout, onSc
   } else if (todayPlan) {
     const groups = groupsOf(todayPlan.exercises);
     card = (
-      <div className="next-task-card wk-today" style={todayColor}>
+      <div className="next-task-card wk-today">
         <div className="next-task-label">Treino de hoje · {WD_LONG[todayWd]}</div>
         <div className="next-task-title">{todayPlan.name}{todayPlan.start_time ? <span className="wk-time"> · {todayPlan.start_time}</span> : null}</div>
         <div className="next-task-meta">{groups.length ? `${groups.join(', ')} · ` : ''}{todayPlan.exercises.length} exercícios</div>
@@ -490,7 +489,7 @@ function WeekHome({ plans, schedule, sessions, sets, onStart, onNewWorkout, onSc
     );
   } else {
     card = (
-      <div className="next-task-card wk-today" style={todayColor}>
+      <div className="next-task-card wk-today">
         <div className="next-task-label">Treino de hoje · {WD_LONG[todayWd]}</div>
         <div className="next-task-title">{hasSchedule ? 'Hoje é descanso' : 'Monte sua semana de treino'}</div>
         <div className="next-task-meta">{hasSchedule ? 'Se quiser, pode treinar mesmo assim.' : 'Escolha o treino de cada dia e ele aparece aqui.'}</div>
@@ -774,7 +773,7 @@ function TrainTab({ plans, schedule, sessions, sets, draft, setDraft, lastByExer
 
   return (
     <>
-      <div className="next-task-card" ref={topRef} style={draft.color ? { '--pc': draft.color, borderLeft: '4px solid var(--pc)' } : undefined}>
+      <div className="next-task-card" ref={topRef}>
         <div className="next-task-label">Treinando agora</div>
         <div className="next-task-title">{draft.planName}</div>
         <div className="next-task-meta">{doneSets} de {totalSets} séries feitas</div>

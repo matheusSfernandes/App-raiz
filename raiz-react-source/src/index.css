@@ -1325,7 +1325,6 @@ a.setting-row { text-decoration: none; color: inherit; }
 .color-dot { width: 32px; height: 32px; border-radius: 50%; border: 2px solid transparent; background: var(--pc); cursor: pointer; padding: 0; box-shadow: inset 0 0 0 2px var(--surface); }
 .color-dot.on { border-color: var(--ink); }
 .tr-card.has-color { border-left: 4px solid var(--pc); }
-.wk-today[style*="--pc"] { border-left: 4px solid var(--pc); }
 .wk-time { font-weight: 500; opacity: .75; }
 .wk-dot.has-color { background: var(--pc); }
 .wk-row.wk-today .wk-dot.has-color, .wk-today .wk-dot.has-color { background: var(--pc); box-shadow: 0 0 0 3px var(--accent-soft); }
