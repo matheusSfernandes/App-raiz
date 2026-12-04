@@ -107,3 +107,9 @@ Ideias aproveitadas do Evolua Já, adaptadas ao Raiz.
 - Push no horário do treino: conferido. Horário 11:29 posto no treino do dia (E: Bíceps e tríceps) da conta do Matheus; a função mandou às 11:29:00 (push_log w:...) e o aviso chegou no celular. Horário de teste apagado depois.
 - Observação no PC: durante o descanso, a barra fica por cima do botão Concluir treino (some ao fim do descanso).
 - Dados de teste apagados: treino "Teste push", seus exercícios, a programação da sexta e os 2 treinos concluídos com ele (e as séries), além do rascunho no navegador.
+
+## Ajuste: fileiras de botões no PC (04/12, pedido do Matheus)
+- Problema: as fileiras de botões que deslizam para o lado (grupos musculares no Criar do zero, filtros de Conquistas, listas da Rotina) ficavam cortadas no PC, sem como rolar com o mouse.
+- Correção: em aparelho com mouse, os botões quebram em mais de uma linha (src/index.css, .list-chips, media hover e pointer fine). No celular continua deslizando com o dedo.
+- Antes: 8-antes-botoes-cortados-pc.png. Prévia aprovada: 8-previa-botoes-quebram-linha-pc.png.
+- Dados da conta de teste apagados a pedido do Matheus (hábito, progresso, 2 movimentações, tarefa, diário, 5 treinos e 28 exercícios); conta e perfil mantidos.
