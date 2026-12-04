@@ -23,6 +23,22 @@ function fmtKg(n) {
   return Number(n).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
 }
 
+// Totais de um conjunto de treinos: quantos, séries e volume (soma de carga x repetições)
+function periodTotals(sessionList, sets) {
+  const ids = new Set(sessionList.map(x => x.id));
+  let n = 0, volume = 0;
+  sets.forEach(st => {
+    if (!ids.has(st.session_id)) return;
+    n++;
+    volume += (Number(st.weight) || 0) * (st.reps || 0);
+  });
+  return { workouts: sessionList.length, sets: n, volume };
+}
+function shiftKey(days) {
+  const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + days);
+  return dateToKey(d);
+}
+
 /* ---------- Modelos ---------- */
 
 const newRow = (name, group = null, custom = false) => ({ key: Math.random().toString(36).slice(2), name, group, custom, sets: 3, reps: '10 a 12' });
@@ -386,7 +402,7 @@ function WeekEditor({ plans, schedule, onCancel, onSaved }) {
   );
 }
 
-function WeekHome({ plans, schedule, sessions, onStart, onNewWorkout, onScheduleSaved }) {
+function WeekHome({ plans, schedule, sessions, sets, onStart, onNewWorkout, onScheduleSaved }) {
   const [editing, setEditing] = useState(false);
   const [other, setOther] = useState(false);
   const [info, setInfo] = useState(null);
@@ -475,6 +491,7 @@ function WeekHome({ plans, schedule, sessions, onStart, onNewWorkout, onSchedule
         <div className="tr-sub" style={{ margin: 0 }}>Sua semana</div>
         {!editing && <button className="link-btn" onClick={() => setEditing(true)}>Editar semana</button>}
       </div>
+      {!editing && <WeekSummary week={week} plannedFor={plannedFor} sessions={sessions} sets={sets} />}
       {editing ? (
         <WeekEditor plans={plans} schedule={schedule} onCancel={() => setEditing(false)} onSaved={() => { setEditing(false); onScheduleSaved(); }} />
       ) : (
@@ -498,16 +515,38 @@ function WeekHome({ plans, schedule, sessions, onStart, onNewWorkout, onSchedule
   );
 }
 
+// Resumo da semana atual: programados feitos, extras, séries e volume
+function WeekSummary({ week, plannedFor, sessions, sets }) {
+  const keys = new Set(week.map(d => d.key));
+  const weekSessions = sessions.filter(x => keys.has(x.date_key));
+  const plannedDays = week.filter(d => plannedFor(d.wd));
+  const doneDays = plannedDays.filter(d => weekSessions.some(x => x.date_key === d.key)).length;
+  const extras = week.filter(d => !plannedFor(d.wd) && weekSessions.some(x => x.date_key === d.key)).length;
+  const t = periodTotals(weekSessions, sets);
+  if (!plannedDays.length && !weekSessions.length) return null;
+  const pct = plannedDays.length ? Math.round((doneDays / plannedDays.length) * 100) : 0;
+  return (
+    <div className="wk-summary">
+      <div className="wk-sum-top">
+        <span><b>{doneDays} de {plannedDays.length}</b> treinos programados feitos{extras ? ` · +${extras} extra${extras === 1 ? '' : 's'}` : ''}</span>
+        <span className="wk-sum-pct">{pct}%</span>
+      </div>
+      <div className="wk-bar"><span style={{ width: `${Math.min(100, pct)}%` }} /></div>
+      <div className="wk-sum-meta">{t.sets} série{t.sets === 1 ? '' : 's'} · {fmtKg(t.volume)} kg de volume na semana</div>
+    </div>
+  );
+}
+
 /* ---------- Treinar ---------- */
 
-function TrainTab({ plans, schedule, sessions, draft, setDraft, lastByExercise, onFinished, onNewWorkout, onScheduleSaved }) {
+function TrainTab({ plans, schedule, sessions, sets, draft, setDraft, lastByExercise, onFinished, onNewWorkout, onScheduleSaved }) {
   const { user, showToast } = useAppData();
   const [saving, setSaving] = useState(false);
   const [info, setInfo] = useState(null);
   const lock = useRef(false); // trava imediata contra cliques no mesmo instante
 
   if (!draft) {
-    return <WeekHome plans={plans} schedule={schedule} sessions={sessions} onNewWorkout={onNewWorkout} onScheduleSaved={onScheduleSaved}
+    return <WeekHome plans={plans} schedule={schedule} sessions={sessions} sets={sets} onNewWorkout={onNewWorkout} onScheduleSaved={onScheduleSaved}
       onStart={p => setDraft(newDraft(p, lastByExercise))} />;
   }
 
@@ -681,6 +720,87 @@ function ProgressChart({ points }) {
   );
 }
 
+function Delta({ now, before }) {
+  if (!before && !now) return <span className="evo-delta same">sem treinos</span>;
+  if (!before) return <span className="evo-delta up">novo</span>;
+  const pct = Math.round(((now - before) / before) * 100);
+  if (pct === 0) return <span className="evo-delta same">igual</span>;
+  return <span className={`evo-delta ${pct > 0 ? 'up' : 'down'}`}>{pct > 0 ? '↑' : '↓'} {Math.abs(pct)}%</span>;
+}
+
+function Evolution({ sessions, sets }) {
+  const [days, setDays] = useState(7);
+  const today = todayKey();
+  const startNow = shiftKey(-(days - 1)), startBefore = shiftKey(-(2 * days - 1));
+  const cur = periodTotals(sessions.filter(x => x.date_key >= startNow && x.date_key <= today), sets);
+  const prev = periodTotals(sessions.filter(x => x.date_key >= startBefore && x.date_key < startNow), sets);
+  const items = [
+    ['Treinos', cur.workouts, prev.workouts, String(cur.workouts)],
+    ['Séries', cur.sets, prev.sets, String(cur.sets)],
+    ['Volume', cur.volume, prev.volume, cur.volume >= 10000 ? `${(cur.volume / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} t` : `${fmtKg(cur.volume)} kg`],
+  ];
+  return (
+    <div className="level-card" style={{ marginBottom: 18 }}>
+      <div className="budget-top">
+        <div className="budget-label">Evolução</div>
+        <div className="evo-switch">
+          {[7, 30].map(d => <button key={d} type="button" className={days === d ? 'on' : ''} onClick={() => setDays(d)}>{d} dias</button>)}
+        </div>
+      </div>
+      <div className="evo-grid">
+        {items.map(([label, now, before, shown]) => (
+          <div className="evo-item" key={label}>
+            <div className="evo-k">{shown}</div>
+            <div className="evo-l">{label}</div>
+            <Delta now={now} before={before} />
+          </div>
+        ))}
+      </div>
+      <div className="notif-hint" style={{ marginTop: 8 }}>Últimos {days} dias comparados aos {days} dias anteriores. Volume = carga x repetições somadas.</div>
+      <WeeklyChart sessions={sessions} sets={sets} />
+    </div>
+  );
+}
+
+// Volume (barras) e quantidade de treinos (número em cima) nas últimas 8 semanas
+function WeeklyChart({ sessions, sets }) {
+  const weeks = useMemo(() => {
+    const t = new Date(); t.setHours(12, 0, 0, 0);
+    const monday = new Date(t); monday.setDate(t.getDate() - ((t.getDay() + 6) % 7));
+    return Array.from({ length: 8 }, (_, i) => {
+      const a = new Date(monday); a.setDate(monday.getDate() - 7 * (7 - i));
+      const b = new Date(a); b.setDate(a.getDate() + 6);
+      const from = dateToKey(a), to = dateToKey(b);
+      const tot = periodTotals(sessions.filter(x => x.date_key >= from && x.date_key <= to), sets);
+      return { label: `${String(a.getDate()).padStart(2, '0')}/${String(a.getMonth() + 1).padStart(2, '0')}`, ...tot };
+    });
+  }, [sessions, sets]);
+  if (!weeks.some(w => w.workouts)) return null;
+  const W = 340, H = 150, P = { l: 6, r: 6, t: 18, b: 22 };
+  const max = Math.max(...weeks.map(w => w.volume), 1);
+  const bw = (W - P.l - P.r) / weeks.length;
+  const y = v => P.t + (1 - v / max) * (H - P.t - P.b);
+  return (
+    <>
+      <div className="evo-chart-title">Volume por semana <span>(número = treinos feitos)</span></div>
+      <svg className="progress-chart" viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="Volume e treinos nas últimas 8 semanas">
+        <line className="grid" x1={P.l} x2={W - P.r} y1={H - P.b} y2={H - P.b} />
+        {weeks.map((w, i) => {
+          const x = P.l + i * bw + bw * 0.18, h = H - P.b - y(w.volume);
+          return (
+            <g key={i}>
+              <title>{`Semana de ${w.label}: ${w.workouts} treino${w.workouts === 1 ? '' : 's'}, ${fmtKg(w.volume)} kg`}</title>
+              <rect className={`evo-bar ${i === weeks.length - 1 ? 'now' : ''}`} x={x} y={y(w.volume)} width={bw * 0.64} height={Math.max(h, w.workouts ? 2 : 0)} rx="3" />
+              {w.workouts > 0 && <text className="axis evo-n" x={x + bw * 0.32} y={y(w.volume) - 5} textAnchor="middle">{w.workouts}</text>}
+              <text className="axis" x={x + bw * 0.32} y={H - 6} textAnchor="middle">{w.label}</text>
+            </g>
+          );
+        })}
+      </svg>
+    </>
+  );
+}
+
 function HistoryTab({ sessions, sets, onChanged }) {
   const exerciseNames = useMemo(() => {
     const count = {};
@@ -712,6 +832,7 @@ function HistoryTab({ sessions, sets, onChanged }) {
   const best = points.length ? Math.max(...points.map(p => p.value)) : null;
   return (
     <>
+      <Evolution sessions={sessions} sets={sets} />
       {exerciseNames.length > 0 && (
         <div className="level-card" style={{ marginBottom: 18 }}>
           <div className="budget-top">
@@ -827,7 +948,7 @@ export default function TreinoView() {
             <button className={`seg-btn ${tab === 'historico' ? 'active' : ''}`} onClick={() => setTab('historico')}>Histórico</button>
           </div>
           {tab === 'treinar' && (
-            <TrainTab plans={plans} schedule={schedule} sessions={sessions} draft={draft} setDraft={setDraft} lastByExercise={lastByExercise}
+            <TrainTab plans={plans} schedule={schedule} sessions={sessions} sets={sets} draft={draft} setDraft={setDraft} lastByExercise={lastByExercise}
               onFinished={load} onScheduleSaved={load} onNewWorkout={() => { setOpenChooser(true); setTab('modelos'); }} />
           )}
           {tab === 'modelos' && (

@@ -52,3 +52,10 @@ Em mapa-40-exercicios.py (nome no Raiz, slug no Workout Guide). Aproximados: Rem
 ### Conferência da parte 1 (04/12)
 - No app real (conta do Matheus): semana aparece com Seg a Sex A a E. Teste: na sexta (programado E) foi iniciado e concluído o A com uma série; apareceu "Treino E: Bíceps e tríceps substituído na sexta por A: Peito e tríceps." e a sexta ficou Substituído (3-depois-substituido-app-real.jpg). O treino de teste foi apagado do banco em seguida.
 - Observação: segunda a quarta aparecem como "Passou sem treino" porque a semana foi montada hoje; os treinos feitos antes desta mudança aparecem como Feito, sem marca de substituição.
+
+## Parte 2 publicada: resumo e evolução (2026-12-04)
+- Sem mudança de banco.
+- Semana: cartão de resumo acima dos dias com "X de Y treinos programados feitos" (Y = dias da semana atual com treino programado; X = desses, os que têm treino concluído, substituído conta), barra e porcentagem, "+N extra" para treino em dia de descanso (fora da porcentagem), séries e volume da semana.
+- Histórico: cartão Evolução com 7 dias e 30 dias: treinos, séries e volume do período (contando hoje) contra o período anterior de mesmo tamanho; variação = (atual - anterior) / anterior, "novo" quando o anterior foi zero. Volume = soma de carga x repetições das séries feitas; acima de 10.000 kg aparece em toneladas. Gráfico de barras das últimas 8 semanas (segunda a domingo): barra = volume, número em cima = treinos; semana atual em verde escuro. Gráfico de carga máxima mantido embaixo.
+- Ressalvas: exercício sem carga soma 0 no volume; volume não mede força (para isso, carga máxima).
+- Antes: 4-antes-historico.png. Prévia aprovada: 4-previa-resumo-semana.png, 4-previa-evolucao.png.

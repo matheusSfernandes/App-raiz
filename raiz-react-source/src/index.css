@@ -1252,3 +1252,27 @@ a.setting-row { text-decoration: none; color: inherit; }
 .pick-plus { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-weight: 700; flex: none; }
 .pick-item.has .pick-plus { background: var(--accent); color: var(--accent-ink); }
 .pick-item.custom .pick-name { color: var(--accent); }
+
+/* Treino: resumo e evolução (Etapa 9, parte 2) */
+.wk-summary { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 10px; }
+.wk-sum-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; }
+.wk-sum-pct { font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+.wk-bar { height: 6px; border-radius: 99px; background: var(--surface-2); margin: 8px 0 6px; overflow: hidden; }
+.wk-bar span { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .3s ease; }
+.wk-sum-meta { font-size: 12.5px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.evo-switch { display: flex; background: var(--surface-2); border-radius: 8px; padding: 2px; gap: 2px; }
+.evo-switch button { border: 0; background: transparent; color: var(--ink-soft); font: inherit; font-size: 12px; font-weight: 500; padding: 4px 9px; border-radius: 6px; cursor: pointer; }
+.evo-switch button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+.evo-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+.evo-item { background: var(--surface-2); border-radius: var(--radius-sm); padding: 10px; min-width: 0; }
+.evo-k { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.evo-l { font-size: 12px; color: var(--ink-soft); }
+.evo-delta { display: inline-block; margin-top: 4px; font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.evo-delta.up { color: var(--accent); }
+.evo-delta.down { color: var(--danger); }
+.evo-delta.same { color: var(--ink-faint); }
+.evo-chart-title { font-size: 13px; font-weight: 500; color: var(--ink-soft); margin: 14px 0 4px; }
+.evo-chart-title span { color: var(--ink-faint); font-weight: 400; font-size: 12px; }
+.evo-bar { fill: var(--accent); opacity: .45; }
+.evo-bar.now { opacity: 1; }
+.progress-chart .evo-n { fill: var(--ink-soft); font-weight: 600; }
