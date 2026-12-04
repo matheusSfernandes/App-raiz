@@ -721,7 +721,7 @@ function ProgressChart({ points }) {
 }
 
 function Delta({ now, before }) {
-  if (!before && !now) return <span className="evo-delta same">sem treinos</span>;
+  if (!before && !now) return <span className="evo-delta same">–</span>;
   if (!before) return <span className="evo-delta up">novo</span>;
   const pct = Math.round(((now - before) / before) * 100);
   if (pct === 0) return <span className="evo-delta same">igual</span>;
