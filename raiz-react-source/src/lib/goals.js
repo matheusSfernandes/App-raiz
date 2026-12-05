@@ -34,7 +34,8 @@ const fmtNum = n => Number(n).toLocaleString('pt-BR', { maximumFractionDigits: 1
 
 // Progresso de uma meta automática a partir dos treinos e séries
 export function workoutGoalValue(g, sessions, sets) {
-  const start = (g.created_at || '').slice(0, 10) || todayKey();
+  // Dia da criação no horário local (created_at vem em UTC: depois das 21h já seria o dia seguinte)
+  const start = g.created_at ? dateToKey(new Date(g.created_at)) : todayKey();
   const target = Number(g.metric_target) || 0;
   if (g.metric === 'treinos') {
     const current = sessions.filter(s => String(s.date_key).slice(0, 10) >= start).length;
