@@ -1403,3 +1403,23 @@ a.setting-row { text-decoration: none; color: inherit; }
 }
 .workout-ex .pf-rest { margin: 2px 0 8px; }
 .one-ex .rest-pick { margin: 0 0 12px; }
+
+/* Metas de treino (atalho no Treino) */
+.wg-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px; }
+.wg-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.wg-head .next-task-label { margin: 0; }
+.wg-empty { font-size: 13px; color: var(--ink-soft); line-height: 1.45; }
+.wg-row { display: block; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); padding: 10px 0; font: inherit; color: inherit; cursor: pointer; }
+.wg-row:first-of-type { border-top: 0; }
+.wg-top { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.wg-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wg-pct { color: var(--accent); font-variant-numeric: tabular-nums; }
+.wg-meta { font-size: 12.5px; color: var(--ink-soft); margin-top: 5px; }
+.wg-meta .late { color: #C0533A; }
+.wg-all { display: block; margin-top: 6px; }
+.wg-card .add-form { margin: 4px 0 8px; }
+.wg-fields { margin-bottom: 8px; }
+.wg-metrics { margin-bottom: 10px; }
+.wg-line { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 14px; color: var(--ink-soft); margin-bottom: 8px; }
+.add-form .wg-line input { width: 72px; margin: 0; text-align: center; padding: 7px 6px; }
+.goal-kind { margin-bottom: 12px; }

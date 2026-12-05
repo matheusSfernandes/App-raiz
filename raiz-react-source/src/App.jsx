@@ -112,7 +112,7 @@ function AppShell() {
               {view === 'rotina' && <RotinaView startNew={startNew} />}
               {view === 'habitos' && <HabitosView startNew={startNew} />}
               {view === 'metas' && <MetasView />}
-              {view === 'treino' && <TreinoView />}
+              {view === 'treino' && <TreinoView onNavigate={navigate} />}
               {view === 'financas' && <FinancasView startNew={startNew} />}
               {view === 'historico' && <HistoricoView key={viewTab || 'h'} initialTab={viewTab} />}
               {view === 'perfil' && <PerfilView onNavigate={navigate} />}

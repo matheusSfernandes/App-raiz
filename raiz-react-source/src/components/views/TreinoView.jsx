@@ -6,6 +6,8 @@ import { CheckIcon, TrashIcon } from '../ui/Icons';
 import { LIMITS, toNum, maxMsg } from '../../lib/validate';
 import { burstConfetti, playSuccessSound, primeRestAudio, playRestDoneAlert } from '../../lib/effects';
 import TimeInput from '../ui/TimeInput';
+import { loadGoals, goalProgress, deadlineLabel, completeWorkoutGoals } from '../../lib/goals';
+import { GoalForm } from './MetasView';
 import { PLAN_COLORS, planColor, nextFreeColor } from '../../lib/planColors';
 import { workoutConsistency, workoutIndex, plannedDaysFor, nextWeekLog, mondayKey } from '../../lib/achievements';
 import ExerciseFigure, { ExerciseSheet, figKeyFor } from '../ui/ExerciseFigure';
@@ -456,7 +458,52 @@ function WeekEditor({ plans, schedule, onCancel, onSaved }) {
   );
 }
 
-function WeekHome({ plans, schedule, sessions, sets, onStart, onNewWorkout, onScheduleSaved }) {
+/* ---------- Metas de treino (atalho; o progresso vem dos treinos) ---------- */
+function WorkoutGoals({ plans, sessions, onNavigate }) {
+  const { user, showToast } = useAppData();
+  const [goals, setGoals] = useState(null);
+  const [adding, setAdding] = useState(false);
+  const reload = useCallback(() => loadGoals(user.id).then(list => setGoals(list.filter(g => g.metric))), [user.id]);
+  // Recarrega quando muda a quantidade de treinos (ex: depois de concluir um)
+  useEffect(() => { reload(); }, [reload, sessions.length]);
+  if (!goals) return null;
+  const active = goals.filter(g => !g.done_at).sort((a, b) => (a.target_date || '9999').localeCompare(b.target_date || '9999'));
+  const doneCount = goals.length - active.length;
+  const names = [...new Set(plans.flatMap(p => p.exercises.map(e => e.name)))];
+  return (
+    <div className="wg-card">
+      <div className="wg-head">
+        <div className="next-task-label">Metas de treino</div>
+        {!adding && <button type="button" className="link-btn" onClick={() => setAdding(true)}>+ Meta</button>}
+      </div>
+      {adding && (
+        <GoalForm workoutOnly exerciseNames={names} onCancel={() => setAdding(false)}
+          onSaved={() => { setAdding(false); reload(); showToast('Meta de treino criada. Ela avança sozinha a cada treino.'); }} />
+      )}
+      {!adding && !active.length && (
+        <div className="wg-empty">Defina um alvo, como 50 treinos, 4 treinos por semana durante 8 semanas ou 80 kg no supino. O progresso atualiza sozinho.</div>
+      )}
+      {active.map(g => {
+        const { pct, text } = goalProgress(g);
+        const dl = deadlineLabel(g);
+        return (
+          <button key={g.id} type="button" className="wg-row" onClick={() => onNavigate?.('metas')}>
+            <div className="wg-top"><span className="wg-title">{g.title}</span><span className="wg-pct">{pct}%</span></div>
+            <div className="mini-track"><div className="mini-fill" style={{ width: `${pct}%` }} /></div>
+            <div className="wg-meta">{text}{dl ? <span className={dl.late ? 'late' : ''}> · {dl.text}</span> : null}</div>
+          </button>
+        );
+      })}
+      {(active.length > 0 || doneCount > 0) && !adding && (
+        <button type="button" className="link-btn wg-all" onClick={() => onNavigate?.('metas')}>
+          Ver em Metas{doneCount ? ` (${doneCount} concluída${doneCount === 1 ? '' : 's'})` : ''}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function WeekHome({ plans, schedule, sessions, sets, onStart, onNewWorkout, onScheduleSaved, onNavigate }) {
   const [editing, setEditing] = useState(false);
   const [other, setOther] = useState(false);
   const [info, setInfo] = useState(null);
@@ -546,6 +593,7 @@ function WeekHome({ plans, schedule, sessions, sets, onStart, onNewWorkout, onSc
         {!editing && <button className="link-btn" onClick={() => setEditing(true)}>Editar semana</button>}
       </div>
       {!editing && <WeekSummary week={week} plannedFor={plannedFor} sessions={sessions} sets={sets} />}
+      {!editing && <WorkoutGoals plans={plans} sessions={sessions} onNavigate={onNavigate} />}
       {editing ? (
         <WeekEditor plans={plans} schedule={schedule} onCancel={() => setEditing(false)} onSaved={() => { setEditing(false); onScheduleSaved(); }} />
       ) : (
@@ -683,7 +731,7 @@ function exMeta(ex, last) {
   return { goal, lastTxt };
 }
 
-function TrainTab({ plans, schedule, sessions, sets, draft, setDraft, lastByExercise, onFinished, onNewWorkout, onScheduleSaved, onRestSaved }) {
+function TrainTab({ plans, schedule, sessions, sets, draft, setDraft, lastByExercise, onFinished, onNewWorkout, onScheduleSaved, onRestSaved, onNavigate }) {
   const { user, showToast } = useAppData();
   const [saving, setSaving] = useState(false);
   const [info, setInfo] = useState(null);
@@ -695,7 +743,7 @@ function TrainTab({ plans, schedule, sessions, sets, draft, setDraft, lastByExer
   useEffect(() => () => clearTimeout(advanceTimer.current), []);
 
   if (!draft) {
-    return <WeekHome plans={plans} schedule={schedule} sessions={sessions} sets={sets} onNewWorkout={onNewWorkout} onScheduleSaved={onScheduleSaved}
+    return <WeekHome plans={plans} schedule={schedule} sessions={sessions} sets={sets} onNewWorkout={onNewWorkout} onScheduleSaved={onScheduleSaved} onNavigate={onNavigate}
       onStart={p => setDraft(newDraft(p, lastByExercise))} />;
   }
 
@@ -794,11 +842,19 @@ function TrainTab({ plans, schedule, sessions, sets, draft, setDraft, lastByExer
       });
     });
     await sb.from('workout_sets').insert(rows);
+    const reachedGoals = await completeWorkoutGoals(user.id, session.id).catch(() => []);
     lock.current = false;
     setSaving(false);
     playSuccessSound();
-    if (scheduled && scheduled.id !== draft.planId) showToast(`Treino ${scheduled.name} substituído ${WD_PREP[wd]} por ${draft.planName}.`, 6500);
+    const substituted = scheduled && scheduled.id !== draft.planId;
+    if (substituted) showToast(`Treino ${scheduled.name} substituído ${WD_PREP[wd]} por ${draft.planName}.`, 6500);
     else showToast(`Treino salvo: ${rows.length} série${rows.length === 1 ? '' : 's'}.`);
+    if (reachedGoals.length) {
+      setTimeout(() => {
+        burstConfetti(window.innerWidth / 2, window.innerHeight / 3);
+        showToast(`Meta cumprida: ${reachedGoals.join(', ')}!`, 6500);
+      }, substituted ? 6800 : 2600);
+    }
     setDraft(null);
     onFinished();
   }
@@ -1286,7 +1342,7 @@ function HistoryTab({ sessions, sets, plans, plannedDays, onChanged }) {
 
 /* ---------- Tela ---------- */
 
-export default function TreinoView() {
+export default function TreinoView({ onNavigate }) {
   const { user } = useAppData();
   const [tab, setTab] = useState('treinar');
   const [plans, setPlans] = useState([]);
@@ -1371,7 +1427,7 @@ export default function TreinoView() {
           </div>
           {tab === 'treinar' && (
             <TrainTab plans={plans} schedule={schedule} sessions={sessions} sets={sets} draft={draft} setDraft={setDraft} lastByExercise={lastByExercise}
-              onFinished={load} onScheduleSaved={load} onRestSaved={load} onNewWorkout={() => { setOpenChooser(true); setTab('modelos'); }} />
+              onFinished={load} onScheduleSaved={load} onRestSaved={load} onNavigate={onNavigate} onNewWorkout={() => { setOpenChooser(true); setTab('modelos'); }} />
           )}
           {tab === 'modelos' && (
             <PlansTab startChooser={openChooser} onChooserShown={() => setOpenChooser(false)} plans={plans} onChanged={load} onStart={p => {
