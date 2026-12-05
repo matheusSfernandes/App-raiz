@@ -124,3 +124,26 @@ Ideias aproveitadas do Evolua Já, adaptadas ao Raiz.
 - Arquivos: src/lib/achievements.js (plannedDaysFor, nextWeekLog), TreinoView.jsx (WeekEditor grava a lista; ConsistencyCard). Banco: sql/2026-12-04-treino-historico-semana.sql; conta do Matheus semeada com 5 dias desde 2026-11-30 (semana do primeiro treino).
 - Limite: guarda quantos dias, não quais treinos (o treino programado no dia de cada treino feito já fica em workout_sessions).
 - Conferência: regra testada com 5 mudanças seguidas; build sem erro; o app publicado carrega a versão nova. A conta aberta no Chrome era a de teste, sem semana, então o card não aparece nela; na conta do Matheus nada muda na tela além do texto, porque a lista dá os mesmos 5 dias. Sem dados de teste.
+
+## Índice de treino e histórico por mês (04/12, aprovado por Matheus na prévia; PR #1)
+Primeira melhoria feita no fluxo com ramos (ramo treino-indice, prévia em treino-indice.app-raiz.pages.dev, juntado na main pelo PR #1).
+
+### Índice de 0 a 100 (Histórico, acima da Consistência)
+- Últimas 4 semanas fechadas (segunda a domingo); a semana atual entra quando terminar. Média simples de três partes, a pedido de Matheus baseadas em referências e não em pesos inventados:
+  - Frequência: parte dos grupos musculares treinados em 2 dias ou mais na semana (Schoenfeld e colegas, 2016, meta-análise de frequência).
+  - Séries por grupo: séries por grupo na semana contra a referência de 10, sem passar de 100% (Schoenfeld e colegas, 2017, dose-resposta de séries semanais).
+  - Progressão: exercícios feitos nas 4 semanas e nas 4 anteriores; carga maior (ou mais repetições com a mesma carga) = 100, igual = 50, menor = 0 (sobrecarga progressiva, ACSM 2009).
+- Grupos avaliados: os dos exercícios dos treinos da pessoa (liberdade: quem só treina perna é avaliado em perna). Grupo pelo nome na biblioteca ou pelo muscle_group do exercício personalizado. Parte sem dado sai da conta.
+- Faixas: até 39 Recomeçando, 40 a 69 Em construção, 70 a 89 Firme, 90+ Imparável. Status por parte: Ótimo 85+, Bom 60+, Atenção 30+, Baixo.
+- Visual: anel com a nota "de 100", etiqueta da faixa, frase com ponto forte e ponto a crescer, "O que compõe a nota" com etiqueta e barra coloridas, e "Foco sugerido" (grupo com menos séries: séries por semana em 10 segmentos e dias por semana em 2), em tom de sugestão ("Você decide como treinar").
+- Ressalvas no "Como é calculado": referências médias, sobretudo de hipertrofia; com o mesmo total de séries a frequência pesa menos (meta-análise de 2018).
+- Arquivos: src/lib/achievements.js (workoutIndex), TreinoView.jsx (IndexCard), index.css (.idx-*). Sem mudança de banco.
+- Ideias de visual para depois (Matheus quis deixar como está por enquanto): menos texto com detalhe ao tocar, sem repetir séries no foco, três mini cartões com anel, seta de variação contra a semana anterior, anel com cor da faixa, fundo com degradê suave.
+
+### Treinos feitos
+- Agrupados por mês (título com total do mês, fecha e abre), 10 por vez com "Ver mais 10 (N restantes)", card resumido com a cor do treino que abre as séries (ex: 10 × 57 kg); apagar ficou dentro do detalhe ("Apagar este treino").
+- Ressalva: o app ainda baixa todos os treinos (índice e gráficos precisam); a tela é que desenha 10 por vez.
+
+### Conferência
+- Na prévia, com dados fictícios na conta de teste (3 treinos, 25 treinos de 05/10 a 02/12): índice 42 (Frequência 0, Séries 27, Progressão 100), batendo com a conta à mão. Prévias: 9-previa-indice-conta-teste.jpg, 9-previa-historico-por-mes.jpg.
+- Depois do merge, o app oficial carrega a versão nova. Dados fictícios apagados (75 séries, 25 treinos, 7 dias da semana, 3 exercícios, 3 treinos, lista da semana zerada): conta de teste só com conta e perfil.
