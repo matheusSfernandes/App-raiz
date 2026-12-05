@@ -1394,3 +1394,12 @@ a.setting-row { text-decoration: none; color: inherit; }
 .idx-seg { display: grid; gap: 4px; margin-top: 7px; }
 .idx-seg span { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--accent) var(--f), var(--line) var(--f)); }
 .idx-focus-text { font-size: 12.5px; color: var(--ink-soft); margin-top: 14px; line-height: 1.45; }
+
+/* Descanso por exercício */
+.pf-rest { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 12.5px; color: var(--ink-soft); font-weight: 500; }
+.rest-select, .add-form .rest-select {
+  width: auto; margin: 0; padding: 5px 28px 5px 10px; font-size: 12.5px; font-weight: 600; color: var(--accent);
+  background-color: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; cursor: pointer;
+}
+.workout-ex .pf-rest { margin: 2px 0 8px; }
+.one-ex .rest-pick { margin: 0 0 12px; }
