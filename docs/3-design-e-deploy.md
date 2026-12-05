@@ -114,7 +114,7 @@ Fork (cópia do repositório em outra conta) não é usado: serve para quem cont
 | Build command | `npm run build` |
 | Build output (pasta publicada) | `dist` |
 
-O app usa uma página só; o Cloudflare Pages já entrega o `index.html` para qualquer endereço. O `netlify.toml` é sobra da hospedagem anterior e não tem efeito. O Netlify foi trocado pelo Cloudflare por causa dos limites de deploy do plano gratuito.
+O app usa uma página só; o Cloudflare Pages já entrega o `index.html` para qualquer endereço. O `netlify.toml` é sobra da hospedagem anterior e não tem efeito. O Netlify foi trocado pelo Cloudflare por causa dos limites de deploy do plano gratuito. O site antigo do Netlify (raizesagrada) ainda estava ligado ao repositório e montou prévia no PR #1; em 04/12/2026 o app Netlify foi suspenso no GitHub (Settings, Applications, Netlify, Suspend; desfaz com Unsuspend). O site raizesagrada continua existindo no Netlify; apagar só com confirmação de Matheus.
 
 ### 6.3 Rodar no computador (opcional)
 
