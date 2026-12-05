@@ -351,7 +351,7 @@ export function workoutIndex(sessions, sets, groupOf, planGroups, today) {
     const low = [...groups].sort((a, b) => (setsAvg[a] || 0) - (setsAvg[b] || 0))[0];
     const lowDays = weeks.reduce((a, wk) => a + (days[`${wk}|${low}`]?.size || 0), 0) / weeks.length;
     if ((setsAvg[low] || 0) < INDEX_SETS_REF || lowDays < 2)
-      tip = `${low}: média de ${fmt(setsAvg[low] || 0)} séries e ${fmt(lowDays)} dia${lowDays === 1 ? '' : 's'} por semana. Se quiser subir o índice, some séries ou um segundo dia para esse grupo.`;
+      tip = { group: low, sets: setsAvg[low] || 0, days: lowDays, setsRef: INDEX_SETS_REF, daysRef: 2, fmt };
   }
   return { value: weeks.length ? value : null, level, parts, tip };
 }

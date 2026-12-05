@@ -1060,7 +1060,25 @@ function IndexCard({ sessions, sets, plans }) {
         </div>
       </div>
       {idx.value === null && <div className="notif-hint" style={{ marginTop: 8 }}>O índice aparece depois da primeira semana fechada com treino.</div>}
-      {idx.tip && <div className="idx-tip">💡 {idx.tip}</div>}
+      {idx.tip && (
+        <div className="idx-tip">
+          <div className="idx-tip-label">Sugestão para subir o índice</div>
+          <div className="idx-tip-group">{idx.tip.group}</div>
+          <div className="idx-tip-stats">
+            {[
+              { v: idx.tip.sets, ref: idx.tip.setsRef, label: 'séries por semana' },
+              { v: idx.tip.days, ref: idx.tip.daysRef, label: 'dias por semana' },
+            ].map(st => (
+              <div key={st.label} className="idx-tip-stat">
+                <div className="idx-tip-num"><b>{idx.tip.fmt(st.v)}</b><span>de {st.ref}</span></div>
+                <div className="idx-tip-bar"><div style={{ width: `${Math.min(100, (st.v / st.ref) * 100)}%` }} /></div>
+                <div className="idx-tip-cap">{st.label}</div>
+              </div>
+            ))}
+          </div>
+          <div className="idx-tip-text">Somar séries ou um segundo dia para {idx.tip.group.toLowerCase()} ajuda. Você decide como treinar.</div>
+        </div>
+      )}
       <button type="button" className="link-btn" onClick={() => setHelp(h => !h)}>{help ? 'Fechar' : 'Como é calculado'}</button>
       {help && (
         <div className="notif-hint">
