@@ -1025,9 +1025,14 @@ function ConsistencyCard({ sessions, plannedDays }) {
   );
 }
 
-function IndexCard({ sessions, sets, plannedDays }) {
-  const { profile } = useAppData();
-  const idx = useMemo(() => workoutIndex(sessions, sets, plannedDaysFor(profile.workout_week_log, plannedDays), todayKey()), [sessions, sets, plannedDays, profile.workout_week_log]);
+function IndexCard({ sessions, sets, plans }) {
+  const idx = useMemo(() => {
+    const custom = {};
+    plans.forEach(pl => pl.exercises.forEach(x => { if (x.muscle_group) custom[x.name] = x.muscle_group; }));
+    const groupOf = name => findExercise(name)?.group || custom[name] || null;
+    const planGroups = [...new Set(plans.flatMap(pl => pl.exercises.map(x => groupOf(x.name))).filter(Boolean))];
+    return workoutIndex(sessions, sets, groupOf, planGroups, todayKey());
+  }, [sessions, sets, plans]);
   const [help, setHelp] = useState(false);
   const r = 34, circ = 2 * Math.PI * r;
   const v = idx.value ?? 0;
@@ -1055,17 +1060,23 @@ function IndexCard({ sessions, sets, plannedDays }) {
         </div>
       </div>
       {idx.value === null && <div className="notif-hint" style={{ marginTop: 8 }}>O índice aparece depois da primeira semana fechada com treino.</div>}
+      {idx.tip && <div className="idx-tip">💡 {idx.tip}</div>}
       <button type="button" className="link-btn" onClick={() => setHelp(h => !h)}>{help ? 'Fechar' : 'Como é calculado'}</button>
       {help && (
         <div className="notif-hint">
-          Nota de 0 a 100 das últimas 4 semanas fechadas (segunda a domingo); a semana atual entra quando terminar. Frequência, peso 50: treinos feitos dividido pelos programados, sem passar de 100% por semana. Constância, peso 30: semanas completas seguidas; 4 ou mais valem 100. Evolução, peso 20: volume (carga x repetições) das 4 semanas contra as 4 anteriores; igual ou maior vale 100, menor cai na mesma proporção. Parte sem dado sai da conta e os pesos se dividem entre as outras. Faixas: até 39 Recomeçando, 40 a 69 Em construção, 70 a 89 Firme, 90 ou mais Imparável. É um número para motivar e acompanhar a regularidade, não uma medida de condicionamento físico.
+          Nota de 0 a 100 das últimas 4 semanas fechadas (segunda a domingo); a semana atual entra quando terminar. É a média de três partes, com o mesmo peso, baseadas em referências do treino de força:
+          <br />• Frequência: parte dos seus grupos musculares treinados em 2 dias ou mais na semana. Estudos que compararam 1, 2 e 3 vezes por semana encontraram mais ganho de músculo com 2 vezes (Schoenfeld e colegas, 2016).
+          <br />• Séries por grupo: séries feitas por grupo na semana, contra a referência de 10. Mais séries semanais tendem a dar mais ganho, e 10 ou mais por grupo foi a faixa de melhor resultado (Schoenfeld e colegas, 2017). Passar de 10 não aumenta a nota.
+          <br />• Progressão: exercícios que você fez nestas 4 semanas e nas 4 anteriores. Carga maior, ou mais repetições com a mesma carga, vale 100; igual vale 50; menor vale 0. É a sobrecarga progressiva, base das recomendações do ACSM (2009).
+          <br />Os grupos avaliados são os dos exercícios dos seus treinos. Parte sem dado sai da conta. Faixas: até 39 Recomeçando, 40 a 69 Em construção, 70 a 89 Firme, 90 ou mais Imparável.
+          <br />Ressalvas: são referências médias de estudos, sobretudo de ganho de massa muscular, e cada pessoa responde de um jeito; com o mesmo total de séries, a frequência pesa menos. O índice é uma sugestão: você treina do jeito que quiser.
         </div>
       )}
     </div>
   );
 }
 
-function HistoryTab({ sessions, sets, plannedDays, onChanged }) {
+function HistoryTab({ sessions, sets, plans, plannedDays, onChanged }) {
   const exerciseNames = useMemo(() => {
     const count = {};
     sets.forEach(s => { count[s.exercise_name] = (count[s.exercise_name] || 0) + 1; });
@@ -1096,7 +1107,7 @@ function HistoryTab({ sessions, sets, plannedDays, onChanged }) {
   const best = points.length ? Math.max(...points.map(p => p.value)) : null;
   return (
     <>
-      <IndexCard sessions={sessions} sets={sets} plannedDays={plannedDays} />
+      <IndexCard sessions={sessions} sets={sets} plans={plans} />
       <ConsistencyCard sessions={sessions} plannedDays={plannedDays} />
       <Evolution sessions={sessions} sets={sets} />
       {exerciseNames.length > 0 && (
@@ -1225,7 +1236,7 @@ export default function TreinoView() {
               setDraft(newDraft(p, lastByExercise)); setTab('treinar');
             }} />
           )}
-          {tab === 'historico' && <HistoryTab sessions={sessions} sets={sets} plannedDays={Object.values(schedule).filter(Boolean).length} onChanged={load} />}
+          {tab === 'historico' && <HistoryTab sessions={sessions} sets={sets} plans={plans} plannedDays={Object.values(schedule).filter(Boolean).length} onChanged={load} />}
           {draft?.rest && <><div className="rest-space" /><RestBar rest={draft.rest} onChange={setRest} /></>}
         </>
       )}
