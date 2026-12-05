@@ -257,3 +257,101 @@ export async function loadAchievementStats({ user, habits, transactions, profile
     goalStepsDone: gs.count || 0,
   };
 }
+
+/* Índice de treino (0 a 100), pelas últimas 4 semanas fechadas (segunda a domingo; a semana atual entra quando terminar).
+   Três partes com o mesmo peso, baseadas em referências do treino de força:
+   Frequência: em cada semana, parte dos grupos musculares treinados em 2 dias ou mais (Schoenfeld e colegas, 2016).
+   Séries: em cada semana, séries feitas por grupo contra a referência de 10 séries semanais, sem passar de 100% (Schoenfeld e colegas, 2017).
+   Progressão: exercícios feitos nas 4 semanas e nas 4 anteriores; carga maior (ou mais repetições com a mesma carga) vale 100,
+   igual vale 50, menor vale 0 (sobrecarga progressiva, ACSM 2009).
+   Grupos avaliados: os dos exercícios dos treinos da pessoa (ou, sem treinos, os que ela fez no período). Parte sem dado sai da conta. */
+export const INDEX_LEVELS = [
+  { min: 0, name: 'Recomeçando' },
+  { min: 40, name: 'Em construção' },
+  { min: 70, name: 'Firme' },
+  { min: 90, name: 'Imparável' },
+];
+export const INDEX_SETS_REF = 10;
+
+// groupOf(nomeDoExercício) -> grupo muscular ou null
+export function workoutIndex(sessions, sets, groupOf, planGroups, today) {
+  const thisWeek = mondayKey(today);
+  const first = sessions.reduce((m, se) => (!m || se.date_key < m ? se.date_key : m), null);
+  const firstWeek = first ? mondayKey(first) : null;
+  const weeks = [1, 2, 3, 4].map(i => shiftWeek(thisWeek, -7 * i)).filter(k => firstWeek && k >= firstWeek);
+  const prevWeeks = [5, 6, 7, 8].map(i => shiftWeek(thisWeek, -7 * i));
+  const sessionById = {};
+  sessions.forEach(se => { sessionById[se.id] = se; });
+
+  // por semana e grupo: dias distintos e séries
+  const days = {}, count = {};
+  const inWin = new Set(weeks), inPrev = new Set(prevWeeks);
+  const best = { cur: {}, prev: {} };
+  const seenGroups = new Set();
+  sets.forEach(st => {
+    const se = sessionById[st.session_id];
+    if (!se) return;
+    const wk = mondayKey(se.date_key);
+    const g = groupOf(st.exercise_name);
+    if (inWin.has(wk) && g) {
+      seenGroups.add(g);
+      const key = `${wk}|${g}`;
+      (days[key] = days[key] || new Set()).add(se.date_key);
+      count[key] = (count[key] || 0) + 1;
+    }
+    const bucket = inWin.has(wk) ? best.cur : inPrev.has(wk) ? best.prev : null;
+    if (bucket) {
+      const w = Number(st.weight) || 0, r = st.reps || 0;
+      const b = bucket[st.exercise_name];
+      if (!b || w > b.w || (w === b.w && r > b.r)) bucket[st.exercise_name] = { w, r };
+    }
+  });
+  const groups = (planGroups && planGroups.length ? planGroups : [...seenGroups]).filter(Boolean);
+
+  let freq = null, vol = null, freqAvg = 0, setsAvg = {};
+  if (weeks.length && groups.length) {
+    let f = 0, v = 0;
+    weeks.forEach(wk => {
+      const twice = groups.filter(g => (days[`${wk}|${g}`]?.size || 0) >= 2).length;
+      f += twice / groups.length;
+      v += groups.reduce((a, g) => a + Math.min((count[`${wk}|${g}`] || 0) / INDEX_SETS_REF, 1), 0) / groups.length;
+    });
+    freq = Math.round((f / weeks.length) * 100);
+    vol = Math.round((v / weeks.length) * 100);
+    freqAvg = (f / weeks.length) * groups.length;
+    groups.forEach(g => { setsAvg[g] = weeks.reduce((a, wk) => a + (count[`${wk}|${g}`] || 0), 0) / weeks.length; });
+  }
+  const compared = Object.keys(best.cur).filter(ex => best.prev[ex]);
+  let up = 0, same = 0;
+  compared.forEach(ex => {
+    const c = best.cur[ex], p = best.prev[ex];
+    if (c.w > p.w || (c.w === p.w && c.r > p.r)) up++;
+    else if (c.w === p.w && c.r === p.r) same++;
+  });
+  const prog = compared.length ? Math.round(((up + same * 0.5) / compared.length) * 100) : null;
+
+  const fmt = n => (Math.round(n * 10) / 10).toLocaleString('pt-BR');
+  const avgSets = groups.length ? groups.reduce((a, g) => a + (setsAvg[g] || 0), 0) / groups.length : 0;
+  const parts = [
+    { key: 'freq', name: 'Frequência', score: freq,
+      detail: freq === null ? 'sem treinos no período' : `em média ${fmt(freqAvg)} de ${groups.length} grupos treinados 2 vezes ou mais por semana` },
+    { key: 'sets', name: 'Séries por grupo', score: vol,
+      detail: vol === null ? 'sem treinos no período' : `média de ${fmt(avgSets)} séries por grupo na semana (referência: ${INDEX_SETS_REF})` },
+    { key: 'prog', name: 'Progressão', score: prog,
+      detail: prog === null ? 'aparece quando houver exercícios para comparar com as 4 semanas anteriores' : `${up} de ${compared.length} exercícios com carga ou repetições maiores${same ? `, ${same} iguais` : ''}` },
+  ];
+  const used = parts.filter(p => p.score !== null);
+  const value = used.length ? Math.round(used.reduce((a, p) => a + p.score, 0) / used.length) : null;
+  let level = INDEX_LEVELS[0];
+  INDEX_LEVELS.forEach(l => { if (value !== null && value >= l.min) level = l; });
+
+  // Dica: o grupo com menos séries na média (sugestão, a pessoa decide)
+  let tip = null;
+  if (value !== null && groups.length) {
+    const low = [...groups].sort((a, b) => (setsAvg[a] || 0) - (setsAvg[b] || 0))[0];
+    const lowDays = weeks.reduce((a, wk) => a + (days[`${wk}|${low}`]?.size || 0), 0) / weeks.length;
+    if ((setsAvg[low] || 0) < INDEX_SETS_REF || lowDays < 2)
+      tip = { group: low, sets: setsAvg[low] || 0, days: lowDays, setsRef: INDEX_SETS_REF, daysRef: 2, fmt };
+  }
+  return { value: weeks.length ? value : null, level, parts, tip };
+}

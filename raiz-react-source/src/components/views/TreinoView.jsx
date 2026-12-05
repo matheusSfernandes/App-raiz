@@ -7,7 +7,7 @@ import { LIMITS, toNum, maxMsg } from '../../lib/validate';
 import { burstConfetti, playSuccessSound, primeRestAudio, playRestDoneAlert } from '../../lib/effects';
 import TimeInput from '../ui/TimeInput';
 import { PLAN_COLORS, planColor, nextFreeColor } from '../../lib/planColors';
-import { workoutConsistency, plannedDaysFor, nextWeekLog, mondayKey } from '../../lib/achievements';
+import { workoutConsistency, workoutIndex, plannedDaysFor, nextWeekLog, mondayKey } from '../../lib/achievements';
 import ExerciseFigure, { ExerciseSheet, figKeyFor } from '../ui/ExerciseFigure';
 import { TEMPLATES, GROUPS, findExercise, searchExercises, groupsOf, repsLabel, parseReps } from '../../lib/exercises';
 
@@ -1025,7 +1025,172 @@ function ConsistencyCard({ sessions, plannedDays }) {
   );
 }
 
-function HistoryTab({ sessions, sets, plannedDays, onChanged }) {
+function IndexCard({ sessions, sets, plans }) {
+  const idx = useMemo(() => {
+    const custom = {};
+    plans.forEach(pl => pl.exercises.forEach(x => { if (x.muscle_group) custom[x.name] = x.muscle_group; }));
+    const groupOf = name => findExercise(name)?.group || custom[name] || null;
+    const planGroups = [...new Set(plans.flatMap(pl => pl.exercises.map(x => groupOf(x.name))).filter(Boolean))];
+    return workoutIndex(sessions, sets, groupOf, planGroups, todayKey());
+  }, [sessions, sets, plans]);
+  const [help, setHelp] = useState(false);
+  const r = 46, circ = 2 * Math.PI * r;
+  const v = idx.value ?? 0;
+  const status = sc => sc === null ? { label: 'Sem dado', cls: 'st-none' } : sc >= 85 ? { label: 'Ótimo', cls: 'st-great' } : sc >= 60 ? { label: 'Bom', cls: 'st-good' } : sc >= 30 ? { label: 'Atenção', cls: 'st-warn' } : { label: 'Baixo', cls: 'st-low' };
+  const scored = idx.parts.filter(p => p.score !== null);
+  const top = [...scored].sort((a, b) => b.score - a.score)[0];
+  const weak = [...scored].sort((a, b) => a.score - b.score)[0];
+  const summary = idx.value === null ? 'O índice aparece depois da primeira semana fechada com treino.'
+    : top && weak && top.key !== weak.key ? `${top.name} é seu ponto forte. ${weak.name} é onde dá para crescer.`
+    : 'Últimas 4 semanas fechadas.';
+  return (
+    <div className="level-card" style={{ marginBottom: 18 }}>
+      <div className="budget-top">
+        <div className="budget-label">Índice de treino</div>
+        <div className="budget-values idx-period">últimas 4 semanas</div>
+      </div>
+      <div className="idx-hero">
+        <svg width="112" height="112" viewBox="0 0 112 112" aria-label={idx.value === null ? 'Índice ainda sem dados' : `Índice ${idx.value} de 100`}>
+          <circle className="ring-track" cx="56" cy="56" r={r} fill="none" strokeWidth="9" />
+          <circle className="ring-fill" cx="56" cy="56" r={r} fill="none" strokeWidth="9" strokeLinecap="round"
+            strokeDasharray={circ} strokeDashoffset={circ * (1 - v / 100)} transform="rotate(-90 56 56)" />
+          <text className="ring-pct" x="56" y="60" textAnchor="middle" fontSize="28">{idx.value === null ? '–' : idx.value}</text>
+          <text x="56" y="78" textAnchor="middle" fontSize="11" className="idx-of">de 100</text>
+        </svg>
+        <div className="idx-hero-text">
+          {idx.value !== null && <span className="idx-pill">{idx.level.name}</span>}
+          <div className="idx-summary">{summary}</div>
+        </div>
+      </div>
+      <div className="idx-contrib-title">O que compõe a nota</div>
+      <div className="idx-contribs">
+        {idx.parts.map(p => {
+          const st = status(p.score);
+          return (
+            <div key={p.key} className="idx-contrib">
+              <div className="idx-contrib-top"><span>{p.name}</span><span className={`idx-status ${st.cls}`}>{st.label}</span></div>
+              <div className="idx-bar"><div className={st.cls} style={{ width: `${p.score ?? 0}%` }} /></div>
+              <div className="idx-part-detail">{p.detail}</div>
+            </div>
+          );
+        })}
+      </div>
+      {idx.tip && (
+        <div className="idx-focus">
+          <div className="idx-focus-head">
+            <span className="idx-focus-icon" aria-hidden="true">🎯</span>
+            <div><div className="idx-focus-label">Foco sugerido</div><div className="idx-focus-group">{idx.tip.group}</div></div>
+          </div>
+          {[
+            { v: idx.tip.sets, ref: idx.tip.setsRef, label: 'Séries por semana' },
+            { v: idx.tip.days, ref: idx.tip.daysRef, label: 'Dias por semana' },
+          ].map(m => (
+            <div key={m.label} className="idx-focus-metric">
+              <div className="idx-focus-row"><span>{m.label}</span><b>{idx.tip.fmt(m.v)} <i>/ {m.ref}</i></b></div>
+              <div className="idx-seg" style={{ gridTemplateColumns: `repeat(${m.ref}, 1fr)` }}>
+                {Array.from({ length: m.ref }, (_, i) => <span key={i} style={{ '--f': `${Math.max(0, Math.min(1, m.v - i)) * 100}%` }} />)}
+              </div>
+            </div>
+          ))}
+          <div className="idx-focus-text">Somar séries ou um segundo dia para {idx.tip.group.toLowerCase()} ajuda. Você decide como treinar.</div>
+        </div>
+      )}
+      <button type="button" className="link-btn" onClick={() => setHelp(h => !h)}>{help ? 'Fechar' : 'Como é calculado'}</button>
+      {help && (
+        <div className="notif-hint">
+          Nota de 0 a 100 das últimas 4 semanas fechadas (segunda a domingo); a semana atual entra quando terminar. É a média de três partes, com o mesmo peso, baseadas em referências do treino de força:
+          <br />• Frequência: parte dos seus grupos musculares treinados em 2 dias ou mais na semana. Estudos que compararam 1, 2 e 3 vezes por semana encontraram mais ganho de músculo com 2 vezes (Schoenfeld e colegas, 2016).
+          <br />• Séries por grupo: séries feitas por grupo na semana, contra a referência de 10. Mais séries semanais tendem a dar mais ganho, e 10 ou mais por grupo foi a faixa de melhor resultado (Schoenfeld e colegas, 2017). Passar de 10 não aumenta a nota.
+          <br />• Progressão: exercícios que você fez nestas 4 semanas e nas 4 anteriores. Carga maior, ou mais repetições com a mesma carga, vale 100; igual vale 50; menor vale 0. É a sobrecarga progressiva, base das recomendações do ACSM (2009).
+          <br />Os grupos avaliados são os dos exercícios dos seus treinos. Parte sem dado sai da conta. Faixas: até 39 Recomeçando, 40 a 69 Em construção, 70 a 89 Firme, 90 ou mais Imparável.
+          <br />Ressalvas: são referências médias de estudos, sobretudo de ganho de massa muscular, e cada pessoa responde de um jeito; com o mesmo total de séries, a frequência pesa menos. O índice é uma sugestão: você treina do jeito que quiser.
+        </div>
+      )}
+    </div>
+  );
+}
+
+const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const PAGE = 10;
+
+// Treinos feitos: 10 por vez, agrupados por mês (títulos que fecham), card resumido que abre as séries
+function SessionList({ sessions, sets, plans, onRemove }) {
+  const [limit, setLimit] = useState(PAGE);
+  const [closed, setClosed] = useState({});
+  const [open, setOpen] = useState(null);
+  const setsBySession = useMemo(() => {
+    const o = {};
+    sets.forEach(st => { (o[st.session_id] = o[st.session_id] || []).push(st); });
+    return o;
+  }, [sets]);
+  const monthCount = useMemo(() => {
+    const o = {};
+    sessions.forEach(se => { const m = se.date_key.slice(0, 7); o[m] = (o[m] || 0) + 1; });
+    return o;
+  }, [sessions]);
+  const shown = sessions.slice(0, limit);
+  const groups = [];
+  shown.forEach(se => {
+    const m = se.date_key.slice(0, 7);
+    if (!groups.length || groups[groups.length - 1].m !== m) groups.push({ m, items: [] });
+    groups[groups.length - 1].items.push(se);
+  });
+  const rest = sessions.length - shown.length;
+  const monthLabel = m => { const [y, mo] = m.split('-'); const n = MONTHS[Number(mo) - 1]; return `${n[0].toUpperCase()}${n.slice(1)} de ${y}`; };
+
+  return (
+    <>
+      <div className="section-title" style={{ marginTop: 0 }}>Treinos feitos <span className="count">{sessions.length}</span></div>
+      {groups.map(g => (
+        <div key={g.m} className="hist-month">
+          <button type="button" className="hist-month-head" aria-expanded={!closed[g.m]} onClick={() => setClosed(c => ({ ...c, [g.m]: !c[g.m] }))}>
+            <span className={`hist-chev${closed[g.m] ? '' : ' open'}`}>›</span>
+            <span className="hist-month-name">{monthLabel(g.m)}</span>
+            <span className="hist-month-count">{monthCount[g.m]} treino{monthCount[g.m] === 1 ? '' : 's'}</span>
+          </button>
+          {!closed[g.m] && g.items.map(se => {
+            const ss = setsBySession[se.id] || [];
+            const volume = ss.reduce((v, x) => v + (Number(x.weight) || 0) * (x.reps || 0), 0);
+            const byEx = [];
+            ss.forEach(x => { let e = byEx.find(b => b.name === x.exercise_name); if (!e) byEx.push(e = { name: x.exercise_name, sets: [] }); e.sets.push(x); });
+            const color = planColor(plans.find(pl => pl.id === se.plan_id));
+            const isOpen = open === se.id;
+            return (
+              <div className={`hist-card${isOpen ? ' open' : ''}`} key={se.id}>
+                <button type="button" className="hist-card-head" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : se.id)}>
+                  <span className="hist-dot" style={color ? { background: color } : undefined} />
+                  <span className="hist-card-body">
+                    <span className="title">{se.plan_name || 'Treino'}</span>
+                    <span className="meta">{formatKeyBR(se.date_key)} · {byEx.length} exercício{byEx.length === 1 ? '' : 's'} · {ss.length} série{ss.length === 1 ? '' : 's'}{volume ? ` · ${fmtKg(volume)} kg` : ''}</span>
+                  </span>
+                  <span className={`hist-chev${isOpen ? ' open' : ''}`}>›</span>
+                </button>
+                {isOpen && (
+                  <div className="hist-detail">
+                    {byEx.length ? byEx.map(e => (
+                      <div key={e.name} className="hist-ex">
+                        <div className="hist-ex-name">{e.name}</div>
+                        <div className="hist-ex-sets">{e.sets.map(x => `${x.reps ?? 0}${x.weight != null && Number(x.weight) ? ` × ${fmtKg(Number(x.weight))} kg` : ' reps'}`).join(' · ')}</div>
+                      </div>
+                    )) : <div className="hist-ex-sets">Sem séries registradas.</div>}
+                    <button type="button" className="link-btn danger" onClick={() => onRemove(se)}>Apagar este treino</button>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      ))}
+      {rest > 0 && (
+        <button type="button" className="hist-more" onClick={() => setLimit(l => l + PAGE)}>
+          Ver mais {Math.min(PAGE, rest)} <span>({rest} restante{rest === 1 ? '' : 's'})</span>
+        </button>
+      )}
+    </>
+  );
+}
+
+function HistoryTab({ sessions, sets, plans, plannedDays, onChanged }) {
   const exerciseNames = useMemo(() => {
     const count = {};
     sets.forEach(s => { count[s.exercise_name] = (count[s.exercise_name] || 0) + 1; });
@@ -1056,6 +1221,7 @@ function HistoryTab({ sessions, sets, plannedDays, onChanged }) {
   const best = points.length ? Math.max(...points.map(p => p.value)) : null;
   return (
     <>
+      <IndexCard sessions={sessions} sets={sets} plans={plans} />
       <ConsistencyCard sessions={sessions} plannedDays={plannedDays} />
       <Evolution sessions={sessions} sets={sets} />
       {exerciseNames.length > 0 && (
@@ -1070,21 +1236,7 @@ function HistoryTab({ sessions, sets, plannedDays, onChanged }) {
           <ProgressChart points={points} />
         </div>
       )}
-      <div className="section-title" style={{ marginTop: 0 }}>Treinos feitos <span className="count">{sessions.length}</span></div>
-      {sessions.map(se => {
-        const ss = sets.filter(s => s.session_id === se.id);
-        const volume = ss.reduce((v, s) => v + (Number(s.weight) || 0) * (s.reps || 0), 0);
-        const exCount = new Set(ss.map(s => s.exercise_name)).size;
-        return (
-          <div className="row" key={se.id}>
-            <div className="row-body">
-              <div className="title">{se.plan_name || 'Treino'}</div>
-              <div className="meta">{formatKeyBR(se.date_key)} · {exCount} exercício{exCount === 1 ? '' : 's'} · {ss.length} séries{volume ? ` · ${fmtKg(volume)} kg levantados` : ''}</div>
-            </div>
-            <button className="del-btn" aria-label="Apagar treino" onClick={() => remove(se)}><TrashIcon /></button>
-          </div>
-        );
-      })}
+      <SessionList sessions={sessions} sets={sets} plans={plans} onRemove={remove} />
     </>
   );
 }
@@ -1184,7 +1336,7 @@ export default function TreinoView() {
               setDraft(newDraft(p, lastByExercise)); setTab('treinar');
             }} />
           )}
-          {tab === 'historico' && <HistoryTab sessions={sessions} sets={sets} plannedDays={Object.values(schedule).filter(Boolean).length} onChanged={load} />}
+          {tab === 'historico' && <HistoryTab sessions={sessions} sets={sets} plans={plans} plannedDays={Object.values(schedule).filter(Boolean).length} onChanged={load} />}
           {draft?.rest && <><div className="rest-space" /><RestBar rest={draft.rest} onChange={setRest} /></>}
         </>
       )}
