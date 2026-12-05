@@ -1076,6 +1076,86 @@ function IndexCard({ sessions, sets, plans }) {
   );
 }
 
+const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const PAGE = 10;
+
+// Treinos feitos: 10 por vez, agrupados por mês (títulos que fecham), card resumido que abre as séries
+function SessionList({ sessions, sets, plans, onRemove }) {
+  const [limit, setLimit] = useState(PAGE);
+  const [closed, setClosed] = useState({});
+  const [open, setOpen] = useState(null);
+  const setsBySession = useMemo(() => {
+    const o = {};
+    sets.forEach(st => { (o[st.session_id] = o[st.session_id] || []).push(st); });
+    return o;
+  }, [sets]);
+  const monthCount = useMemo(() => {
+    const o = {};
+    sessions.forEach(se => { const m = se.date_key.slice(0, 7); o[m] = (o[m] || 0) + 1; });
+    return o;
+  }, [sessions]);
+  const shown = sessions.slice(0, limit);
+  const groups = [];
+  shown.forEach(se => {
+    const m = se.date_key.slice(0, 7);
+    if (!groups.length || groups[groups.length - 1].m !== m) groups.push({ m, items: [] });
+    groups[groups.length - 1].items.push(se);
+  });
+  const rest = sessions.length - shown.length;
+  const monthLabel = m => { const [y, mo] = m.split('-'); const n = MONTHS[Number(mo) - 1]; return `${n[0].toUpperCase()}${n.slice(1)} de ${y}`; };
+
+  return (
+    <>
+      <div className="section-title" style={{ marginTop: 0 }}>Treinos feitos <span className="count">{sessions.length}</span></div>
+      {groups.map(g => (
+        <div key={g.m} className="hist-month">
+          <button type="button" className="hist-month-head" aria-expanded={!closed[g.m]} onClick={() => setClosed(c => ({ ...c, [g.m]: !c[g.m] }))}>
+            <span className={`hist-chev${closed[g.m] ? '' : ' open'}`}>›</span>
+            <span className="hist-month-name">{monthLabel(g.m)}</span>
+            <span className="hist-month-count">{monthCount[g.m]} treino{monthCount[g.m] === 1 ? '' : 's'}</span>
+          </button>
+          {!closed[g.m] && g.items.map(se => {
+            const ss = setsBySession[se.id] || [];
+            const volume = ss.reduce((v, x) => v + (Number(x.weight) || 0) * (x.reps || 0), 0);
+            const byEx = [];
+            ss.forEach(x => { let e = byEx.find(b => b.name === x.exercise_name); if (!e) byEx.push(e = { name: x.exercise_name, sets: [] }); e.sets.push(x); });
+            const color = planColor(plans.find(pl => pl.id === se.plan_id));
+            const isOpen = open === se.id;
+            return (
+              <div className={`hist-card${isOpen ? ' open' : ''}`} key={se.id}>
+                <button type="button" className="hist-card-head" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : se.id)}>
+                  <span className="hist-dot" style={color ? { background: color } : undefined} />
+                  <span className="hist-card-body">
+                    <span className="title">{se.plan_name || 'Treino'}</span>
+                    <span className="meta">{formatKeyBR(se.date_key)} · {byEx.length} exercício{byEx.length === 1 ? '' : 's'} · {ss.length} série{ss.length === 1 ? '' : 's'}{volume ? ` · ${fmtKg(volume)} kg` : ''}</span>
+                  </span>
+                  <span className={`hist-chev${isOpen ? ' open' : ''}`}>›</span>
+                </button>
+                {isOpen && (
+                  <div className="hist-detail">
+                    {byEx.length ? byEx.map(e => (
+                      <div key={e.name} className="hist-ex">
+                        <div className="hist-ex-name">{e.name}</div>
+                        <div className="hist-ex-sets">{e.sets.map(x => `${x.reps ?? 0}${x.weight != null && Number(x.weight) ? ` × ${fmtKg(Number(x.weight))} kg` : ' reps'}`).join(' · ')}</div>
+                      </div>
+                    )) : <div className="hist-ex-sets">Sem séries registradas.</div>}
+                    <button type="button" className="link-btn danger" onClick={() => onRemove(se)}>Apagar este treino</button>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      ))}
+      {rest > 0 && (
+        <button type="button" className="hist-more" onClick={() => setLimit(l => l + PAGE)}>
+          Ver mais {Math.min(PAGE, rest)} <span>({rest} restante{rest === 1 ? '' : 's'})</span>
+        </button>
+      )}
+    </>
+  );
+}
+
 function HistoryTab({ sessions, sets, plans, plannedDays, onChanged }) {
   const exerciseNames = useMemo(() => {
     const count = {};
@@ -1122,21 +1202,7 @@ function HistoryTab({ sessions, sets, plans, plannedDays, onChanged }) {
           <ProgressChart points={points} />
         </div>
       )}
-      <div className="section-title" style={{ marginTop: 0 }}>Treinos feitos <span className="count">{sessions.length}</span></div>
-      {sessions.map(se => {
-        const ss = sets.filter(s => s.session_id === se.id);
-        const volume = ss.reduce((v, s) => v + (Number(s.weight) || 0) * (s.reps || 0), 0);
-        const exCount = new Set(ss.map(s => s.exercise_name)).size;
-        return (
-          <div className="row" key={se.id}>
-            <div className="row-body">
-              <div className="title">{se.plan_name || 'Treino'}</div>
-              <div className="meta">{formatKeyBR(se.date_key)} · {exCount} exercício{exCount === 1 ? '' : 's'} · {ss.length} séries{volume ? ` · ${fmtKg(volume)} kg levantados` : ''}</div>
-            </div>
-            <button className="del-btn" aria-label="Apagar treino" onClick={() => remove(se)}><TrashIcon /></button>
-          </div>
-        );
-      })}
+      <SessionList sessions={sessions} sets={sets} plans={plans} onRemove={remove} />
     </>
   );
 }
