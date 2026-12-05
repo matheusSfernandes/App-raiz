@@ -115,3 +115,12 @@ Ideias aproveitadas do Evolua Já, adaptadas ao Raiz.
 - Dados da conta de teste apagados a pedido do Matheus (hábito, progresso, 2 movimentações, tarefa, diário, 5 treinos e 28 exercícios); conta e perfil mantidos.
 - Conferido por Matheus no PC em 04/12: os botões quebram linha corretamente.
 - Barra do descanso por cima do Concluir treino no PC: Matheus achou ok, fica como está por enquanto.
+
+## Histórico leve da semana programada (04/12, pedido do Matheus)
+- Problema: o app guardava só a semana programada atual; mudar a semana recalculava para trás a sequência, a Semana Completa, o Mês de Disciplina e o nível de disciplina.
+- Solução, leve como Matheus pediu: sem tabela nova, coluna profiles.workout_week_log com uma lista curta [{ w: segunda-feira, d: dias com treino }]. Só ganha item quando o número de dias muda; editar várias vezes na mesma semana só atualiza o item dela; voltar ao número anterior remove o item. Cada semana usa o último item com w até a segunda dela; antes do primeiro item, nada programado. Conta sem lista (antes da migração) segue o comportamento antigo.
+- Regra (aprovada): mudar a semana no meio dela vale para a semana atual inteira; as semanas que já terminaram não mudam.
+- Usam a lista: card Consistência (sequência, melhor sequência, nível, "Esta semana X de Y"), conquistas Semana Completa e Mês de Disciplina. Texto do "Como é calculado" atualizado.
+- Arquivos: src/lib/achievements.js (plannedDaysFor, nextWeekLog), TreinoView.jsx (WeekEditor grava a lista; ConsistencyCard). Banco: sql/2026-12-04-treino-historico-semana.sql; conta do Matheus semeada com 5 dias desde 2026-11-30 (semana do primeiro treino).
+- Limite: guarda quantos dias, não quais treinos (o treino programado no dia de cada treino feito já fica em workout_sessions).
+- Conferência: regra testada com 5 mudanças seguidas; build sem erro; o app publicado carrega a versão nova. A conta aberta no Chrome era a de teste, sem semana, então o card não aparece nela; na conta do Matheus nada muda na tela além do texto, porque a lista dá os mesmos 5 dias. Sem dados de teste.
