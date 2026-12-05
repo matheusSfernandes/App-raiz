@@ -90,12 +90,20 @@ O arquivo segue blocos comentados: tokens e temas, base, cartões e botões, for
 
 ## 6. Deploy
 
-### 6.1 Como uma mudança chega ao app
+### 6.1 Como uma mudança chega ao app (fluxo com ramos, desde 04/12/2026)
 
-1. O código é alterado a partir da versão atual da main no GitHub (`matheusSfernandes/App-raiz`).
-2. O envio (commit) vai direto para a main.
-3. O Cloudflare Pages percebe o envio, instala as dependências, roda `npm run build` e publica a pasta gerada.
-4. Em cerca de 1 a 2 minutos a versão nova está em https://app-raiz.pages.dev.
+A main é o app oficial: tudo o que chega nela é publicado. Por isso nenhuma mudança vai direto para a main.
+
+1. Cada melhoria ganha um ramo (branch) criado a partir da main atual, com nome curto e sem acento: `treino-indice`, `ajuste-botoes-pc`.
+2. O código é alterado e enviado para esse ramo. O app oficial não muda.
+3. O Cloudflare Pages gera uma prévia do ramo em `https://<ramo>.app-raiz.pages.dev` (prévias de ramo ligadas no projeto). Matheus testa nesse link, no PC e no celular.
+4. Com a aprovação de Matheus, o ramo entra na main (merge) e o Cloudflare publica em https://app-raiz.pages.dev em cerca de 1 a 2 minutos. O ramo é apagado depois.
+5. Se a melhoria for recusada, o ramo é apagado e a main nunca foi tocada.
+6. Registros que não mudam o app (README em `registro/`, documentação) podem ir direto para a main.
+
+Cuidado com o banco: o ramo separa o código, mas a prévia usa o mesmo Supabase do app oficial (ramos de banco no Supabase são de plano pago). Então mudança de banco feita para uma prévia já vale para todos: só acrescentar (tabela ou coluna nova com valor padrão), nunca apagar, renomear ou mudar o sentido de algo que a versão oficial usa. Dados criados ao testar a prévia são dados reais: usar a conta de teste e apagar depois.
+
+Fork (cópia do repositório em outra conta) não é usado: serve para quem contribui de fora.
 
 ### 6.2 Configuração no Cloudflare Pages
 
@@ -148,7 +156,7 @@ De tempos em tempos, conferir os avisos (advisors) do painel. O aviso de proteç
 ## 9. Fluxo de trabalho com o Claude
 
 - **Checklist:** as melhorias seguem a planilha "Raiz: checklist de melhorias", aba Checklist, por etapas. Cada item tem situação (Concluído, Em andamento, Adiado).
-- **A cada item:** partir do código atual do GitHub, aplicar o banco pelo conector, registrar o SQL, testar, publicar direto na main, conferir no app real e atualizar a checklist.
+- **A cada item:** partir do código atual da main, criar um ramo, aplicar o banco pelo conector (só acréscimos), registrar o SQL, testar, enviar para o ramo e mandar o link da prévia a Matheus; com a aprovação, juntar na main, conferir no app real e atualizar a checklist (seção 6.1).
 - **Registro de mudanças:** imagens de antes e depois de cada etapa em `registro/` (uma pasta por etapa, com `LEIAME.txt` quando há explicação).
 - **Problemas visuais:** resolvidos com prints de tela.
 - **Senhas:** o próprio Matheus digita quando for preciso entrar no app.
