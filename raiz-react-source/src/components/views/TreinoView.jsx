@@ -7,7 +7,7 @@ import { LIMITS, toNum, maxMsg } from '../../lib/validate';
 import { burstConfetti, playSuccessSound, primeRestAudio, playRestDoneAlert } from '../../lib/effects';
 import TimeInput from '../ui/TimeInput';
 import { PLAN_COLORS, planColor, nextFreeColor } from '../../lib/planColors';
-import { workoutConsistency } from '../../lib/achievements';
+import { workoutConsistency, plannedDaysFor, nextWeekLog, mondayKey } from '../../lib/achievements';
 import ExerciseFigure, { ExerciseSheet, figKeyFor } from '../ui/ExerciseFigure';
 import { TEMPLATES, GROUPS, findExercise, searchExercises, groupsOf, repsLabel, parseReps } from '../../lib/exercises';
 
@@ -382,7 +382,7 @@ function dayInfo(day, today, planned, daySessions) {
 }
 
 function WeekEditor({ plans, schedule, onCancel, onSaved }) {
-  const { user, showToast } = useAppData();
+  const { user, profile, saveProfile, showToast } = useAppData();
   const [pick, setPick] = useState(() => {
     const o = {}; WEEK_ORDER.forEach(wd => { o[wd] = schedule[wd] || ''; }); return o;
   });
@@ -394,6 +394,11 @@ function WeekEditor({ plans, schedule, onCancel, onSaved }) {
     const { error } = await sb.from('workout_schedule').upsert(WEEK_ORDER.map(wd => ({
       user_id: user.id, weekday: wd, plan_id: pick[wd] || null, updated_at: new Date().toISOString(),
     })));
+    if (!error) {
+      // Guarda no histórico leve quantos dias têm treino a partir desta semana
+      const days = WEEK_ORDER.filter(wd => pick[wd]).length;
+      await saveProfile({ workout_week_log: nextWeekLog(profile.workout_week_log, mondayKey(todayKey()), days) });
+    }
     setSaving(false);
     if (error) { showToast('Não deu para salvar a semana. Tente de novo.'); return; }
     showToast('Semana de treino salva.');
@@ -988,7 +993,8 @@ function WeeklyChart({ sessions, sets }) {
 }
 
 function ConsistencyCard({ sessions, plannedDays }) {
-  const c = useMemo(() => workoutConsistency(sessions, plannedDays, todayKey()), [sessions, plannedDays]);
+  const { profile } = useAppData();
+  const c = useMemo(() => workoutConsistency(sessions, plannedDaysFor(profile.workout_week_log, plannedDays), todayKey()), [sessions, plannedDays, profile.workout_week_log]);
   const [help, setHelp] = useState(false);
   const pct = c.next ? Math.min(100, Math.round((c.best / c.next.min) * 100)) : 100;
   const wk = n => `${n} semana${n === 1 ? '' : 's'}`;
@@ -1007,12 +1013,12 @@ function ConsistencyCard({ sessions, plannedDays }) {
       <div className="level-bar-track"><div className="level-bar-fill" style={{ width: `${pct}%` }} /></div>
       <div className="notif-hint" style={{ marginTop: 8 }}>
         {c.next ? `Faltam ${wk(c.next.min - c.best)} na melhor sequência para o nível ${c.next.name}.` : 'Você chegou ao nível máximo.'}
-        {plannedDays > 0 ? ` Esta semana: ${c.thisWeekCount} de ${plannedDays} treinos${c.thisWeekFull ? ', completa' : ''}.` : ' Monte sua semana na aba Semana para contar as semanas completas.'}
+        {c.thisWeekPlanned > 0 ? ` Esta semana: ${c.thisWeekCount} de ${c.thisWeekPlanned} treinos${c.thisWeekFull ? ', completa' : ''}.` : ' Monte sua semana na aba Semana para contar as semanas completas.'}
       </div>
       <button type="button" className="link-btn" onClick={() => setHelp(h => !h)}>{help ? 'Fechar' : 'Como é calculado'}</button>
       {help && (
         <div className="notif-hint">
-          Semana completa (segunda a domingo) é a que tem tantos treinos feitos quanto os dias que você programou hoje na aba Semana. Sequência é o número de semanas completas seguidas; a semana em andamento ainda não quebra a sequência. Níveis pela melhor sequência: Prata com 4 semanas, Ouro com 12 e Diamante com 26. Limitação: o app guarda só a programação atual da semana, então semanas antigas são avaliadas com os dias programados de agora.
+          Semana completa (segunda a domingo) é a que tem tantos treinos feitos quanto os dias que estavam programados naquela semana na aba Semana. Sequência é o número de semanas completas seguidas; a semana em andamento ainda não quebra a sequência. Níveis pela melhor sequência: Prata com 4 semanas, Ouro com 12 e Diamante com 26. Se você mudar a semana, a mudança vale a partir da semana atual; as semanas que já terminaram não mudam.
         </div>
       )}
     </div>

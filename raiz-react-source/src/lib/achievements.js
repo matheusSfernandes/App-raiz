@@ -110,7 +110,7 @@ export function computeAchievements(stats) {
 
 /* ---------- Estatísticas de treino, diário e metas ---------- */
 
-function mondayKey(dateKey) {
+export function mondayKey(dateKey) {
   const d = new Date(`${dateKey}T12:00:00`);
   d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
   return dateToKey(d);
@@ -129,8 +129,29 @@ function longestRun(keys, step) {
   return best;
 }
 
-// sessions: [{id, date_key, created_at}]; sets: [{session_id, exercise_name, weight, reps}]; plannedDays: dias com treino na semana programada
-export function workoutStats(sessions, sets, plannedDays) {
+/* Histórico leve da semana programada: profiles.workout_week_log = [{ w: 'AAAA-MM-DD' (segunda), d: dias com treino }].
+   Só ganha uma linha quando o número de dias muda; mudar no meio da semana vale para a semana atual inteira.
+   Cada semana usa a última linha com w <= segunda dela; antes da primeira linha, nada programado. */
+export function plannedDaysFor(log, fallback = 0) {
+  const list = [...(log || [])].sort((a, b) => a.w.localeCompare(b.w));
+  if (!list.length) return () => fallback; // conta antiga sem histórico: comportamento anterior
+  return weekKey => {
+    let d = 0;
+    for (const e of list) { if (e.w <= weekKey) d = e.d; else break; }
+    return d;
+  };
+}
+
+// Nova versão do histórico ao salvar a semana programada
+export function nextWeekLog(log, weekKey, days) {
+  const list = (log || []).filter(e => e.w !== weekKey).sort((a, b) => a.w.localeCompare(b.w));
+  const prev = list.filter(e => e.w < weekKey).pop();
+  if ((prev ? prev.d : 0) !== days) list.push({ w: weekKey, d: days });
+  return list.sort((a, b) => a.w.localeCompare(b.w));
+}
+
+// sessions: [{id, date_key, created_at}]; sets: [{session_id, exercise_name, weight, reps}]; plannedFor(segunda): dias programados naquela semana
+export function workoutStats(sessions, sets, plannedFor) {
   let liftedKg = 0;
   const bySession = {};
   sets.forEach(st => {
@@ -155,7 +176,7 @@ export function workoutStats(sessions, sets, plannedDays) {
   // Semana completa: treinos da semana (segunda a domingo) chegam ao número de dias programados
   const perWeek = {};
   sessions.forEach(se => { const k = mondayKey(se.date_key); perWeek[k] = (perWeek[k] || 0) + 1; });
-  const fullKeys = plannedDays > 0 ? Object.keys(perWeek).filter(k => perWeek[k] >= plannedDays) : [];
+  const fullKeys = Object.keys(perWeek).filter(k => { const p = plannedFor(k); return p > 0 && perWeek[k] >= p; });
   return { workouts: sessions.length, liftedKg: Math.round(liftedKg), loadRecords, fullWeeks: fullKeys.length, fullWeeksRun: longestRun(fullKeys, 7) };
 }
 
@@ -174,12 +195,12 @@ function shiftWeek(key, days) {
 }
 
 // Consistência do treino. Semana completa = treinos da semana (segunda a domingo) chegam ao número de
-// dias programados hoje (plannedDays). A semana em andamento não quebra a sequência: se ainda não está
-// completa, a contagem parte da semana anterior.
-export function workoutConsistency(sessions, plannedDays, today) {
+// dias programados naquela semana (plannedFor). A semana em andamento não quebra a sequência: se ainda
+// não está completa, a contagem parte da semana anterior.
+export function workoutConsistency(sessions, plannedFor, today) {
   const perWeek = {};
   sessions.forEach(se => { const k = mondayKey(se.date_key); perWeek[k] = (perWeek[k] || 0) + 1; });
-  const full = plannedDays > 0 ? Object.keys(perWeek).filter(k => perWeek[k] >= plannedDays) : [];
+  const full = Object.keys(perWeek).filter(k => { const p = plannedFor(k); return p > 0 && perWeek[k] >= p; });
   const fullSet = new Set(full);
   const thisWeek = mondayKey(today);
   let k = fullSet.has(thisWeek) ? thisWeek : shiftWeek(thisWeek, -7);
@@ -194,6 +215,7 @@ export function workoutConsistency(sessions, plannedDays, today) {
     monthWorkouts: monthSessions.length,
     monthDays: new Set(monthSessions.map(se => se.date_key)).size,
     thisWeekCount: perWeek[thisWeek] || 0,
+    thisWeekPlanned: plannedFor(thisWeek),
     thisWeekFull: fullSet.has(thisWeek),
   };
 }
@@ -228,7 +250,7 @@ export async function loadAchievementStats({ user, habits, transactions, profile
     freezesUsedTotal: freezeLog.length,
     distinctCategories: new Set(habits.map(h => h.category || 'Geral')).size,
     accountAgeDays: user.created_at ? Math.floor((Date.now() - new Date(user.created_at).getTime()) / 86400000) : 0,
-    ...workoutStats(ws.data || [], wst.data || [], plannedDays),
+    ...workoutStats(ws.data || [], wst.data || [], plannedDaysFor(profile.workout_week_log, plannedDays)),
     ...journalStats(jr.data || []),
     goalsCount: goals.length,
     goalsDone: goals.filter(g => g.done_at).length,
