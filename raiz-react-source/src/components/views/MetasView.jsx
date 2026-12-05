@@ -2,31 +2,44 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAppData } from '../../context/AppDataContext';
 import { sb } from '../../lib/supabaseClient';
 import { CATEGORIES, AREA_COLORS } from '../../lib/helpers';
-import { loadGoals, goalProgress, deadlineLabel, GOAL_STAGES, goalStage, stageFields } from '../../lib/goals';
+import { loadGoals, goalProgress, deadlineLabel, GOAL_STAGES, goalStage, stageFields, suggestedTitle } from '../../lib/goals';
+import WorkoutGoalFields, { emptyWorkoutGoal, workoutGoalFromRow, workoutGoalProblem, workoutGoalColumns } from '../ui/WorkoutGoalFields';
 import { CheckIcon, PencilIcon, TrashIcon } from '../ui/Icons';
 import { burstConfetti, playSuccessSound } from '../../lib/effects';
 
-function GoalForm({ editing, onCancel, onSaved }) {
+export function GoalForm({ editing, onCancel, onSaved, workoutOnly = false, exerciseNames }) {
   const { user } = useAppData();
+  const [kind, setKind] = useState(workoutOnly || editing?.metric ? 'treino' : 'etapas');
+  const [wg, setWg] = useState(() => (editing?.metric ? workoutGoalFromRow(editing) : emptyWorkoutGoal()));
+  const [tried, setTried] = useState(false);
   const [title, setTitle] = useState(editing?.title || '');
   const [notes, setNotes] = useState(editing?.notes || '');
-  const [category, setCategory] = useState(editing?.category || 'Geral');
+  const [category, setCategory] = useState(editing?.category || (workoutOnly ? 'Saúde' : 'Geral'));
   const [hasDate, setHasDate] = useState(!!editing?.target_date);
   const [date, setDate] = useState(editing?.target_date || '');
   const [stepsText, setStepsText] = useState('');
   const [saving, setSaving] = useState(false);
   const lock = useRef(false);
 
+  const isWorkout = kind === 'treino';
+  const problem = isWorkout ? workoutGoalProblem(wg) : '';
+  const autoTitle = isWorkout ? suggestedTitle({ ...wg, target: Number(String(wg.target).replace(',', '.')) || 0 }) : '';
+  const finalTitle = title.trim() || (isWorkout && !problem ? autoTitle : '');
+
   async function save() {
-    if (!title.trim() || lock.current) return;
+    if (lock.current) return;
+    if (problem || !finalTitle) { setTried(true); return; }
     lock.current = true;
     setSaving(true);
-    const fields = { title: title.trim(), notes: notes.trim() || null, category, target_date: hasDate && date ? date : null };
+    const fields = {
+      title: finalTitle, notes: notes.trim() || null, category, target_date: hasDate && date ? date : null,
+      ...(isWorkout ? workoutGoalColumns(wg) : { metric: null, metric_target: null, metric_per_week: null, metric_exercise: null }),
+    };
     if (editing) {
       await sb.from('goals').update(fields).eq('id', editing.id);
     } else {
       const { data: g } = await sb.from('goals').insert({ ...fields, user_id: user.id }).select().single();
-      const steps = stepsText.split('\n').map(s => s.trim()).filter(Boolean);
+      const steps = isWorkout ? [] : stepsText.split('\n').map(s => s.trim()).filter(Boolean);
       if (g && steps.length) {
         await sb.from('goal_steps').insert(steps.map((t, i) => ({ goal_id: g.id, user_id: user.id, title: t, sort: i })));
       }
@@ -38,7 +51,14 @@ function GoalForm({ editing, onCancel, onSaved }) {
 
   return (
     <div className="add-form open">
-      <input type="text" placeholder="Qual é a meta?" value={title} maxLength={120} onChange={e => setTitle(e.target.value)} />
+      {!workoutOnly && (
+        <div className="segmented goal-kind">
+          <button type="button" className={`seg-btn ${!isWorkout ? 'active' : ''}`} onClick={() => setKind('etapas')}>Por etapas</button>
+          <button type="button" className={`seg-btn ${isWorkout ? 'active' : ''}`} onClick={() => { setKind('treino'); if (!editing && category === 'Geral') setCategory('Saúde'); }}>Treino automática</button>
+        </div>
+      )}
+      {isWorkout && <WorkoutGoalFields value={wg} onChange={setWg} exerciseNames={exerciseNames} />}
+      <input type="text" placeholder={isWorkout ? (autoTitle && !problem ? `Nome (opcional): ${autoTitle}` : 'Nome da meta (opcional)') : 'Qual é a meta?'} value={title} maxLength={120} onChange={e => setTitle(e.target.value)} />
       <input type="text" placeholder="Por que ela importa (opcional)" value={notes} maxLength={200} onChange={e => setNotes(e.target.value)} />
       <select value={category} onChange={e => setCategory(e.target.value)}>
         {CATEGORIES.map(c => <option key={c} value={c}>{c === 'Geral' ? 'Área: Geral' : c}</option>)}
@@ -48,16 +68,17 @@ function GoalForm({ editing, onCancel, onSaved }) {
         <span>Tem prazo</span>
       </label>
       {hasDate && <div className="two"><input type="date" value={date} onChange={e => setDate(e.target.value)} /></div>}
-      {!editing && (
+      {!editing && !isWorkout && (
         <>
           <div className="form-label">Etapas (uma por linha, pode deixar para depois)</div>
           <textarea className="goal-steps-input" rows={4} placeholder={'Ex:\nPesquisar cursos\nFazer a matrícula\nConcluir o módulo 1'}
             value={stepsText} onChange={e => setStepsText(e.target.value)} />
         </>
       )}
+      {tried && (problem || !finalTitle) && <div className="form-hint" role="alert">{problem || 'Dê um nome à meta.'}</div>}
       <div className="btn-row">
         <button className="btn ghost" onClick={onCancel}>Cancelar</button>
-        <button className="btn" onClick={save} disabled={!title.trim() || saving}>{saving ? 'Salvando…' : editing ? 'Salvar' : 'Criar meta'}</button>
+        <button className="btn" onClick={save} disabled={saving || (!isWorkout && !title.trim())}>{saving ? 'Salvando…' : editing ? 'Salvar' : 'Criar meta'}</button>
       </div>
     </div>
   );
@@ -66,7 +87,7 @@ function GoalForm({ editing, onCancel, onSaved }) {
 function GoalCard({ goal, open, onToggleOpen, onChanged, onEdit, board }) {
   const { user, showToast } = useAppData();
   const [newStep, setNewStep] = useState('');
-  const { total, done, pct } = goalProgress(goal);
+  const { total, done, pct, text: autoText } = goalProgress(goal);
   const deadline = deadlineLabel(goal);
   const color = AREA_COLORS[goal.category] || '#8E918A';
   const finished = !!goal.done_at;
@@ -145,7 +166,7 @@ function GoalCard({ goal, open, onToggleOpen, onChanged, onEdit, board }) {
         <div className="mini-track"><div className="mini-fill" style={{ width: `${pct}%`, background: finished ? 'var(--accent)' : color }} /></div>
         <div className="goal-meta">
           <span className="area-dot" style={{ background: color }} />{goal.category}
-          <span>· {total ? `${done} de ${total} etapas` : 'sem etapas'}</span>
+          <span>· {goal.metric ? (autoText || 'meta de treino') : total ? `${done} de ${total} etapas` : 'sem etapas'}</span>
           {finished
             ? <span>· concluída em {new Date(goal.done_at).toLocaleDateString('pt-BR')}</span>
             : deadline && <span className={deadline.late ? 'late' : ''}>· {deadline.text}</span>}
@@ -155,18 +176,19 @@ function GoalCard({ goal, open, onToggleOpen, onChanged, onEdit, board }) {
       {open && (
         <div className="goal-body">
           {goal.notes && <div className="goal-notes">{goal.notes}</div>}
-          {goal.steps.map(s => (
+          {goal.metric && <div className="goal-notes">Meta de treino: avança sozinha a cada treino concluído e é concluída ao chegar a 100%.</div>}
+          {!goal.metric && goal.steps.map(s => (
             <div key={s.id} className={`goal-step ${s.done ? 'done' : ''}`}>
               <button className={`check ${s.done ? 'checked' : ''}`} onClick={e => toggleStep(s, e)} aria-label={s.done ? 'Desmarcar etapa' : 'Marcar etapa'}><CheckIcon /></button>
               <span className="goal-step-title">{s.title}</span>
               <button className="icon-btn" onClick={() => removeStep(s)} aria-label="Excluir etapa"><TrashIcon /></button>
             </div>
           ))}
-          <div className="goal-add-step">
+          {!goal.metric && <div className="goal-add-step">
             <input type="text" placeholder="Nova etapa" value={newStep} maxLength={120}
               onChange={e => setNewStep(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') addStep(); }} />
             <button className="btn" onClick={addStep} disabled={!newStep.trim()} aria-label="Adicionar etapa">{board ? '+' : 'Adicionar'}</button>
-          </div>
+          </div>}
           {board && targets.length > 0 && (
             <div className="move-quick week-move">
               <span className="week-move-label">Mover para</span>

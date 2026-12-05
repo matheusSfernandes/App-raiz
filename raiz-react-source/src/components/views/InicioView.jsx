@@ -81,7 +81,7 @@ function GoalsHome({ onNavigate }) {
           const dl = deadlineLabel(g);
           return (
             <button key={g.id} className="goals-home-row" onClick={() => onNavigate?.('metas')}>
-              <div className="goals-home-top"><span>{g.title}</span><span>{total ? `${done}/${total}` : ''}{dl ? `${total ? ' · ' : ''}${dl.text}` : ''}</span></div>
+              <div className="goals-home-top"><span>{g.title}</span><span>{total ? `${done}/${total}` : g.metric ? `${pct}%` : ''}{dl ? `${total || g.metric ? ' · ' : ''}${dl.text}` : ''}</span></div>
               <div className="mini-track"><div className="mini-fill" style={{ width: `${pct}%`, background: AREA_COLORS[g.category] || 'var(--accent)' }} /></div>
             </button>
           );
