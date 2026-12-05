@@ -42,9 +42,34 @@ function shiftKey(days) {
   return dateToKey(d);
 }
 
+/* ---------- Descanso por exercício ---------- */
+
+// Texto curto do descanso: 30 s, 1 min, 1:30, 2 min, 3 min
+function restLabel(sec) {
+  const n = Number(sec) || 0;
+  if (n < 60) return `${n} s`;
+  return n % 60 ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}` : `${n / 60} min`;
+}
+// Descanso padrão (exercício sem tempo próprio): o escolhido antes no aparelho ou 60 s
+function defaultRest() {
+  try {
+    const n = parseInt(localStorage.getItem('raiz_treino_descanso') || '60', 10);
+    return n >= 10 && n <= 600 ? n : 60;
+  } catch { return 60; }
+}
+const REST_HINT = 'Descanso: em média 1 a 2 min entre séries para ganhar músculo; 2 a 3 min nos exercícios pesados com muita carga (ACSM, 2009). Num estudo, 3 min de descanso trouxeram mais força e músculo que 1 min (Schoenfeld e colegas, 2016).';
+function RestSelect({ value, onChange, label = 'Descanso' }) {
+  return (
+    <select className="rest-select" aria-label={label} value={value ?? ''} onChange={e => onChange(e.target.value ? parseInt(e.target.value, 10) : null)}>
+      <option value="">Padrão ({restLabel(defaultRest())})</option>
+      {[30, 60, 90, 120, 180].map(n => <option key={n} value={n}>{restLabel(n)}</option>)}
+    </select>
+  );
+}
+
 /* ---------- Modelos ---------- */
 
-const newRow = (name, group = null, custom = false) => ({ key: Math.random().toString(36).slice(2), name, group, custom, sets: 3, reps: '10 a 12' });
+const newRow = (name, group = null, custom = false) => ({ key: Math.random().toString(36).slice(2), name, group, custom, sets: 3, reps: '10 a 12', rest: null });
 
 function PlanForm({ editing, plans = [], onCancel, onSaved }) {
   const { user } = useAppData();
@@ -55,7 +80,7 @@ function PlanForm({ editing, plans = [], onCancel, onSaved }) {
     editing?.exercises?.length
       ? editing.exercises.map(e => ({
           ...newRow(e.name, e.muscle_group || null, !findExercise(e.name)),
-          sets: e.target_sets, reps: repsLabel(e.target_reps, e.target_reps_max),
+          sets: e.target_sets, reps: repsLabel(e.target_reps, e.target_reps_max), rest: e.rest_seconds ?? null,
         }))
       : []
   );
@@ -109,6 +134,7 @@ function PlanForm({ editing, plans = [], onCancel, onSaved }) {
           target_reps: Math.max(1, p.min || 1),
           target_reps_max: p.max,
           muscle_group: r.custom ? (r.group || null) : null,
+          rest_seconds: r.rest ?? null,
           position: i,
         };
       }));
@@ -158,6 +184,10 @@ function PlanForm({ editing, plans = [], onCancel, onSaved }) {
                 <button type="button" className="del-btn" aria-label="Remover exercício" onClick={() => setRows(rs => rs.filter(x => x.key !== r.key))}><TrashIcon /></button>
               </span>
             </div>
+            <label className="pf-rest">
+              <span>Descanso</span>
+              <RestSelect value={r.rest} onChange={v => setRow(r.key, { rest: v })} />
+            </label>
           </div>
         </div>
       ))}
@@ -192,6 +222,7 @@ function PlanForm({ editing, plans = [], onCancel, onSaved }) {
         </div>
       )}
       {!rows.length && !q && !grp && <div className="notif-hint">Busque pelo nome ou toque num grupo muscular. Cada exercício entra com 3 x 10 a 12, que você pode mudar.</div>}
+      {rows.length > 0 && <div className="notif-hint">{REST_HINT}</div>}
 
       {hint && <div className="form-hint" role="alert">{hint}</div>}
       <div className="btn-row">
@@ -202,7 +233,7 @@ function PlanForm({ editing, plans = [], onCancel, onSaved }) {
   );
 }
 
-function ExRow({ name, sets, reps, repsMax, customGroup, onInfo }) {
+function ExRow({ name, sets, reps, repsMax, customGroup, rest, onInfo }) {
   const unit = findExercise(name)?.unit;
   const group = findExercise(name)?.group || customGroup;
   return (
@@ -210,7 +241,7 @@ function ExRow({ name, sets, reps, repsMax, customGroup, onInfo }) {
       <span className="tr-thumb"><ExerciseFigure fig={figKeyFor(name, customGroup)} /></span>
       <div className="tr-ex-body">
         <div className="tr-ex-name">{name}</div>
-        <div className="tr-ex-meta">{group ? `${group} · ` : ''}{sets} x {repsLabel(reps, repsMax, unit)}</div>
+        <div className="tr-ex-meta">{group ? `${group} · ` : ''}{sets} x {repsLabel(reps, repsMax, unit)}{rest ? ` · descanso ${restLabel(rest)}` : ''}</div>
       </div>
       <button type="button" className="info-btn" aria-label={`Como fazer: ${name}`} onClick={() => onInfo(name)}>i</button>
     </div>
@@ -231,7 +262,7 @@ function PlanCard({ p, open, onToggle, onStart, onEdit, onRemove, onInfo }) {
       </button>
       {open && (
         <>
-          {p.exercises.map(e => <ExRow key={e.id} name={e.name} sets={e.target_sets} reps={e.target_reps} repsMax={e.target_reps_max} customGroup={e.muscle_group} onInfo={onInfo} />)}
+          {p.exercises.map(e => <ExRow key={e.id} name={e.name} sets={e.target_sets} reps={e.target_reps} repsMax={e.target_reps_max} customGroup={e.muscle_group} rest={e.rest_seconds} onInfo={onInfo} />)}
           <div className="tr-actions">
             <button className="del-btn" aria-label="Apagar" onClick={onRemove}><TrashIcon /></button>
             <button className="btn ghost" onClick={onEdit}>Editar</button>
@@ -564,8 +595,7 @@ function WeekSummary({ week, plannedFor, sessions, sets }) {
 /* ---------- Treinar ---------- */
 
 const MODE_KEY = 'raiz_treino_modo';      // 'um' (um por vez) ou 'lista'
-const REST_KEY = 'raiz_treino_descanso';  // segundos de descanso escolhidos
-const REST_OPTIONS = [30, 60, 90, 120];
+const REST_OPTIONS = [30, 60, 90, 120, 180];
 function loadPref(key, fallback) {
   try { return localStorage.getItem(key) || fallback; } catch { return fallback; }
 }
@@ -653,15 +683,11 @@ function exMeta(ex, last) {
   return { goal, lastTxt };
 }
 
-function TrainTab({ plans, schedule, sessions, sets, draft, setDraft, lastByExercise, onFinished, onNewWorkout, onScheduleSaved }) {
+function TrainTab({ plans, schedule, sessions, sets, draft, setDraft, lastByExercise, onFinished, onNewWorkout, onScheduleSaved, onRestSaved }) {
   const { user, showToast } = useAppData();
   const [saving, setSaving] = useState(false);
   const [info, setInfo] = useState(null);
   const [mode, setModeState] = useState(() => (loadPref(MODE_KEY, 'um') === 'lista' ? 'lista' : 'um'));
-  const [restSec, setRestSec] = useState(() => {
-    const n = parseInt(loadPref(REST_KEY, '60'), 10);
-    return REST_OPTIONS.includes(n) ? n : 60;
-  });
   const lock = useRef(false); // trava imediata contra cliques no mesmo instante
   const advanceTimer = useRef(null);
   const topRef = useRef(null);
@@ -677,7 +703,16 @@ function TrainTab({ plans, schedule, sessions, sets, draft, setDraft, lastByExer
   const current = Math.min(Math.max(draft.current || 0, 0), Math.max(total - 1, 0));
 
   function setMode(m) { setModeState(m); savePref(MODE_KEY, m); }
-  function chooseRest(n) { setRestSec(n); savePref(REST_KEY, n); }
+  const restOf = x => x?.restSec || defaultRest();
+  // Muda o descanso de um exercício: vale já neste treino e fica salvo no treino (modelo)
+  async function setExRest(ei, n) {
+    const target = draft.exercises[ei];
+    setDraft(d => ({ ...d, exercises: d.exercises.map((x, i) => (i === ei ? { ...x, restSec: n } : x)) }));
+    if (!target?.peId) return;
+    const { error } = await sb.from('workout_plan_exercises').update({ rest_seconds: n }).eq('id', target.peId);
+    if (error) showToast('Não deu para salvar o descanso no treino. Vale só para hoje.');
+    else onRestSaved?.();
+  }
   function goTo(i) {
     clearTimeout(advanceTimer.current);
     setDraft(d => ({ ...d, current: Math.min(Math.max(i, 0), d.exercises.length - 1) }));
@@ -718,7 +753,7 @@ function TrainTab({ plans, schedule, sessions, sets, draft, setDraft, lastByExer
         ...ex, sets: ex.sets.map((x, j) => (j === si ? { ...x, done: marking } : x)),
       }),
       // Descanso começa ao marcar uma série (não quando o treino inteiro já terminou)
-      rest: marking && !allDone ? { endsAt: Date.now() + restSec * 1000, total: restSec } : d.rest,
+      rest: marking && !allDone ? { endsAt: Date.now() + restOf(d.exercises[ei]) * 1000, total: restOf(d.exercises[ei]) } : d.rest,
     }));
     // Um por vez: ao marcar a última série do exercício, passa sozinho ao próximo
     if (mode === 'um' && exDone && ei === current && ei < total - 1) {
@@ -788,12 +823,6 @@ function TrainTab({ plans, schedule, sessions, sets, draft, setDraft, lastByExer
         <button className={`seg-btn ${mode === 'um' ? 'active' : ''}`} onClick={() => setMode('um')}>Um por vez</button>
         <button className={`seg-btn ${mode === 'lista' ? 'active' : ''}`} onClick={() => setMode('lista')}>Lista</button>
       </div>
-      <div className="rest-pick">
-        <span>Descanso</span>
-        {REST_OPTIONS.map(n => (
-          <button key={n} type="button" className={`list-chip ${restSec === n ? 'on' : ''}`} onClick={() => chooseRest(n)}>{n} s</button>
-        ))}
-      </div>
 
       {mode === 'um' && ex && (() => {
         const { goal, lastTxt } = exMeta(ex, lastByExercise[ex.name]);
@@ -818,6 +847,12 @@ function TrainTab({ plans, schedule, sessions, sets, draft, setDraft, lastByExer
               </div>
               <button type="button" className="info-btn" aria-label={`Como fazer: ${ex.name}`} onClick={() => setInfo(ex.name)}>i</button>
             </div>
+            <div className="rest-pick">
+              <span>Descanso deste exercício</span>
+              {REST_OPTIONS.map(n => (
+                <button key={n} type="button" className={`list-chip ${restOf(ex) === n ? 'on' : ''}`} aria-pressed={restOf(ex) === n} onClick={() => setExRest(current, n)}>{restLabel(n)}</button>
+              ))}
+            </div>
             <SetTable ex={ex} ei={current} {...setProps} />
             <div className="one-nav">
               <button className="btn ghost" onClick={() => goTo(current - 1)} disabled={current === 0}>‹ Anterior</button>
@@ -839,6 +874,12 @@ function TrainTab({ plans, schedule, sessions, sets, draft, setDraft, lastByExer
               </div>
               <button type="button" className="info-btn" aria-label={`Como fazer: ${x.name}`} onClick={() => setInfo(x.name)}>i</button>
             </div>
+            <label className="pf-rest">
+              <span>Descanso</span>
+              <select className="rest-select" aria-label={`Descanso: ${x.name}`} value={restOf(x)} onChange={e => setExRest(ei, parseInt(e.target.value, 10))}>
+                {[...new Set([...REST_OPTIONS, restOf(x)])].sort((a, b) => a - b).map(n => <option key={n} value={n}>{restLabel(n)}</option>)}
+              </select>
+            </label>
             <SetTable ex={x} ei={ei} {...setProps} />
           </div>
         );
@@ -866,6 +907,8 @@ function newDraft(plan, lastByExercise) {
       return {
         name: e.name,
         group: e.muscle_group || null,
+        peId: e.id || null,
+        restSec: e.rest_seconds ?? null,
         reps: e.target_reps,
         repsMax: e.target_reps_max ?? null,
         sets: Array.from({ length: e.target_sets }, () => ({
@@ -1328,7 +1371,7 @@ export default function TreinoView() {
           </div>
           {tab === 'treinar' && (
             <TrainTab plans={plans} schedule={schedule} sessions={sessions} sets={sets} draft={draft} setDraft={setDraft} lastByExercise={lastByExercise}
-              onFinished={load} onScheduleSaved={load} onNewWorkout={() => { setOpenChooser(true); setTab('modelos'); }} />
+              onFinished={load} onScheduleSaved={load} onRestSaved={load} onNewWorkout={() => { setOpenChooser(true); setTab('modelos'); }} />
           )}
           {tab === 'modelos' && (
             <PlansTab startChooser={openChooser} onChooserShown={() => setOpenChooser(false)} plans={plans} onChanged={load} onStart={p => {
