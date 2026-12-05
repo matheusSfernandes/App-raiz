@@ -113,3 +113,5 @@ Ideias aproveitadas do Evolua Já, adaptadas ao Raiz.
 - Correção: em aparelho com mouse, os botões quebram em mais de uma linha (src/index.css, .list-chips, media hover e pointer fine). No celular continua deslizando com o dedo.
 - Antes: 8-antes-botoes-cortados-pc.png. Prévia aprovada: 8-previa-botoes-quebram-linha-pc.png.
 - Dados da conta de teste apagados a pedido do Matheus (hábito, progresso, 2 movimentações, tarefa, diário, 5 treinos e 28 exercícios); conta e perfil mantidos.
+- Conferido por Matheus no PC em 04/12: os botões quebram linha corretamente.
+- Barra do descanso por cima do Concluir treino no PC: Matheus achou ok, fica como está por enquanto.
