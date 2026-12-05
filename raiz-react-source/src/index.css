@@ -1337,3 +1337,12 @@ a.setting-row { text-decoration: none; color: inherit; }
 
 .evo-svg { max-width: 380px; display: block; margin: 0 auto; }
 .evo-svg .evo-bar { opacity: .9; }
+
+/* Índice de treino */
+.idx-row { display: flex; gap: 16px; align-items: center; margin-top: 10px; }
+.idx-row svg { flex-shrink: 0; }
+.idx-parts { flex: 1; display: grid; gap: 8px; min-width: 0; }
+.idx-part-top { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-soft); margin-bottom: 4px; }
+.idx-part-top b { color: var(--ink); font-weight: 600; }
+.idx-part .level-bar-track { margin: 0; }
+.idx-part-detail { font-size: 11.5px; color: var(--ink-soft); margin-top: 3px; }

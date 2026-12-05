@@ -257,3 +257,55 @@ export async function loadAchievementStats({ user, habits, transactions, profile
     goalStepsDone: gs.count || 0,
   };
 }
+
+/* Índice de treino (0 a 100), olhando as últimas 4 semanas fechadas (segunda a domingo; a semana atual fica de fora).
+   Frequência (peso 50): treinos feitos / treinos programados nessas semanas, no máximo 100%.
+   Constância (peso 30): semanas completas seguidas até a última semana fechada; 4 ou mais = 100.
+   Evolução (peso 20): volume (carga x repetições) dessas 4 semanas / volume das 4 anteriores; igual ou maior = 100.
+   Parte sem dado (sem semana programada, ou sem carga registrada) sai da conta e os pesos se redistribuem. */
+export const INDEX_LEVELS = [
+  { min: 0, name: 'Recomeçando' },
+  { min: 40, name: 'Em construção' },
+  { min: 70, name: 'Firme' },
+  { min: 90, name: 'Imparável' },
+];
+export function workoutIndex(sessions, sets, plannedFor, today) {
+  const thisWeek = mondayKey(today);
+  const weeks = [1, 2, 3, 4].map(i => shiftWeek(thisWeek, -7 * i)); // da mais recente para a mais antiga
+  const prevWeeks = [5, 6, 7, 8].map(i => shiftWeek(thisWeek, -7 * i));
+  const perWeek = {};
+  sessions.forEach(se => { const k = mondayKey(se.date_key); perWeek[k] = (perWeek[k] || 0) + 1; });
+  const weekOf = {};
+  sessions.forEach(se => { weekOf[se.id] = mondayKey(se.date_key); });
+  const volume = {};
+  sets.forEach(st => { const k = weekOf[st.session_id]; if (k) volume[k] = (volume[k] || 0) + (Number(st.weight) || 0) * (st.reps || 0); });
+
+  const planned = weeks.reduce((a, k) => a + plannedFor(k), 0);
+  const done = weeks.reduce((a, k) => a + (plannedFor(k) > 0 ? Math.min(perWeek[k] || 0, plannedFor(k)) : 0), 0);
+  let streak = 0;
+  for (const k of [...weeks, ...prevWeeks]) {
+    const p = plannedFor(k);
+    if (p > 0 && (perWeek[k] || 0) >= p) streak++; else break;
+  }
+  const vol = weeks.reduce((a, k) => a + (volume[k] || 0), 0);
+  const prevVol = prevWeeks.reduce((a, k) => a + (volume[k] || 0), 0);
+
+  const parts = [
+    { key: 'freq', name: 'Frequência', weight: 50, score: planned > 0 ? Math.round((done / planned) * 100) : null,
+      detail: planned > 0 ? `${done} de ${planned} treinos programados` : 'sem semana programada' },
+    { key: 'const', name: 'Constância', weight: 30, score: planned > 0 ? Math.round(Math.min(streak / 4, 1) * 100) : null,
+      detail: planned > 0 ? `${streak} semana${streak === 1 ? '' : 's'} completa${streak === 1 ? '' : 's'} seguida${streak === 1 ? '' : 's'}` : 'sem semana programada' },
+    { key: 'evol', name: 'Evolução', weight: 20,
+      score: vol === 0 && prevVol === 0 ? null : prevVol === 0 ? 100 : Math.round(Math.min(vol / prevVol, 1) * 100),
+      detail: vol === 0 && prevVol === 0 ? 'sem carga registrada' : prevVol === 0 ? 'volume novo neste período'
+        : `volume ${vol >= prevVol ? '+' : ''}${Math.round(((vol - prevVol) / prevVol) * 100)}% contra as 4 semanas anteriores` },
+  ];
+  const used = parts.filter(p => p.score !== null);
+  const wsum = used.reduce((a, p) => a + p.weight, 0);
+  const value = wsum ? Math.round(used.reduce((a, p) => a + p.score * p.weight, 0) / wsum) : null;
+  let level = INDEX_LEVELS[0];
+  INDEX_LEVELS.forEach(l => { if (value !== null && value >= l.min) level = l; });
+  const hasHistory = sessions.some(se => se.date_key < thisWeek);
+  return { value: hasHistory ? value : null, level, parts };
+}
+

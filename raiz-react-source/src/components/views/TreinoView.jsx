@@ -7,7 +7,7 @@ import { LIMITS, toNum, maxMsg } from '../../lib/validate';
 import { burstConfetti, playSuccessSound, primeRestAudio, playRestDoneAlert } from '../../lib/effects';
 import TimeInput from '../ui/TimeInput';
 import { PLAN_COLORS, planColor, nextFreeColor } from '../../lib/planColors';
-import { workoutConsistency, plannedDaysFor, nextWeekLog, mondayKey } from '../../lib/achievements';
+import { workoutConsistency, workoutIndex, plannedDaysFor, nextWeekLog, mondayKey } from '../../lib/achievements';
 import ExerciseFigure, { ExerciseSheet, figKeyFor } from '../ui/ExerciseFigure';
 import { TEMPLATES, GROUPS, findExercise, searchExercises, groupsOf, repsLabel, parseReps } from '../../lib/exercises';
 
@@ -1025,6 +1025,46 @@ function ConsistencyCard({ sessions, plannedDays }) {
   );
 }
 
+function IndexCard({ sessions, sets, plannedDays }) {
+  const { profile } = useAppData();
+  const idx = useMemo(() => workoutIndex(sessions, sets, plannedDaysFor(profile.workout_week_log, plannedDays), todayKey()), [sessions, sets, plannedDays, profile.workout_week_log]);
+  const [help, setHelp] = useState(false);
+  const r = 34, circ = 2 * Math.PI * r;
+  const v = idx.value ?? 0;
+  return (
+    <div className="level-card" style={{ marginBottom: 18 }}>
+      <div className="budget-top">
+        <div className="budget-label">Índice de treino</div>
+        <div className="budget-values">{idx.value === null ? 'Em breve' : idx.level.name}</div>
+      </div>
+      <div className="idx-row">
+        <svg width="84" height="84" viewBox="0 0 84 84" aria-label={idx.value === null ? 'Índice ainda sem dados' : `Índice ${idx.value} de 100`}>
+          <circle className="ring-track" cx="42" cy="42" r={r} fill="none" strokeWidth="8" />
+          <circle className="ring-fill" cx="42" cy="42" r={r} fill="none" strokeWidth="8" strokeLinecap="round"
+            strokeDasharray={circ} strokeDashoffset={circ * (1 - v / 100)} transform="rotate(-90 42 42)" />
+          <text className="ring-pct" x="42" y="47" textAnchor="middle" fontSize="20">{idx.value === null ? '–' : idx.value}</text>
+        </svg>
+        <div className="idx-parts">
+          {idx.parts.map(p => (
+            <div key={p.key} className="idx-part">
+              <div className="idx-part-top"><span>{p.name}</span><b>{p.score === null ? '–' : p.score}</b></div>
+              <div className="level-bar-track"><div className="level-bar-fill" style={{ width: `${p.score ?? 0}%` }} /></div>
+              <div className="idx-part-detail">{p.detail}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+      {idx.value === null && <div className="notif-hint" style={{ marginTop: 8 }}>O índice aparece depois da primeira semana fechada com treino.</div>}
+      <button type="button" className="link-btn" onClick={() => setHelp(h => !h)}>{help ? 'Fechar' : 'Como é calculado'}</button>
+      {help && (
+        <div className="notif-hint">
+          Nota de 0 a 100 das últimas 4 semanas fechadas (segunda a domingo); a semana atual entra quando terminar. Frequência, peso 50: treinos feitos dividido pelos programados, sem passar de 100% por semana. Constância, peso 30: semanas completas seguidas; 4 ou mais valem 100. Evolução, peso 20: volume (carga x repetições) das 4 semanas contra as 4 anteriores; igual ou maior vale 100, menor cai na mesma proporção. Parte sem dado sai da conta e os pesos se dividem entre as outras. Faixas: até 39 Recomeçando, 40 a 69 Em construção, 70 a 89 Firme, 90 ou mais Imparável. É um número para motivar e acompanhar a regularidade, não uma medida de condicionamento físico.
+        </div>
+      )}
+    </div>
+  );
+}
+
 function HistoryTab({ sessions, sets, plannedDays, onChanged }) {
   const exerciseNames = useMemo(() => {
     const count = {};
@@ -1056,6 +1096,7 @@ function HistoryTab({ sessions, sets, plannedDays, onChanged }) {
   const best = points.length ? Math.max(...points.map(p => p.value)) : null;
   return (
     <>
+      <IndexCard sessions={sessions} sets={sets} plannedDays={plannedDays} />
       <ConsistencyCard sessions={sessions} plannedDays={plannedDays} />
       <Evolution sessions={sessions} sets={sets} />
       {exerciseNames.length > 0 && (
