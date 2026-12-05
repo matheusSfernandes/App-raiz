@@ -147,3 +147,11 @@ Primeira melhoria feita no fluxo com ramos (ramo treino-indice, prévia em trein
 ### Conferência
 - Na prévia, com dados fictícios na conta de teste (3 treinos, 25 treinos de 05/10 a 02/12): índice 42 (Frequência 0, Séries 27, Progressão 100), batendo com a conta à mão. Prévias: 9-previa-indice-conta-teste.jpg, 9-previa-historico-por-mes.jpg.
 - Depois do merge, o app oficial carrega a versão nova. Dados fictícios apagados (75 séries, 25 treinos, 7 dias da semana, 3 exercícios, 3 treinos, lista da semana zerada): conta de teste só com conta e perfil.
+
+## Descanso por exercício (04/12, aprovado por Matheus na prévia; PR #2)
+- Banco: coluna workout_plan_exercises.rest_seconds (sql/2026-12-04-treino-descanso-exercicio.sql), só acréscimo. Vazio = padrão: 60 s, ou o tempo que estava escolhido no aparelho (raiz_treino_descanso).
+- Formulário do treino: seletor "Descanso" em cada exercício (Padrão, 30 s, 1 min, 1:30, 2 min, 3 min; 3 min é novo) e aviso com as referências: 1 a 2 min entre séries para hipertrofia e 2 a 3 min nos exercícios pesados (ACSM, 2009); 3 min trouxeram mais força e músculo que 1 min em homens treinados (Schoenfeld e colegas, 2016).
+- Card do treino nos Modelos mostra "descanso 1:30" quando o exercício tem tempo próprio.
+- Treino em andamento: Um por vez tem a fileira "Descanso deste exercício" acima das séries; Lista tem um seletor em cada exercício. O cronômetro usa o tempo do exercício da série marcada. Trocar durante o treino vale na hora e fica salvo no treino (vale mesmo se o treino for descartado). A fileira única de descanso do topo saiu.
+- Modelos prontos entram com descanso Padrão (sem tempos inventados por exercício).
+- Prévia na conta de teste: 10-previa-descanso-formulario.jpg, 10-previa-descanso-um-por-vez.jpg (barra em 1:29 com 1:30), 10-previa-descanso-lista.jpg. Gravação no banco conferida (30 s pelo formulário, 120 s trocando no treino). Dados de teste apagados (treino, 2 exercícios e rascunho do navegador).
