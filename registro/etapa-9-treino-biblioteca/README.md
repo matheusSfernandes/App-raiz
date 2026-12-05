@@ -156,3 +156,18 @@ Primeira melhoria feita no fluxo com ramos (ramo treino-indice, prévia em trein
 - Modelos prontos entram com descanso Padrão (sem tempos inventados por exercício).
 - Prévia na conta de teste: 10-previa-descanso-formulario.jpg, 10-previa-descanso-um-por-vez.jpg (barra em 1:29 com 1:30), 10-previa-descanso-lista.jpg. Gravação no banco conferida (30 s pelo formulário, 120 s trocando no treino). Dados de teste apagados (treino, 2 exercícios e rascunho do navegador).
 - Conferido no app oficial depois do merge: a versão nova carrega e o formulário mostra o seletor Descanso (Padrão 1 min) ao adicionar exercício; cancelado sem salvar. Conta de teste segue só com conta e perfil. Checklist: linha 57.
+
+## Metas de treino automáticas (04/12, aprovado por Matheus na prévia; PR #3)
+- Decisão de Matheus: o progresso atualiza sozinho pelos treinos (em vez de só exibir).
+- Banco: goals ganhou metric, metric_target, metric_per_week e metric_exercise (sql/2026-12-04-metas-treino-automaticas.sql), só acréscimo. metric vazio = meta por etapas, como antes.
+- Três tipos:
+  - Número de treinos: treinos concluídos desde o dia em que a meta foi criada.
+  - Treinos por semana: semanas (segunda a domingo, desde a semana da criação) com pelo menos X treinos, até N semanas.
+  - Carga num exercício: maior carga já registrada no exercício (inclusive antes da meta) contra o alvo em kg.
+- Dia da criação no horário local (created_at vem em UTC; erro achado e corrigido na prévia: meta criada depois das 21h contava a partir do dia seguinte).
+- Concluir sozinha: ao concluir um treino, completeWorkoutGoals (src/lib/goals.js) marca done_at nas metas que este treino fez chegar a 100% e mostra "Meta cumprida: X!" com confete. Meta reaberta que já estava em 100% não é concluída de novo. Conta para as conquistas Meta Cumprida e Realizador.
+- Treino, aba Semana: card "Metas de treino" abaixo do resumo, com barra, porcentagem, texto do progresso e prazo; "+ Meta" abre o formulário ali; tocar leva ao menu Metas ("Ver em Metas (N concluídas)").
+- Menu Metas: formulário com "Por etapas" ou "Treino automática"; nome opcional com sugestão (ex: "Fazer 50 treinos", "Supino reto: 80 kg"); área vem em Saúde. Card mostra o texto do progresso; meta automática não tem etapas. Quadro: Em andamento quando há progresso. Início mostra a porcentagem.
+- Arquivos: src/lib/goals.js, src/components/ui/WorkoutGoalFields.jsx, MetasView.jsx (GoalForm exportado), TreinoView.jsx (WorkoutGoals), InicioView.jsx, App.jsx (TreinoView recebe onNavigate), index.css (.wg-*).
+- Prévia na conta de teste: meta de 2 treinos foi de 50% a concluída sozinha; carga 70 de 80 kg (88%); 2 por semana por 8 semanas = 1 de 8 (13%). Prints: 11-previa-metas-treino-card.jpg, 11-previa-meta-cumprida.jpg, 11-previa-metas-formulario.jpg, 11-previa-metas-lista.jpg. Dados de teste apagados (3 metas, 2 treinos, 2 séries, 1 treino e 1 exercício, rascunho).
+- Observação: no Treino o formulário abre dentro do card (caixa dentro de caixa); Matheus aprovou assim.
