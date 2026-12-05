@@ -1034,49 +1034,65 @@ function IndexCard({ sessions, sets, plans }) {
     return workoutIndex(sessions, sets, groupOf, planGroups, todayKey());
   }, [sessions, sets, plans]);
   const [help, setHelp] = useState(false);
-  const r = 34, circ = 2 * Math.PI * r;
+  const r = 46, circ = 2 * Math.PI * r;
   const v = idx.value ?? 0;
+  const status = sc => sc === null ? { label: 'Sem dado', cls: 'st-none' } : sc >= 85 ? { label: 'Ótimo', cls: 'st-great' } : sc >= 60 ? { label: 'Bom', cls: 'st-good' } : sc >= 30 ? { label: 'Atenção', cls: 'st-warn' } : { label: 'Baixo', cls: 'st-low' };
+  const scored = idx.parts.filter(p => p.score !== null);
+  const top = [...scored].sort((a, b) => b.score - a.score)[0];
+  const weak = [...scored].sort((a, b) => a.score - b.score)[0];
+  const summary = idx.value === null ? 'O índice aparece depois da primeira semana fechada com treino.'
+    : top && weak && top.key !== weak.key ? `${top.name} é seu ponto forte. ${weak.name} é onde dá para crescer.`
+    : 'Últimas 4 semanas fechadas.';
   return (
     <div className="level-card" style={{ marginBottom: 18 }}>
       <div className="budget-top">
         <div className="budget-label">Índice de treino</div>
-        <div className="budget-values">{idx.value === null ? 'Em breve' : idx.level.name}</div>
+        <div className="budget-values idx-period">últimas 4 semanas</div>
       </div>
-      <div className="idx-row">
-        <svg width="84" height="84" viewBox="0 0 84 84" aria-label={idx.value === null ? 'Índice ainda sem dados' : `Índice ${idx.value} de 100`}>
-          <circle className="ring-track" cx="42" cy="42" r={r} fill="none" strokeWidth="8" />
-          <circle className="ring-fill" cx="42" cy="42" r={r} fill="none" strokeWidth="8" strokeLinecap="round"
-            strokeDasharray={circ} strokeDashoffset={circ * (1 - v / 100)} transform="rotate(-90 42 42)" />
-          <text className="ring-pct" x="42" y="47" textAnchor="middle" fontSize="20">{idx.value === null ? '–' : idx.value}</text>
+      <div className="idx-hero">
+        <svg width="112" height="112" viewBox="0 0 112 112" aria-label={idx.value === null ? 'Índice ainda sem dados' : `Índice ${idx.value} de 100`}>
+          <circle className="ring-track" cx="56" cy="56" r={r} fill="none" strokeWidth="9" />
+          <circle className="ring-fill" cx="56" cy="56" r={r} fill="none" strokeWidth="9" strokeLinecap="round"
+            strokeDasharray={circ} strokeDashoffset={circ * (1 - v / 100)} transform="rotate(-90 56 56)" />
+          <text className="ring-pct" x="56" y="60" textAnchor="middle" fontSize="28">{idx.value === null ? '–' : idx.value}</text>
+          <text x="56" y="78" textAnchor="middle" fontSize="11" className="idx-of">de 100</text>
         </svg>
-        <div className="idx-parts">
-          {idx.parts.map(p => (
-            <div key={p.key} className="idx-part">
-              <div className="idx-part-top"><span>{p.name}</span><b>{p.score === null ? '–' : p.score}</b></div>
-              <div className="level-bar-track"><div className="level-bar-fill" style={{ width: `${p.score ?? 0}%` }} /></div>
-              <div className="idx-part-detail">{p.detail}</div>
-            </div>
-          ))}
+        <div className="idx-hero-text">
+          {idx.value !== null && <span className="idx-pill">{idx.level.name}</span>}
+          <div className="idx-summary">{summary}</div>
         </div>
       </div>
-      {idx.value === null && <div className="notif-hint" style={{ marginTop: 8 }}>O índice aparece depois da primeira semana fechada com treino.</div>}
+      <div className="idx-contrib-title">O que compõe a nota</div>
+      <div className="idx-contribs">
+        {idx.parts.map(p => {
+          const st = status(p.score);
+          return (
+            <div key={p.key} className="idx-contrib">
+              <div className="idx-contrib-top"><span>{p.name}</span><span className={`idx-status ${st.cls}`}>{st.label}</span></div>
+              <div className="idx-bar"><div className={st.cls} style={{ width: `${p.score ?? 0}%` }} /></div>
+              <div className="idx-part-detail">{p.detail}</div>
+            </div>
+          );
+        })}
+      </div>
       {idx.tip && (
-        <div className="idx-tip">
-          <div className="idx-tip-label">Sugestão para subir o índice</div>
-          <div className="idx-tip-group">{idx.tip.group}</div>
-          <div className="idx-tip-stats">
-            {[
-              { v: idx.tip.sets, ref: idx.tip.setsRef, label: 'séries por semana' },
-              { v: idx.tip.days, ref: idx.tip.daysRef, label: 'dias por semana' },
-            ].map(st => (
-              <div key={st.label} className="idx-tip-stat">
-                <div className="idx-tip-num"><b>{idx.tip.fmt(st.v)}</b><span>de {st.ref}</span></div>
-                <div className="idx-tip-bar"><div style={{ width: `${Math.min(100, (st.v / st.ref) * 100)}%` }} /></div>
-                <div className="idx-tip-cap">{st.label}</div>
-              </div>
-            ))}
+        <div className="idx-focus">
+          <div className="idx-focus-head">
+            <span className="idx-focus-icon" aria-hidden="true">🎯</span>
+            <div><div className="idx-focus-label">Foco sugerido</div><div className="idx-focus-group">{idx.tip.group}</div></div>
           </div>
-          <div className="idx-tip-text">Somar séries ou um segundo dia para {idx.tip.group.toLowerCase()} ajuda. Você decide como treinar.</div>
+          {[
+            { v: idx.tip.sets, ref: idx.tip.setsRef, label: 'Séries por semana' },
+            { v: idx.tip.days, ref: idx.tip.daysRef, label: 'Dias por semana' },
+          ].map(m => (
+            <div key={m.label} className="idx-focus-metric">
+              <div className="idx-focus-row"><span>{m.label}</span><b>{idx.tip.fmt(m.v)} <i>/ {m.ref}</i></b></div>
+              <div className="idx-seg" style={{ gridTemplateColumns: `repeat(${m.ref}, 1fr)` }}>
+                {Array.from({ length: m.ref }, (_, i) => <span key={i} style={{ '--f': `${Math.max(0, Math.min(1, m.v - i)) * 100}%` }} />)}
+              </div>
+            </div>
+          ))}
+          <div className="idx-focus-text">Somar séries ou um segundo dia para {idx.tip.group.toLowerCase()} ajuda. Você decide como treinar.</div>
         </div>
       )}
       <button type="button" className="link-btn" onClick={() => setHelp(h => !h)}>{help ? 'Fechar' : 'Como é calculado'}</button>
