@@ -177,6 +177,12 @@ De tempos em tempos, conferir os avisos (advisors) do painel. O aviso de proteç
 
 ## 10. Pendências e futuro
 
+- **Pendências registradas em 04/12/2026 (para retomar depois):**
+  1. **As 7 figuras do Treino** com detalhes a corrigir (Supino reto, Agachamento hack, Cadeira flexora, Remada aberta, Stiff, Afundo, Crucifixo inverso), quando Matheus trouxer imagens mais fiéis. Lista em `registro/etapa-9-treino-biblioteca/PENDENCIAS-FIGURAS.md`.
+  2. **Ideias de visual do Índice de treino** (menos texto com detalhe ao tocar, três mini cartões com anel, seta de variação contra a semana anterior, anel na cor da faixa, fundo com degradê suave). Guardadas no README da etapa 9.
+  3. **Apagar o site raizesagrada no Netlify** (hospedagem antiga; app Netlify já suspenso no GitHub), só com confirmação de Matheus.
+  4. **Etapa 7, preparar para vender** (checklist, itens A fazer da etapa 7).
+
 - **Etapa 7, preparar para vender:** próximos passos da checklist.
 - **Adiado por custo, só depois das primeiras vendas:** domínio próprio, Supabase Pro (com proteção contra senhas vazadas), registro no INPI, e-mail próprio (SMTP) para os e-mails de login, publicação nas lojas (Google Play e App Store).
 - **Ideias em espera:** IA para reescrever e classificar notas por importância (Claude API e Cloudflare Workers).
