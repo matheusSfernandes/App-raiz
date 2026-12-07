@@ -292,7 +292,7 @@ function TaskRow({ task, subs, rule, showReschedule, showListTag, onEdit, onChan
   );
 }
 
-export default function RotinaView({ startNew = false }) {
+export default function RotinaView({ startNew = false, onNavigate }) {
   const { user } = useAppData();
   const [noDateMode, setNoDateMode] = useState(false);
   const [horizon, setHorizon] = useState('entrada');
@@ -454,7 +454,7 @@ export default function RotinaView({ startNew = false }) {
         <button className={`seg-btn ${recMode ? 'active' : ''}`} onClick={() => chooseMode('rec')}>Recorrentes</button>
       </div>
 
-      {weekMode ? <SemanaPanel /> : recMode ? (
+      {weekMode ? <SemanaPanel onNavigate={onNavigate} /> : recMode ? (
         <>
           <div className="notif-hint" style={{ marginBottom: 10 }}>Para criar uma, use "+ Nova tarefa" em Por data e escolha como ela se repete.</div>
           {activeRules.length === 0 ? (

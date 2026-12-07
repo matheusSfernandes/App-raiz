@@ -1,10 +1,11 @@
 // Seu dia (método Fluxo): faixa de horários com as tarefas de hoje que têm hora,
 // linha vermelha do "agora" e, ao lado, as tarefas de hoje sem horário.
 // Eventos do Google Agenda (link iCal) aparecem junto, com outro visual e sem caixa de marcar.
+// O treino do dia aparece como bloco na cor do treino; marca sozinho ao concluir na aba Treino.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAppData } from '../context/AppDataContext';
 import { timeToMin } from '../lib/validate';
-import { CheckIcon, FlagIcon, ChevronIcon, CalendarIcon } from './ui/Icons';
+import { CheckIcon, FlagIcon, ChevronIcon, CalendarIcon, DumbbellIcon } from './ui/Icons';
 import { burstConfetti, playSuccessSound } from '../lib/effects';
 import { todayKey } from '../lib/helpers';
 import { loadEvents, eventsForDay, CAL_EVENT } from '../lib/calendar';
@@ -16,7 +17,7 @@ const OPEN_KEY = 'raiz-seu-dia-aberto';
 function readOpen() { try { return localStorage.getItem(OPEN_KEY) !== '0'; } catch { return true; } }
 const fmt = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}h${String(m % 60).padStart(2, '0')}`;
 
-export default function DayTimeline({ onNavigate }) {
+export default function DayTimeline({ onNavigate, workout = null }) {
   const { tasks, toggleTask, user } = useAppData();
   const [events, setEvents] = useState([]);
   const dayKey = todayKey();
@@ -56,6 +57,7 @@ export default function DayTimeline({ onNavigate }) {
       timedList.push({ task: t, s, e });
     });
     timedEvents.forEach(x => timedList.push({ event: x.ev, s: x.s, e: x.e, start: x.start, end: x.end }));
+    if (workout && workout.s !== null) timedList.push({ workout, s: workout.s, e: workout.e });
     timedList.sort((a, b) => a.s - b.s || a.e - b.e);
     // tarefas que se sobrepõem dividem a largura em faixas
     const lanesEnd = [];
@@ -79,7 +81,7 @@ export default function DayTimeline({ onNavigate }) {
       firstHour: Math.max(0, Math.min(6, Math.floor(minS / 60))),
       lastHour: Math.min(24, Math.max(23, Math.ceil(maxE / 60))),
     };
-  }, [tasks, timedEvents]);
+  }, [tasks, timedEvents, workout]);
 
   // começa mostrando a hora atual (uma hora antes dela)
   useEffect(() => {
@@ -102,8 +104,10 @@ export default function DayTimeline({ onNavigate }) {
 
   // Resumo mostrado com o cartão recolhido: feitas e a próxima com horário
   const doneCount = tasks.filter(t => t.done).length;
-  const next = timed.find(i => (i.event || !i.task.done) && i.e > now);
-  const nextLabel = next ? ` · ${next.s <= now ? 'agora' : `às ${next.event ? next.start : next.task.start_time}`}: ${(next.event || next.task).title}` : '';
+  const next = timed.find(i => (i.event || (i.workout ? !i.workout.done : !i.task.done)) && i.e > now);
+  const nextTitle = next ? (next.workout ? `Treino ${next.workout.name}` : (next.event || next.task).title) : '';
+  const nextStart = next ? (next.event ? next.start : next.workout ? next.workout.start : next.task.start_time) : '';
+  const nextLabel = next ? ` · ${next.s <= now ? 'agora' : `às ${nextStart}`}: ${nextTitle}` : '';
   const summary = (!tasks.length ? 'nenhuma tarefa hoje' : `${doneCount} de ${tasks.length} feitas`) + nextLabel;
 
   return (
@@ -130,7 +134,17 @@ export default function DayTimeline({ onNavigate }) {
             {hours.map(h => (
               <div key={h} className="day-tl-hour" style={{ top: (h - firstHour) * HOUR_PX }}><span>{h}h</span></div>
             ))}
-            {timed.map(({ task, event, s, e, lane, lanes, start, end }) => event ? (
+            {timed.map(({ task, event, workout: w, s, e, lane, lanes, start, end }) => w ? (
+              <button type="button" key="workout" className={`day-tl-block workout ${w.done ? 'done' : ''}`}
+                onClick={() => onNavigate?.('treino')} aria-label={`Treino ${w.name}, ${w.start} a ${w.end}${w.done ? ', feito' : ''}. Abrir Treino`}
+                style={{ '--pc': w.color, top: top(s) + 1, height: Math.max(24, top(e) - top(s) - 2), left: `calc(42px + (100% - 46px) * ${lane / lanes})`, width: `calc((100% - 46px) / ${lanes} - 3px)` }}>
+                <span className={`day-tl-wkicon ${w.done ? 'checked' : ''}`} aria-hidden="true">{w.done ? <CheckIcon /> : <DumbbellIcon />}</span>
+                <div className="day-tl-text">
+                  <div className="day-tl-title">{w.name}</div>
+                  {top(e) - top(s) >= 38 && <div className="day-tl-time">{w.start} - {w.end} · {w.done ? (w.substituted ? `feito: ${w.doneNames}` : 'feito') : 'treino'}</div>}
+                </div>
+              </button>
+            ) : event ? (
               <div key={`ev-${event.id}`} className="day-tl-block event" title={event.location || undefined}
                 style={{ top: top(s) + 1, height: Math.max(24, top(e) - top(s) - 2), left: `calc(42px + (100% - 46px) * ${lane / lanes})`, width: `calc((100% - 46px) / ${lanes} - 3px)` }}>
                 <span className="day-tl-evicon"><CalendarIcon /></span>
@@ -156,7 +170,13 @@ export default function DayTimeline({ onNavigate }) {
         </div>
         <div className="day-tl-list" aria-label="Tarefas de hoje sem horário">
           <div className="day-tl-list-title">Sem horário</div>
-          {untimed.length === 0 ? (
+          {workout && workout.s === null && (
+            <button type="button" className={`day-tl-item day-tl-wkitem ${workout.done ? 'done' : ''}`} style={{ '--pc': workout.color }} onClick={() => onNavigate?.('treino')}>
+              <span className={`day-tl-wkicon ${workout.done ? 'checked' : ''}`} aria-hidden="true">{workout.done ? <CheckIcon /> : <DumbbellIcon />}</span>
+              <span className="day-tl-item-title">Treino: {workout.name}{workout.planned ? '' : ' (extra)'}</span>
+            </button>
+          )}
+          {untimed.length === 0 ? (workout && workout.s === null ? null : 
             <div className="day-tl-empty">{tasks.length ? 'Todas as tarefas de hoje têm horário.' : 'Nenhuma tarefa para hoje. Puxe da Semana ou das Listas.'}</div>
           ) : untimed.map(t => (
             <div key={t.id} className={`day-tl-item ${t.done ? 'done' : ''}`}>

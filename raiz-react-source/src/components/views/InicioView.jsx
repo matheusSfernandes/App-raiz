@@ -8,6 +8,7 @@ import JournalCard from '../JournalCard';
 import WelcomeGuide from '../WelcomeGuide';
 import DayTimeline from '../DayTimeline';
 import { loadGoals, goalProgress, deadlineLabel } from '../../lib/goals';
+import { useWorkoutRange, workoutForDay } from '../../lib/workoutDay';
 
 function GoalCard({ profile }) {
   const { goal_label, goal_date } = profile;
@@ -27,14 +28,18 @@ function GoalCard({ profile }) {
   );
 }
 
-function TodayCard({ habits, tasks }) {
+// Porcentagem do dia: média das partes que existem hoje (hábitos, tarefas e treino programado).
+// Dia de descanso não tem a parte do treino.
+function TodayCard({ habits, tasks, workout }) {
   const today = todayKey();
   const habitsToday = todayHabits(habits);
   const habitsDone = habitsToday.filter(h => h.last_done === today).length;
   const habitsPct = habitsToday.length ? habitsDone / habitsToday.length : 0;
   const tasksDone = tasks.filter(t => t.done).length;
   const tasksPct = tasks.length ? tasksDone / tasks.length : 0;
-  const parts = [habitsToday.length ? habitsPct : null, tasks.length ? tasksPct : null].filter(v => v !== null);
+  const hasWorkout = !!workout?.planned;
+  const workoutPct = hasWorkout && workout.done ? 1 : 0;
+  const parts = [habitsToday.length ? habitsPct : null, tasks.length ? tasksPct : null, hasWorkout ? workoutPct : null].filter(v => v !== null);
   const overallPct = parts.length ? parts.reduce((a, b) => a + b, 0) / parts.length : 0;
 
   const size = 96, c = size / 2, r = 40, w = 7;
@@ -59,6 +64,12 @@ function TodayCard({ habits, tasks }) {
           <div className="today-line-top"><span>Tarefas</span><span>{tasksDone}/{tasks.length}</span></div>
           <div className="mini-track"><div className="mini-fill" style={{ width: `${tasksPct * 100}%` }} /></div>
         </div>
+        {hasWorkout && (
+          <div>
+            <div className="today-line-top"><span>Treino</span><span>{workout.done ? 1 : 0}/1</span></div>
+            <div className="mini-track"><div className="mini-fill" style={{ width: `${workoutPct * 100}%`, background: workout.color }} /></div>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -92,8 +103,10 @@ function GoalsHome({ onNavigate }) {
 }
 
 export default function InicioView({ onNavigate }) {
-  const { habits, tasks, transactions, profile } = useAppData();
+  const { habits, tasks, transactions, profile, user } = useAppData();
   const today = todayKey();
+  const workoutData = useWorkoutRange(user?.id, today, today);
+  const workout = useMemo(() => workoutForDay(workoutData, today), [workoutData, today]);
 
   const habitsToday = useMemo(() => todayHabits(habits), [habits]);
   const habitsDone = habitsToday.filter(h => h.last_done === today).length;
@@ -122,8 +135,8 @@ export default function InicioView({ onNavigate }) {
     <div className="view active">
       <WelcomeGuide onNavigate={onNavigate} />
       <GoalCard profile={profile} />
-      <TodayCard habits={habits} tasks={tasks} />
-      <DayTimeline onNavigate={onNavigate} />
+      <TodayCard habits={habits} tasks={tasks} workout={workout} />
+      <DayTimeline onNavigate={onNavigate} workout={workout} />
       <div className="stat-grid">
         <div className="stat-card"><div className="k">{habitsDone}/{habitsToday.length}</div><div className="l">Hábitos hoje</div></div>
         <div className="stat-card"><div className="k">{tasksDone}/{tasks.length}</div><div className="l">Tarefas hoje</div></div>

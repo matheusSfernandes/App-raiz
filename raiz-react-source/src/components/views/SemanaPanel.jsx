@@ -1,15 +1,17 @@
 // Tela Semana (método Fluxo): próximos 7 dias e, embaixo, as listas.
 // Tocar numa tarefa abre "Mover para": um dia da semana ou uma lista.
 // Eventos do Google Agenda aparecem no topo de cada dia (só leitura).
+// O treino programado de cada dia aparece como compromisso na cor do treino (marca sozinho ao concluir no Treino).
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useAppData } from '../../context/AppDataContext';
 import { sb } from '../../lib/supabaseClient';
 import { todayKey, dateToKey } from '../../lib/helpers';
 import { loadRecurring, materializeRecurring } from '../../lib/recurring';
 import { HORIZONS, horizonOf } from '../../lib/horizons';
-import { CheckIcon, CalendarIcon } from '../ui/Icons';
+import { CheckIcon, CalendarIcon, DumbbellIcon } from '../ui/Icons';
 import { loadEvents, eventsForDay, CAL_EVENT } from '../../lib/calendar';
 import { burstConfetti, playSuccessSound } from '../../lib/effects';
+import { useWorkoutRange, workoutForDay } from '../../lib/workoutDay';
 
 const WEEKDAY = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
@@ -49,7 +51,7 @@ function QuickAdd({ placeholder, onAdd }) {
   );
 }
 
-export default function SemanaPanel() {
+export default function SemanaPanel({ onNavigate }) {
   const { user, toggleTask, rescheduleTask, saveTask, refreshTasks } = useAppData();
   const [start, setStart] = useState(todayKey());
   const days = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(start, i)), [start]);
@@ -82,6 +84,8 @@ export default function SemanaPanel() {
     return () => { alive = false; window.removeEventListener(CAL_EVENT, loadEv); };
   }, [user, days]);
   const eventsByDay = useMemo(() => Object.fromEntries(days.map(d => [d, eventsForDay(events, d)])), [events, days]);
+  const workoutData = useWorkoutRange(user.id, days[0], days[6]);
+  const workoutByDay = useMemo(() => Object.fromEntries(days.map(d => [d, workoutForDay(workoutData, d)])), [workoutData, days]);
 
   const byDay = useMemo(() => {
     const m = Object.fromEntries(days.map(d => [d, []]));
@@ -205,6 +209,19 @@ export default function SemanaPanel() {
                   <CalendarIcon /><span className="week-event-title">{x.ev.title}</span><span className="week-task-time">{x.start}</span>
                 </div>
               ))}
+              {(() => {
+                const w = workoutByDay[d];
+                if (!w) return null;
+                const state = w.done ? (w.substituted ? `Feito: ${w.doneNames}` : 'Feito') : d < todayKey() ? 'Passou sem treino' : '';
+                return (
+                  <button type="button" className={`week-workout ${w.done ? 'done' : ''} ${!w.done && d < todayKey() ? 'missed' : ''}`} style={{ '--pc': w.color }}
+                    onClick={() => onNavigate?.('treino')} aria-label={`Treino ${w.name}${w.start ? ` às ${w.start}` : ''}${state ? `, ${state}` : ''}. Abrir Treino`}>
+                    <span className={`day-tl-wkicon ${w.done ? 'checked' : ''}`} aria-hidden="true">{w.done ? <CheckIcon /> : <DumbbellIcon />}</span>
+                    <span className="week-event-title"><span className="wk-cal-name">{w.name}{w.planned ? '' : ' (extra)'}</span>{state ? <span className="week-workout-state">{state}</span> : null}</span>
+                    {w.start ? <span className="week-task-time">{w.start}</span> : null}
+                  </button>
+                );
+              })()}
               {list.map(t => <TaskItem key={t.id} task={t} withCheck />)}
               {d >= todayKey() && <QuickAdd placeholder="+ Nova" onAdd={title => addTask(title, { date_key: d })} />}
             </div>

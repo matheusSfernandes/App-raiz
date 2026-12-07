@@ -85,15 +85,17 @@ async function messagesFor(userId: string, tz: string): Promise<Msg[]> {
     });
   }
 
-  // Treino programado para hoje, no horário do treino (só se ainda não treinou hoje)
+  // Treino programado para hoje (só se ainda não treinou hoje). Horário: o do dia na semana
+  // de treino (workout_schedule.start_time); se vazio, o horário padrão do treino.
   if (prof?.notify_workouts !== false) {
-    const { data: sch } = await sb.from("workout_schedule").select("plan_id").eq("user_id", userId).eq("weekday", now.dow).maybeSingle();
+    const { data: sch } = await sb.from("workout_schedule").select("plan_id,start_time").eq("user_id", userId).eq("weekday", now.dow).maybeSingle();
     if (sch?.plan_id) {
       const { data: plan } = await sb.from("workout_plans").select("id,name,start_time").eq("id", sch.plan_id).maybeSingle();
-      if (plan && inWindow(now.minutes, toMin(plan.start_time))) {
+      const at = sch.start_time || plan?.start_time || null;
+      if (plan && inWindow(now.minutes, toMin(at))) {
         const { data: done } = await sb.from("workout_sessions").select("id").eq("user_id", userId).eq("date_key", today).limit(1);
         if (!(done || []).length) {
-          out.push({ ref: `w:${plan.id}:${today}`, title: `Treino às ${plan.start_time}`, body: plan.name, url: "/?view=treino" });
+          out.push({ ref: `w:${plan.id}:${today}`, title: `Treino às ${at}`, body: plan.name, url: "/?view=treino" });
         }
       }
     }
