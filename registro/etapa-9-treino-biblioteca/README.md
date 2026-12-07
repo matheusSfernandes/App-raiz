@@ -187,3 +187,7 @@ Primeira melhoria feita no fluxo com ramos (ramo treino-indice, prévia em trein
 - Prévia na conta de teste (Seg 10:00 por 75 min, Qua usando as 18:00 do treino, Sex sem horário): bloco 10:00 - 11:15 e Treino 0/1 no Início (12-previa-seu-dia.jpg). Dados de teste apagados (semana, 2 treinos, 2 exercícios): conta de teste só com conta e perfil.
 - Conferido no app oficial depois do merge, conta do Matheus: Semana da Rotina com A a E nas cores dos treinos e o A de hoje marcado Feito sozinho (12-depois-semana-rotina-app-real.jpg).
 - Ida ao Google Agenda continua dependendo do envio Raiz para Google (linha 53 da checklist).
+
+## Ajustes de 07/12 (pedidos do Matheus, aprovados na prévia)
+- **Editar semana com cara de botão (PR #5):** o link de texto virou pílula verde clara com borda suave e ícone de lápis (classe .pill-btn em index.css, reaproveitável); no celular fica mais alto (40 px) para o toque.
+- **Seu dia com as 24 horas (PR #6):** a faixa de horários passou a ir sempre de 0h a 23h (antes começava em 6h ou depois e terminava em 23h). Folga de 12 px em cima e embaixo para o rótulo do topo não ficar cortado. Sem 0h repetido no fim (Matheus: só faria sentido com rolagem infinita); o espaço das 23h às 24h continua, para compromissos até meia-noite. Segue abrindo uma hora antes de agora.
