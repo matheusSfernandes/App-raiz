@@ -534,8 +534,16 @@ button { font-family: inherit; }
 .btn:disabled { opacity: .6; cursor: default; }
 
 /* ============ Treino: biblioteca, cards e ficha ============ */
-.ex-fig { display: block; width: 100%; height: 100%; color: var(--ink); }
-.ex-fig-muscle { fill: #D64541; fill-opacity: .72; stroke: #D64541; stroke-opacity: .72; stroke-width: 7; stroke-linejoin: round; }
+/* Figuras dos exercícios: traço preto em fundo branco.
+   Claro: multiply some com o branco e a figura fica sobre o fundo do cartão.
+   Escuro: a figura fica sobre um cartão claro, para ver bem o exercício (escolha do Matheus em 07/12). */
+.ex-fig { display: block; width: 100%; height: 100%; }
+.ex-fig img { display: block; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; user-select: none; -webkit-user-drag: none; }
+:root { --fig-card: #F4F3EE; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) :is(.tr-thumb, .sheet-fig, .one-fig) { background: var(--fig-card); }
+}
+:root[data-theme="dark"] :is(.tr-thumb, .sheet-fig, .one-fig) { background: var(--fig-card); }
 .tr-sub { font-size: 12px; font-weight: 600; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .04em; margin: 18px 2px 8px; }
 .tr-sub:first-child { margin-top: 4px; }
 .tr-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 10px; }

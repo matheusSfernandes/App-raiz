@@ -8,7 +8,7 @@ Estilo: traço preto em fundo branco, a mesma pessoa (cabelo curto, rosto sem tr
 ## Completo
 - As 40 estão aqui. Fly (deitado no banco reto, vista de três quartos) e Abdutora (vermelho na lateral do quadril) refeitos e aprovados em 07/12.
 
-## Para trocar no app (próximo passo, num ramo próprio)
+## No app (feito em 07/12, ver README da etapa 9)
 - Hoje as figuras estão em src/lib/exerciseFigures.js (chave `fig` em src/lib/exercises.js).
 - Recortar a margem branca, gerar tamanhos para a figurinha e para a ficha, e guardar para funcionar sem internet.
 - Tema escuro: traço preto em fundo branco não segue o tema. Opções: figura sobre um cartão claro nos dois temas, ou filtro invert(1) hue-rotate(180deg) no escuro (o vermelho continua vermelho). Decidir na prévia.

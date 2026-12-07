@@ -1,8 +1,17 @@
-// Raiz: service worker (v3: abre sem internet + lembretes push; v3.1: guarda as ilustrações do Treino)
+// Raiz: service worker (v3: abre sem internet + lembretes push; v3.2: figuras do Treino em /exercicios/, guardadas no aparelho)
 // - Páginas: rede primeiro; sem internet, usa a última versão guardada do app.
 // - Arquivos do app (/assets, ícones, fontes): guardados no aparelho na primeira vez.
 // - Dados do Supabase não passam por aqui (a camada offline do app cuida deles).
 const CACHE = 'raiz-app-v3';
+// Figuras do Treino (public/exercicios/p e g). Mudou alguma figura? Troque a versão para baixar de novo.
+const FIG_CACHE = 'raiz-figuras-v1';
+const FIGS = 'abdominal-supra abdutora adutora afundo agachamento-hack agachamento-livre barra-fixa cadeira-extensora cadeira-flexora crossover crucifixo-inverso desenvolvimento elevacao-frontal elevacao-lateral elevacao-pelvica encolhimento flexao fly leg-press levantamento-terra mergulho-no-banco mesa-flexora panturrilha-em-pe prancha puxada-aberta remada-aberta remada-baixa remada-curvada remada-unilateral rosca-alternada rosca-direta rosca-martelo rosca-scott stiff supino-declinado supino-inclinado supino-reto triceps-corda triceps-frances triceps-testa'.split(' ');
+const FIG_URLS = FIGS.flatMap(f => [`/exercicios/p/${f}.webp`, `/exercicios/g/${f}.webp`]);
+
+async function cacheFigures() {
+  const cache = await caches.open(FIG_CACHE);
+  await Promise.all(FIG_URLS.map(async u => { if (!(await cache.match(u))) { try { await cache.add(u); } catch { /* tenta depois */ } } }));
+}
 const CORE = ['/', '/manifest.json', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png', '/favicon-32.png', '/icon.svg'];
 
 function assetsIn(html) {
@@ -16,16 +25,7 @@ async function cacheShell(res) {
   await cache.put('/', res.clone());
   const assets = assetsIn(html);
   await Promise.all(assets.map(async a => { if (!(await cache.match(a))) { try { await cache.add(a); } catch { /* tenta depois */ } } }));
-  // Partes do app carregadas depois (ex: ilustrações do Treino) também ficam guardadas
-  const lazy = new Set();
-  for (const a of assets.filter(x => x.endsWith('.js'))) {
-    try {
-      const js = await (await cache.match(a)).text();
-      for (const m of js.matchAll(/(?:\.\/|assets\/)([\w-]+\.(?:js|css))/g)) lazy.add('/assets/' + m[1]);
-    } catch { /* ignora */ }
-  }
-  await Promise.all([...lazy].filter(a => a.includes('exerciseFigures')).map(async a => { if (!(await cache.match(a))) { try { await cache.add(a); } catch { /* tenta depois */ } } }));
-  const keep = new Set([...assets, ...lazy]);
+  const keep = new Set(assets);
   for (const req of await cache.keys()) {
     const path = new URL(req.url).pathname;
     if (path.startsWith('/assets/') && !keep.has(path)) await cache.delete(req);
@@ -38,12 +38,14 @@ self.addEventListener('install', (e) => {
     const cache = await caches.open(CACHE);
     await Promise.all(CORE.slice(1).map(u => cache.add(u).catch(() => {})));
     try { const res = await fetch('/', { cache: 'no-store' }); if (res.ok) await cacheShell(res); } catch { /* sem internet na instalação */ }
+    await cacheFigures();
   })());
 });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== CACHE) await caches.delete(k);
+    for (const k of await caches.keys()) if (k !== CACHE && k !== FIG_CACHE) await caches.delete(k);
+    cacheFigures();
     await self.clients.claim();
   })());
 });
@@ -63,6 +65,22 @@ self.addEventListener('fetch', (e) => {
         return res;
       } catch {
         return (await caches.match('/')) || Response.error();
+      }
+    })());
+    return;
+  }
+
+  if (sameOrigin && url.pathname.startsWith('/exercicios/')) {
+    e.respondWith((async () => {
+      const cache = await caches.open(FIG_CACHE);
+      const hit = await cache.match(url.pathname);
+      if (hit) return hit;
+      try {
+        const res = await fetch(req);
+        if (res.ok) cache.put(url.pathname, res.clone());
+        return res;
+      } catch {
+        return Response.error();
       }
     })());
     return;

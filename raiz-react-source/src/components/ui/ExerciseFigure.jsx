@@ -1,31 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { findExercise, GROUP_FIG } from '../../lib/exercises';
 
-// As ilustrações ficam num arquivo separado, carregado só quando a aba Treino mostra uma figura.
-let cache = null;
-let pending = null;
-function loadFigures() {
-  if (cache) return Promise.resolve(cache);
-  if (!pending) pending = import('../../lib/exerciseFigures.js').then(m => (cache = m.default));
-  return pending;
-}
-
+// Figuras dos exercícios (geradas no ChatGPT, 07/12/2026), em public/exercicios/:
+// p = figurinha (160 px), g = ficha e treino um por vez (720 px).
+// O service worker guarda todas no aparelho para funcionar sem internet.
 export function figKeyFor(name, group) {
   return findExercise(name)?.fig || GROUP_FIG[group] || null;
 }
 
-export default function ExerciseFigure({ fig, className = '', label }) {
-  const [figs, setFigs] = useState(cache);
-  useEffect(() => { if (!figs) loadFigures().then(setFigs); }, [figs]);
-  const f = fig && figs ? figs[fig] : null;
-  if (!f) return <span className={`ex-fig ${className}`} aria-hidden="true" />;
+export default function ExerciseFigure({ fig, size = 'p', className = '', label }) {
+  if (!fig) return <span className={`ex-fig ${className}`} aria-hidden="true" />;
   return (
-    <svg className={`ex-fig ${className}`} viewBox={f.vb} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
-      {f.red.map((p, i) => (
-        <polygon key={i} points={p} className="ex-fig-muscle" />
-      ))}
-      <path d={f.d} fill="currentColor" fillRule={f.rule} />
-    </svg>
+    <span className={`ex-fig ${className}`}>
+      <img src={`/exercicios/${size}/${fig}.webp`} alt={label || ''} aria-hidden={label ? undefined : 'true'}
+        loading="lazy" decoding="async" draggable="false" />
+    </span>
   );
 }
 
@@ -75,7 +64,7 @@ export function ExerciseSheet({ name, onClose }) {
           <div className="sheet-grab" />
           <button type="button" className="sheet-close" aria-label="Fechar" onClick={onClose}>×</button>
         </div>
-        <div className="sheet-fig"><ExerciseFigure fig={ex?.fig} label={`Ilustração: ${name}`} /></div>
+        <div className="sheet-fig"><ExerciseFigure fig={ex?.fig} size="g" label={`Ilustração: ${name}`} /></div>
         <div className="sheet-title">{ex?.name || name}</div>
         {ex ? (
           <>

@@ -377,7 +377,6 @@ function PlansTab({ plans, onChanged, onStart, startChooser, onChooserShown }) {
         <TemplateCard key={t.id} t={t} open={openId === t.id} onToggle={() => toggle(t.id)} onInfo={setInfo}
           using={using === t.id} onUse={() => useTemplate(t)} />
       ))}
-      <div className="notif-hint" style={{ margin: '14px 2px 0' }}>Ilustrações: Workout Guide e Everkinetic (CC BY-SA 4.0), modificadas. Detalhes em Perfil.</div>
 
       {info && <ExerciseSheet name={info} onClose={() => setInfo(null)} />}
     </>
@@ -923,7 +922,7 @@ function TrainTab({ plans, schedule, slots, sessions, sets, draft, setDraft, las
             </div>
             <div className="one-count">Exercício {current + 1} de {total}</div>
             <button type="button" className="one-fig" onClick={() => setInfo(ex.name)} aria-label={`Ver como fazer: ${ex.name}`}>
-              <ExerciseFigure fig={figKeyFor(ex.name, ex.group)} />
+              <ExerciseFigure fig={figKeyFor(ex.name, ex.group)} size="g" />
             </button>
             <div className="one-head">
               <div className="grow">
