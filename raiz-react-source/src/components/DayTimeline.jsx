@@ -11,6 +11,7 @@ import { todayKey } from '../lib/helpers';
 import { loadEvents, eventsForDay, CAL_EVENT } from '../lib/calendar';
 
 const HOUR_PX = 44;
+const PAD = 12; // folga em cima e embaixo para o rótulo 0h e o 24h não ficarem cortados
 const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
 // Recolher e expandir o cartão: a escolha fica guardada no aparelho
 const OPEN_KEY = 'raiz-seu-dia-aberto';
@@ -74,19 +75,14 @@ export default function DayTimeline({ onNavigate, workout = null }) {
     });
     if (group.length) flush();
     untimedList.sort((a, b) => (a.done - b.done) || (b.flagged - a.flagged));
-    const minS = timedList.length ? Math.min(...timedList.map(i => i.s)) : 7 * 60;
-    const maxE = timedList.length ? Math.max(...timedList.map(i => i.e)) : 22 * 60;
-    return {
-      timed: timedList, untimed: untimedList,
-      firstHour: Math.max(0, Math.min(6, Math.floor(minS / 60))),
-      lastHour: Math.min(24, Math.max(23, Math.ceil(maxE / 60))),
-    };
+    // a faixa sempre mostra as 24 horas do dia
+    return { timed: timedList, untimed: untimedList, firstHour: 0, lastHour: 24 };
   }, [tasks, timedEvents, workout]);
 
   // começa mostrando a hora atual (uma hora antes dela)
   useEffect(() => {
     const el = scroller.current;
-    if (el) el.scrollTop = Math.max(0, ((now - 60) / 60 - firstHour) * HOUR_PX);
+    if (el) el.scrollTop = Math.max(0, ((now - 60) / 60 - firstHour) * HOUR_PX + PAD);
     // só ao abrir: depois a pessoa rola à vontade
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [firstHour, open]);
@@ -99,7 +95,7 @@ export default function DayTimeline({ onNavigate, workout = null }) {
 
   const hours = [];
   for (let h = firstHour; h < lastHour; h++) hours.push(h);
-  const top = (m) => (m / 60 - firstHour) * HOUR_PX;
+  const top = (m) => (m / 60 - firstHour) * HOUR_PX + PAD;
   const showNow = now >= firstHour * 60 && now < lastHour * 60;
 
   // Resumo mostrado com o cartão recolhido: feitas e a próxima com horário
@@ -130,9 +126,9 @@ export default function DayTimeline({ onNavigate, workout = null }) {
       )}
       {open && <div className="day-tl-body">
         <div className="day-tl-scroll" ref={scroller} aria-label="Agenda de hoje">
-          <div className="day-tl-grid" style={{ height: (lastHour - firstHour) * HOUR_PX }}>
+          <div className="day-tl-grid" style={{ height: (lastHour - firstHour) * HOUR_PX + PAD * 2 }}>
             {hours.map(h => (
-              <div key={h} className="day-tl-hour" style={{ top: (h - firstHour) * HOUR_PX }}><span>{h}h</span></div>
+              <div key={h} className="day-tl-hour" style={{ top: (h - firstHour) * HOUR_PX + PAD }}><span>{h}h</span></div>
             ))}
             {timed.map(({ task, event, workout: w, s, e, lane, lanes, start, end }) => w ? (
               <button type="button" key="workout" className={`day-tl-block workout ${w.done ? 'done' : ''}`}
