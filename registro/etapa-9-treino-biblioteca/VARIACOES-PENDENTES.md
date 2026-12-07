@@ -16,16 +16,16 @@ Cada item novo precisa de: figura no ChatGPT (mesmo estilo das 40), nome, grupo,
 
 ## Costas
 - [x] Puxada fechada (triângulo) · arquivo `puxada-fechada.webp` (no app, PR #10, 07/12)
-- [ ] Pulldown com braços estendidos (polia alta) · arquivo `pulldown-bracos-estendidos.webp`
-- [ ] Remada na máquina articulada · arquivo `remada-articulada.webp`
+- [x] Pulldown com braços estendidos (polia alta) · arquivo `pulldown-bracos-estendidos.webp` (ramo treino-variacoes-3, 07/12)
+- [x] Remada na máquina articulada · arquivo `remada-articulada.webp` (ramo treino-variacoes-3, 07/12)
 
 ## Ombros
-- [ ] Desenvolvimento na máquina · arquivo `desenvolvimento-maquina.webp`
-- [ ] Elevação lateral na polia · arquivo `elevacao-lateral-polia.webp`
-- [ ] Crucifixo inverso com halteres (o atual é na máquina) · arquivo `crucifixo-inverso-halteres.webp`
+- [x] Desenvolvimento na máquina · arquivo `desenvolvimento-maquina.webp` (ramo treino-variacoes-3, 07/12)
+- [x] Elevação lateral na polia · arquivo `elevacao-lateral-polia.webp` (ramo treino-variacoes-3, 07/12)
+- [ ] Crucifixo inverso com halteres (o atual é na máquina) · arquivo `crucifixo-inverso-halteres.webp` (refazer: vista de frente deixa o vermelho parecendo trapézio; pedir vista de lado ou de trás, tronco quase paralelo ao chão, vermelho na parte de trás do ombro)
 
 ## Bíceps
-- [ ] Rosca na polia · arquivo `rosca-polia.webp`
+- [ ] Rosca na polia · arquivo `rosca-polia.webp` (refazer: pegada parece com palmas para baixo e o cabo vai para o lado; pedir vista de lado, de frente para a polia, palmas para cima)
 - [ ] Rosca concentrada · arquivo `rosca-concentrada.webp`
 
 ## Tríceps
