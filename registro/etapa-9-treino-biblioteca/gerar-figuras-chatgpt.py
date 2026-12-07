@@ -2,13 +2,18 @@
 # Recorta a margem branca, centraliza num quadrado com folga pequena e salva dois tamanhos:
 #   public/exercicios/p/<nome>.webp  figurinha (160 px)
 #   public/exercicios/g/<nome>.webp  ficha (720 px)
-# Uso: python3 gerar-figuras-chatgpt.py  (a partir desta pasta)
+# Uso: python3 gerar-figuras-chatgpt.py            (todas)
+#      python3 gerar-figuras-chatgpt.py voador     (só as indicadas, sem regravar as outras)
+import sys
 from pathlib import Path
 from PIL import Image, ImageChops
 SRC = Path(__file__).parent / 'figuras-chatgpt'
 OUT = Path(__file__).parents[2] / 'raiz-react-source' / 'public' / 'exercicios'
 SIZES = {'p': (160, 80), 'g': (720, 82)}
+only = set(sys.argv[1:])
 for f in sorted(SRC.glob('*.webp')):
+    if only and f.stem not in only:
+        continue
     im = Image.open(f).convert('RGB')
     mask = ImageChops.difference(im, Image.new('RGB', im.size, 'white')).convert('L').point(lambda v: 255 if v > 24 else 0)
     box = mask.getbbox()

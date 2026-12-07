@@ -11,7 +11,7 @@ Matheus usa duas IAs no mesmo repositório. Uma não lê a memória da outra, en
 3. **Na main só entra PR aprovado por Matheus.** Quem abre o PR é quem fez o trabalho. Antes da aprovação, Matheus vê a prévia do ramo em `https://<ramo>.app-raiz.pages.dev` (no nome do ramo, a barra vira hífen).
 4. **Não mexer em arquivo que o outro está usando.** Antes de editar, registre em "Em andamento" o ramo e os arquivos; ao terminar, apague a linha. Se o arquivo que você precisa estiver na lista do outro, pare e avise Matheus.
 5. **Divisão padrão:**
-   - **ChatGPT:** gerar figuras de exercícios e subir em `registro/etapa-9-treino-biblioteca/figuras-chatgpt/` (WebP ou PNG, nome do arquivo = exercício sem acento, ex.: `voador.webp`). Mexe em código só quando Matheus pedir, sempre no próprio ramo e seguindo a regra 4.
+   - **ChatGPT:** gerar figuras de exercícios. O conector do GitHub dele não sobe imagem: Matheus baixa a figura e anexa no chat do Claude, que guarda em `registro/etapa-9-treino-biblioteca/figuras-chatgpt/` (WebP ou PNG, nome do arquivo = exercício sem acento, ex.: `voador.webp`). Mexe em código só quando Matheus pedir, sempre no próprio ramo e seguindo a regra 4.
    - **Claude:** conferir as figuras, colocar no app (exercises.js, gerar-figuras-chatgpt.py, sw.js), código em geral, prévias e PRs.
    - **Supabase:** só Claude aplica mudanças no banco, com o SQL guardado em `sql/`. O ChatGPT só lê.
 6. **Ao terminar:** escrever uma entrada no "Diário" (a mais nova em cima) e fazer commit dela junto com o trabalho.
@@ -24,6 +24,11 @@ Matheus usa duas IAs no mesmo repositório. Uma não lê a memória da outra, en
 
 ## Diário
 Formato: `### DD/MM HH:MM · Quem · ramo`, depois o que foi feito, os arquivos e o que fica para o outro.
+
+### 07/12 15:05 · Claude · treino-variacoes
+- ChatGPT gerou o Voador, mas não conseguiu subir a imagem pelo GitHub; Matheus mandou a figura ao Claude. Regra 5 ajustada: figuras chegam pelo Matheus.
+- Voador conferido (máquina, banco com encosto, pés no chão, braços abertos com cotovelos levemente dobrados, vermelho só no peito) e colocado no ramo: figura, ficha em exercises.js, sw.js e Voador no lugar do Fly no modelo ABCDE. Aguardando a prévia ser aprovada.
+- **Para o ChatGPT:** seguir com as figuras de VARIACOES-PENDENTES.md, com os nomes de arquivo que estão lá.
 
 ### 07/12 14:40 · Claude · main
 - Criado este arquivo (regras do trabalho conjunto).
