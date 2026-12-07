@@ -3,41 +3,42 @@
 Figuras antigas: nenhuma pendente. As 40 do app são as do ChatGPT (PR #7).
 Observação: o "Fly" da biblioteca é com halteres no banco reto. O fly que Matheus faz é na máquina (Voador), que ainda não existe no app.
 
+Figuras: o ChatGPT gera, Matheus anexa no chat do Claude. Usar o nome de arquivo indicado em cada item.
 Cada item novo precisa de: figura no ChatGPT (mesmo estilo das 40), nome, grupo, equipamento, 2 ou 3 dicas e apelidos. Matheus escolhe quais entram e em que ordem.
 
 ## Peito
-- [ ] Voador (peck deck, fly na máquina, sentado): prioridade, pedido de Matheus
-- [ ] Fly inclinado com halteres
-- [ ] Crossover polia baixa (de baixo para cima)
-- [ ] Supino reto com halteres
-- [ ] Supino inclinado com halteres
-- [ ] Supino na máquina (chest press)
+- [x] Voador (peck deck, fly na máquina, sentado): prioridade, pedido de Matheus · arquivo `voador.webp` (no ramo treino-variacoes, 07/12)
+- [ ] Fly inclinado com halteres · arquivo `fly-inclinado.webp`
+- [ ] Crossover polia baixa (de baixo para cima) · arquivo `crossover-polia-baixa.webp`
+- [ ] Supino reto com halteres · arquivo `supino-reto-halteres.webp`
+- [ ] Supino inclinado com halteres · arquivo `supino-inclinado-halteres.webp`
+- [ ] Supino na máquina (chest press) · arquivo `supino-maquina.webp`
 
 ## Costas
-- [ ] Puxada fechada (triângulo)
-- [ ] Pulldown com braços estendidos (polia alta)
-- [ ] Remada na máquina articulada
+- [ ] Puxada fechada (triângulo) · arquivo `puxada-fechada.webp`
+- [ ] Pulldown com braços estendidos (polia alta) · arquivo `pulldown-bracos-estendidos.webp`
+- [ ] Remada na máquina articulada · arquivo `remada-articulada.webp`
 
 ## Ombros
-- [ ] Desenvolvimento na máquina
-- [ ] Elevação lateral na polia
-- [ ] Crucifixo inverso com halteres (o atual é na máquina)
+- [ ] Desenvolvimento na máquina · arquivo `desenvolvimento-maquina.webp`
+- [ ] Elevação lateral na polia · arquivo `elevacao-lateral-polia.webp`
+- [ ] Crucifixo inverso com halteres (o atual é na máquina) · arquivo `crucifixo-inverso-halteres.webp`
 
 ## Bíceps
-- [ ] Rosca na polia
-- [ ] Rosca concentrada
+- [ ] Rosca na polia · arquivo `rosca-polia.webp`
+- [ ] Rosca concentrada · arquivo `rosca-concentrada.webp`
 
 ## Tríceps
-- [ ] Tríceps na polia com barra
-- [ ] Tríceps coice com halter
-- [ ] Mergulho nas paralelas
+- [ ] Tríceps na polia com barra · arquivo `triceps-polia-barra.webp`
+- [ ] Tríceps coice com halter · arquivo `triceps-coice.webp`
+- [ ] Mergulho nas paralelas · arquivo `mergulho-paralelas.webp`
 
 ## Pernas e glúteos
-- [ ] Agachamento búlgaro
-- [ ] Agachamento sumô com halter
-- [ ] Panturrilha sentado
-- [ ] Glúteo na polia (coice)
+- [ ] Agachamento búlgaro · arquivo `agachamento-bulgaro.webp`
+- [ ] Agachamento sumô com halter · arquivo `agachamento-sumo.webp`
+- [ ] Panturrilha sentado · arquivo `panturrilha-sentado.webp`
+- [ ] Glúteo na polia (coice) · arquivo `gluteo-polia.webp`
 
 ## Abdômen
-- [ ] Abdominal infra (elevação de pernas)
-- [ ] Prancha lateral
+- [ ] Abdominal infra (elevação de pernas) · arquivo `abdominal-infra.webp`
+- [ ] Prancha lateral · arquivo `prancha-lateral.webp`

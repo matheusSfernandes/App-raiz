@@ -13,6 +13,8 @@ export const EXERCISES = [
     tips: ['Prenda bem as pernas no apoio antes de tirar a barra.', 'Desça até a parte de baixo do peito.', 'Peça ajuda para tirar e devolver a barra.'] },
   { name: 'Fly', group: 'Peito', equipment: 'Halteres e banco', fig: 'fly', aka: ['crucifixo', 'crucifixo reto', 'fly com halteres'],
     tips: ['Cotovelos levemente dobrados do início ao fim.', 'Abra os braços até sentir o peito alongar, sem forçar o ombro.', 'Feche como se abraçasse uma árvore.'] },
+  { name: 'Voador', group: 'Peito', equipment: 'Máquina (peck deck)', fig: 'voador', aka: ['peck deck', 'pec deck', 'fly na máquina', 'fly maquina', 'crucifixo na máquina', 'crucifixo maquina', 'voador máquina'],
+    tips: ['Ajuste o banco para os pegadores ficarem na altura do peito.', 'Costas apoiadas no encosto e cotovelos levemente dobrados do início ao fim.', 'Feche à frente do peito sem bater os pegadores e volte devagar, sem passar da linha dos ombros.'] },
   { name: 'Crossover', group: 'Peito', equipment: 'Polia (cross)', fig: 'crossover', aka: ['cross over', 'crucifixo na polia'],
     tips: ['Um pé à frente e tronco levemente inclinado.', 'Traga as mãos juntas à frente do corpo, abaixo do peito.', 'Volte devagar, sem deixar o peso puxar os braços.'] },
   { name: 'Flexão', group: 'Peito', equipment: 'Peso do corpo', fig: 'flexao', aka: ['flexao de braco', 'flexão de braço'],
@@ -144,7 +146,7 @@ export const TEMPLATES = [
   {
     id: 'abcde', name: 'ABCDE', desc: '5 dias, um grupo por dia',
     plans: [
-      { name: 'A: Peito e tríceps', exercises: ['Supino reto', 'Supino inclinado', 'Fly', 'Tríceps corda', 'Tríceps francês', 'Tríceps testa'].map(n => ex(n)) },
+      { name: 'A: Peito e tríceps', exercises: ['Supino reto', 'Supino inclinado', 'Voador', 'Tríceps corda', 'Tríceps francês', 'Tríceps testa'].map(n => ex(n)) },
       { name: 'B: Costas e bíceps', exercises: ['Remada curvada', 'Remada aberta', 'Puxada aberta', 'Rosca scott', 'Rosca martelo', 'Rosca direta'].map(n => ex(n)) },
       { name: 'C: Perna completo', exercises: ['Agachamento hack', 'Cadeira extensora', 'Adutora', 'Mesa flexora', 'Cadeira flexora', 'Leg press'].map(n => ex(n)) },
       { name: 'D: Ombro isolado', exercises: ['Crucifixo inverso', 'Elevação frontal', 'Elevação lateral', 'Desenvolvimento'].map(n => ex(n)) },
