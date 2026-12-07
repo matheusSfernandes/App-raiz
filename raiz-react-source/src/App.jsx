@@ -109,7 +109,7 @@ function AppShell() {
           ) : (
             <div className="dashboard-grid">
               {view === 'inicio' && <InicioView onNavigate={navigate} />}
-              {view === 'rotina' && <RotinaView startNew={startNew} />}
+              {view === 'rotina' && <RotinaView startNew={startNew} onNavigate={navigate} />}
               {view === 'habitos' && <HabitosView startNew={startNew} />}
               {view === 'metas' && <MetasView />}
               {view === 'treino' && <TreinoView onNavigate={navigate} />}

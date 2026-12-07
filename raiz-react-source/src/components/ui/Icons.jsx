@@ -90,6 +90,9 @@ export function EyeOffIcon() {
   return (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3l18 18" /><path d="M10.6 5.1A10.6 10.6 0 0112 5c7 0 10.5 7 10.5 7a15.5 15.5 0 01-3.1 4M6.3 6.3C3.4 8.1 1.5 12 1.5 12S5 19 12 19a10.6 10.6 0 004.1-.8" /><path d="M9.5 9.5a3 3 0 004.2 4.2" /></svg>);
 }
 
+export function DumbbellIcon() {
+  return (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12" /></svg>);
+}
 export function ChevronIcon() {
   return <svg {...S}><path d="m6 9 6 6 6-6" /></svg>;
 }

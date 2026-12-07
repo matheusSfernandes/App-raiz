@@ -9,6 +9,7 @@ import TimeInput from '../ui/TimeInput';
 import { loadGoals, goalProgress, deadlineLabel, completeWorkoutGoals } from '../../lib/goals';
 import { GoalForm } from './MetasView';
 import { PLAN_COLORS, planColor, nextFreeColor } from '../../lib/planColors';
+import { DURATIONS, DEFAULT_DURATION, slotFor, notifyWorkoutChanged } from '../../lib/workoutDay';
 import { workoutConsistency, workoutIndex, plannedDaysFor, nextWeekLog, mondayKey } from '../../lib/achievements';
 import ExerciseFigure, { ExerciseSheet, figKeyFor } from '../ui/ExerciseFigure';
 import { TEMPLATES, GROUPS, findExercise, searchExercises, groupsOf, repsLabel, parseReps } from '../../lib/exercises';
@@ -158,7 +159,7 @@ function PlanForm({ editing, plans = [], onCancel, onSaved }) {
         ))}
       </div>
       <div className="pf-label">Horário do treino (avisa no celular)</div>
-      <TimeInput value={startTime} onChange={setStartTime} label="Horário do treino (avisa no celular)" emptyLabel="Sem horário" />
+      <TimeInput value={startTime} onChange={setStartTime} label="Horário padrão (vale nos dias da semana sem horário próprio; avisa no celular)" emptyLabel="Sem horário" />
 
       {rows.length > 0 && <div className="pf-label">Exercícios do treino <span className="count">{rows.length}</span></div>}
       {rows.map((r, i) => (
@@ -362,7 +363,7 @@ function PlansTab({ plans, onChanged, onStart, startChooser, onChooserShown }) {
           <button type="button" className="link-btn" onClick={() => setChooser(false)}>Cancelar</button>
         </div>
       )}
-      {formOpen && <PlanForm editing={editing} plans={plans} onCancel={() => setFormOpen(false)} onSaved={() => { setFormOpen(false); onChanged(); }} />}
+      {formOpen && <PlanForm editing={editing} plans={plans} onCancel={() => setFormOpen(false)} onSaved={() => { setFormOpen(false); notifyWorkoutChanged(); onChanged(); }} />}
       {plans.length === 0 && !formOpen && (
         <div className="empty">Crie o seu ou escolha um modelo pronto abaixo.</div>
       )}
@@ -414,18 +415,29 @@ function dayInfo(day, today, planned, daySessions) {
   return { state: 'todo', text: planned.name, badge: 'A fazer' };
 }
 
-function WeekEditor({ plans, schedule, onCancel, onSaved }) {
+function WeekEditor({ plans, schedule, slots, onCancel, onSaved }) {
   const { user, profile, saveProfile, showToast } = useAppData();
   const [pick, setPick] = useState(() => {
     const o = {}; WEEK_ORDER.forEach(wd => { o[wd] = schedule[wd] || ''; }); return o;
   });
+  // Horário e duração de cada dia (vazio = usa o horário do treino; duração padrão 60 min)
+  const [time, setTime] = useState(() => {
+    const o = {}; WEEK_ORDER.forEach(wd => { o[wd] = slots[wd]?.start_time || ''; }); return o;
+  });
+  const [dur, setDur] = useState(() => {
+    const o = {}; WEEK_ORDER.forEach(wd => { o[wd] = slots[wd]?.duration_min || DEFAULT_DURATION; }); return o;
+  });
   const [saving, setSaving] = useState(false);
+  const planById = Object.fromEntries(plans.map(p => [p.id, p]));
 
   async function save() {
     if (saving) return;
     setSaving(true);
     const { error } = await sb.from('workout_schedule').upsert(WEEK_ORDER.map(wd => ({
-      user_id: user.id, weekday: wd, plan_id: pick[wd] || null, updated_at: new Date().toISOString(),
+      user_id: user.id, weekday: wd, plan_id: pick[wd] || null,
+      start_time: pick[wd] && time[wd] ? time[wd] : null,
+      duration_min: pick[wd] ? Number(dur[wd]) || DEFAULT_DURATION : null,
+      updated_at: new Date().toISOString(),
     })));
     if (!error) {
       // Guarda no histórico leve quantos dias têm treino a partir desta semana
@@ -434,22 +446,37 @@ function WeekEditor({ plans, schedule, onCancel, onSaved }) {
     }
     setSaving(false);
     if (error) { showToast('Não deu para salvar a semana. Tente de novo.'); return; }
-    showToast('Semana de treino salva.');
+    showToast('Semana de treino salva. Os treinos aparecem no Seu dia e na Semana da Rotina.');
+    notifyWorkoutChanged();
     onSaved();
   }
 
   return (
     <div className="add-form open">
-      <div className="notif-hint" style={{ marginBottom: 8 }}>Escolha o treino de cada dia. Você pode treinar outro quando quiser; o dia fica marcado como substituído.</div>
-      {WEEK_ORDER.map(wd => (
-        <label className="wk-edit-row" key={wd}>
-          <span className="wk-edit-day">{WD_LONG[wd]}</span>
-          <select className="plain-select" value={pick[wd]} onChange={e => setPick(p => ({ ...p, [wd]: e.target.value }))}>
-            <option value="">Descanso</option>
-            {plans.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-          </select>
-        </label>
-      ))}
+      <div className="notif-hint" style={{ marginBottom: 8 }}>Escolha o treino, o horário e a duração de cada dia. O treino aparece como compromisso no Seu dia e na Semana da Rotina. Você pode treinar outro quando quiser; o dia fica marcado como substituído.</div>
+      {WEEK_ORDER.map(wd => {
+        const pl = planById[pick[wd]];
+        return (
+          <div key={wd}>
+            <label className="wk-edit-row">
+              <span className="wk-edit-day">{WD_LONG[wd]}</span>
+              <select className="plain-select" value={pick[wd]} onChange={e => setPick(p => ({ ...p, [wd]: e.target.value }))}>
+                <option value="">Descanso</option>
+                {plans.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+              </select>
+            </label>
+            {pl && (
+              <div className="wk-edit-slot">
+                <TimeInput value={time[wd]} onChange={v => setTime(t => ({ ...t, [wd]: v }))} label={`Horário ${WD_PREP[wd]}`} emptyLabel="Horário" />
+                <select className="plain-select" aria-label={`Duração ${WD_PREP[wd]}`} value={dur[wd]} onChange={e => setDur(d => ({ ...d, [wd]: Number(e.target.value) }))}>
+                  {[...new Set([...DURATIONS, Number(dur[wd])])].sort((a, b) => a - b).map(n => <option key={n} value={n}>{n < 60 ? `${n} min` : `${Math.floor(n / 60)}h${n % 60 ? String(n % 60).padStart(2, '0') : ''}`}</option>)}
+                </select>
+                {!time[wd] && <span className="wk-edit-hint">{pl.start_time ? `Sem horário: usa ${pl.start_time} do treino` : 'Sem horário: fica em "Sem horário" no Seu dia'}</span>}
+              </div>
+            )}
+          </div>
+        );
+      })}
       <div className="btn-row">
         <button className="btn ghost" onClick={onCancel}>Cancelar</button>
         <button className="btn" onClick={save} disabled={saving}>{saving ? 'Salvando…' : 'Salvar semana'}</button>
@@ -503,7 +530,7 @@ function WorkoutGoals({ plans, sessions, onNavigate }) {
   );
 }
 
-function WeekHome({ plans, schedule, sessions, sets, onStart, onNewWorkout, onScheduleSaved, onNavigate }) {
+function WeekHome({ plans, schedule, slots, sessions, sets, onStart, onNewWorkout, onScheduleSaved, onNavigate }) {
   const [editing, setEditing] = useState(false);
   const [other, setOther] = useState(false);
   const [info, setInfo] = useState(null);
@@ -553,7 +580,9 @@ function WeekHome({ plans, schedule, sessions, sets, onStart, onNewWorkout, onSc
     card = (
       <div className="next-task-card wk-today">
         <div className="next-task-label">Treino de hoje · {WD_LONG[todayWd]}</div>
-        <div className="next-task-title">{todayPlan.name}{todayPlan.start_time ? <span className="wk-time"> · {todayPlan.start_time}</span> : null}</div>
+        {(() => { const sl = slotFor(slots[todayWd], todayPlan); return (
+          <div className="next-task-title">{todayPlan.name}{sl.start ? <span className="wk-time"> · {sl.start} às {sl.end}</span> : null}</div>
+        ); })()}
         <div className="next-task-meta">{groups.length ? `${groups.join(', ')} · ` : ''}{todayPlan.exercises.length} exercícios</div>
         <div className="wk-thumbs">
           {todayPlan.exercises.slice(0, 6).map(e => (
@@ -595,7 +624,7 @@ function WeekHome({ plans, schedule, sessions, sets, onStart, onNewWorkout, onSc
       {!editing && <WeekSummary week={week} plannedFor={plannedFor} sessions={sessions} sets={sets} />}
       {!editing && <WorkoutGoals plans={plans} sessions={sessions} onNavigate={onNavigate} />}
       {editing ? (
-        <WeekEditor plans={plans} schedule={schedule} onCancel={() => setEditing(false)} onSaved={() => { setEditing(false); onScheduleSaved(); }} />
+        <WeekEditor plans={plans} schedule={schedule} slots={slots} onCancel={() => setEditing(false)} onSaved={() => { setEditing(false); onScheduleSaved(); }} />
       ) : (
         <div className="wk-list">
           {week.map(day => {
@@ -605,7 +634,7 @@ function WeekHome({ plans, schedule, sessions, sets, onStart, onNewWorkout, onSc
               <div key={day.key} className={`wk-row wk-${d.state} ${day.key === today ? 'is-today' : ''}`}>
                 <div className="wk-day"><b>{WD_SHORT[day.wd]}</b><span>{day.label}</span></div>
                 <span className={`wk-dot ${pl?.color && d.state !== 'rest' ? 'has-color' : ''}`} style={pl?.color ? { '--pc': planColor(pl) } : undefined} aria-hidden="true" />
-                <div className="wk-text">{d.text}</div>
+                <div className="wk-text">{d.text}{pl && (d.state === 'today' || d.state === 'todo') && slotFor(slots[day.wd], pl).start ? <span className="wk-time"> · {slotFor(slots[day.wd], pl).start}</span> : null}</div>
                 {d.badge && <span className="wk-badge">{d.badge}</span>}
               </div>
             );
@@ -731,7 +760,7 @@ function exMeta(ex, last) {
   return { goal, lastTxt };
 }
 
-function TrainTab({ plans, schedule, sessions, sets, draft, setDraft, lastByExercise, onFinished, onNewWorkout, onScheduleSaved, onRestSaved, onNavigate }) {
+function TrainTab({ plans, schedule, slots, sessions, sets, draft, setDraft, lastByExercise, onFinished, onNewWorkout, onScheduleSaved, onRestSaved, onNavigate }) {
   const { user, showToast } = useAppData();
   const [saving, setSaving] = useState(false);
   const [info, setInfo] = useState(null);
@@ -743,7 +772,7 @@ function TrainTab({ plans, schedule, sessions, sets, draft, setDraft, lastByExer
   useEffect(() => () => clearTimeout(advanceTimer.current), []);
 
   if (!draft) {
-    return <WeekHome plans={plans} schedule={schedule} sessions={sessions} sets={sets} onNewWorkout={onNewWorkout} onScheduleSaved={onScheduleSaved} onNavigate={onNavigate}
+    return <WeekHome plans={plans} schedule={schedule} slots={slots} sessions={sessions} sets={sets} onNewWorkout={onNewWorkout} onScheduleSaved={onScheduleSaved} onNavigate={onNavigate}
       onStart={p => setDraft(newDraft(p, lastByExercise))} />;
   }
 
@@ -856,6 +885,7 @@ function TrainTab({ plans, schedule, sessions, sets, draft, setDraft, lastByExer
       }, substituted ? 6800 : 2600);
     }
     setDraft(null);
+    notifyWorkoutChanged();
     onFinished();
   }
 
@@ -1312,6 +1342,7 @@ function HistoryTab({ sessions, sets, plans, plannedDays, onChanged }) {
   async function remove(se) {
     if (!confirm(`Apagar o treino de ${formatKeyBR(se.date_key)}?`)) return;
     await sb.from('workout_sessions').delete().eq('id', se.id);
+    notifyWorkoutChanged();
     onChanged();
   }
 
@@ -1349,6 +1380,7 @@ export default function TreinoView({ onNavigate }) {
   const [sessions, setSessions] = useState([]);
   const [sets, setSets] = useState([]);
   const [schedule, setSchedule] = useState({});
+  const [slots, setSlots] = useState({});
   const [openChooser, setOpenChooser] = useState(false);
   const [draft, setDraftState] = useState(loadDraft);
   const [status, setStatus] = useState('loading');
@@ -1369,7 +1401,7 @@ export default function TreinoView({ onNavigate }) {
       sb.from('workout_plan_exercises').select('*').eq('user_id', user.id).order('position'),
       sb.from('workout_sessions').select('*').eq('user_id', user.id).order('date_key', { ascending: false }).order('created_at', { ascending: false }),
       sb.from('workout_sets').select('*').eq('user_id', user.id).order('set_number'),
-      sb.from('workout_schedule').select('weekday, plan_id').eq('user_id', user.id),
+      sb.from('workout_schedule').select('*').eq('user_id', user.id),
     ]);
     if (p.error || e.error || s.error || st.error) { setStatus('missing'); return; }
     const exByPlan = {};
@@ -1378,8 +1410,10 @@ export default function TreinoView({ onNavigate }) {
     setSessions(s.data || []);
     setSets(st.data || []);
     const sch = {};
-    (sc.data || []).forEach(r => { if (r.plan_id) sch[r.weekday] = r.plan_id; });
+    const sl = {};
+    (sc.data || []).forEach(r => { if (r.plan_id) { sch[r.weekday] = r.plan_id; sl[r.weekday] = { start_time: r.start_time, duration_min: r.duration_min }; } });
     setSchedule(sch);
+    setSlots(sl);
     setStatus('ok');
   }, [user]);
 
@@ -1426,7 +1460,7 @@ export default function TreinoView({ onNavigate }) {
             <button className={`seg-btn ${tab === 'historico' ? 'active' : ''}`} onClick={() => setTab('historico')}>Histórico</button>
           </div>
           {tab === 'treinar' && (
-            <TrainTab plans={plans} schedule={schedule} sessions={sessions} sets={sets} draft={draft} setDraft={setDraft} lastByExercise={lastByExercise}
+            <TrainTab plans={plans} schedule={schedule} slots={slots} sessions={sessions} sets={sets} draft={draft} setDraft={setDraft} lastByExercise={lastByExercise}
               onFinished={load} onScheduleSaved={load} onRestSaved={load} onNavigate={onNavigate} onNewWorkout={() => { setOpenChooser(true); setTab('modelos'); }} />
           )}
           {tab === 'modelos' && (
