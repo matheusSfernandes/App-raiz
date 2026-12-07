@@ -94,7 +94,7 @@ export default function DayTimeline({ onNavigate, workout = null }) {
   }
 
   const hours = [];
-  for (let h = firstHour; h <= lastHour; h++) hours.push(h);
+  for (let h = firstHour; h < lastHour; h++) hours.push(h);
   const top = (m) => (m / 60 - firstHour) * HOUR_PX + PAD;
   const showNow = now >= firstHour * 60 && now < lastHour * 60;
 
@@ -128,7 +128,7 @@ export default function DayTimeline({ onNavigate, workout = null }) {
         <div className="day-tl-scroll" ref={scroller} aria-label="Agenda de hoje">
           <div className="day-tl-grid" style={{ height: (lastHour - firstHour) * HOUR_PX + PAD * 2 }}>
             {hours.map(h => (
-              <div key={h} className="day-tl-hour" style={{ top: (h - firstHour) * HOUR_PX + PAD }}><span>{h === 24 ? '0h' : `${h}h`}</span></div>
+              <div key={h} className="day-tl-hour" style={{ top: (h - firstHour) * HOUR_PX + PAD }}><span>{h}h</span></div>
             ))}
             {timed.map(({ task, event, workout: w, s, e, lane, lanes, start, end }) => w ? (
               <button type="button" key="workout" className={`day-tl-block workout ${w.done ? 'done' : ''}`}
