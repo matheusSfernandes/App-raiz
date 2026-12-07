@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useAppData } from '../../context/AppDataContext';
 import { sb } from '../../lib/supabaseClient';
 import { todayKey, formatKeyBR, dateToKey } from '../../lib/helpers';
-import { CheckIcon, TrashIcon } from '../ui/Icons';
+import { CheckIcon, TrashIcon, PencilIcon } from '../ui/Icons';
 import { LIMITS, toNum, maxMsg } from '../../lib/validate';
 import { burstConfetti, playSuccessSound, primeRestAudio, playRestDoneAlert } from '../../lib/effects';
 import TimeInput from '../ui/TimeInput';
@@ -619,7 +619,7 @@ function WeekHome({ plans, schedule, slots, sessions, sets, onStart, onNewWorkou
       {card}
       <div className="wk-head">
         <div className="tr-sub" style={{ margin: 0 }}>Sua semana</div>
-        {!editing && <button className="link-btn" onClick={() => setEditing(true)}>Editar semana</button>}
+        {!editing && <button className="pill-btn" onClick={() => setEditing(true)}><PencilIcon />Editar semana</button>}
       </div>
       {!editing && <WeekSummary week={week} plannedFor={plannedFor} sessions={sessions} sets={sets} />}
       {!editing && <WorkoutGoals plans={plans} sessions={sessions} onNavigate={onNavigate} />}
