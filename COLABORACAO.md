@@ -20,10 +20,13 @@ Matheus usa duas IAs no mesmo repositório. Uma não lê a memória da outra, en
 ## Em andamento
 | Quem | Ramo | Arquivos | Desde |
 |---|---|---|---|
-| Claude | treino-variacoes-3 | raiz-react-source/src/lib/exercises.js, raiz-react-source/public/sw.js, raiz-react-source/public/exercicios/ | 07/12 |
+| Claude | treino-variacoes-4 | raiz-react-source/src/lib/exercises.js, raiz-react-source/public/sw.js, raiz-react-source/public/exercicios/ | 07/12 |
 
 ## Diário
 Formato: `### DD/MM HH:MM · Quem · ramo`, depois o que foi feito, os arquivos e o que fica para o outro.
+
+### 07/12 17:05 · Claude · treino-variacoes-4
+- Lotes 1 e 2 publicados (PR #11). Aberto o ramo `treino-variacoes-4` para o lote 3 (rosca-concentrada, triceps-polia-barra, triceps-coice, mergulho-paralelas, agachamento-bulgaro, agachamento-sumo).
 
 ### 07/12 16:40 · Claude · treino-variacoes-3
 - crucifixo-inverso-halteres e rosca-polia refeitos e aprovados (escolhidas a 1ª e a 2ª opção de rosca); lote 2 completo, no ramo.
