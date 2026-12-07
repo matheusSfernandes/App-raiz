@@ -8,24 +8,24 @@ Cada item novo precisa de: figura no ChatGPT (mesmo estilo das 40), nome, grupo,
 
 ## Peito
 - [x] Voador (peck deck, fly na máquina, sentado): prioridade, pedido de Matheus · arquivo `voador.webp` (no app, PR #9, 07/12)
-- [ ] Fly inclinado com halteres · arquivo `fly-inclinado.webp` (refazer: cotovelos quase em 90 graus, parece supino; pedir braços quase estendidos)
-- [x] Crossover polia baixa (de baixo para cima) · arquivo `crossover-polia-baixa.webp` (ramo treino-variacoes-2, 07/12)
-- [x] Supino reto com halteres · arquivo `supino-reto-halteres.webp` (ramo treino-variacoes-2, 07/12)
-- [x] Supino inclinado com halteres · arquivo `supino-inclinado-halteres.webp` (ramo treino-variacoes-2, 07/12)
-- [ ] Supino na máquina (chest press) · arquivo `supino-maquina.webp` (refazer: braços assimétricos; pedir vista de frente, as duas mãos na altura do peito empurrando à frente)
+- [x] Fly inclinado com halteres · arquivo `fly-inclinado.webp` (ramo treino-variacoes-3, 07/12)
+- [x] Crossover polia baixa (de baixo para cima) · arquivo `crossover-polia-baixa.webp` (no app, PR #10, 07/12)
+- [x] Supino reto com halteres · arquivo `supino-reto-halteres.webp` (no app, PR #10, 07/12)
+- [x] Supino inclinado com halteres · arquivo `supino-inclinado-halteres.webp` (no app, PR #10, 07/12)
+- [x] Supino na máquina (chest press) · arquivo `supino-maquina.webp` (ramo treino-variacoes-3, 07/12)
 
 ## Costas
-- [x] Puxada fechada (triângulo) · arquivo `puxada-fechada.webp` (ramo treino-variacoes-2, 07/12)
-- [ ] Pulldown com braços estendidos (polia alta) · arquivo `pulldown-bracos-estendidos.webp`
-- [ ] Remada na máquina articulada · arquivo `remada-articulada.webp`
+- [x] Puxada fechada (triângulo) · arquivo `puxada-fechada.webp` (no app, PR #10, 07/12)
+- [x] Pulldown com braços estendidos (polia alta) · arquivo `pulldown-bracos-estendidos.webp` (ramo treino-variacoes-3, 07/12)
+- [x] Remada na máquina articulada · arquivo `remada-articulada.webp` (ramo treino-variacoes-3, 07/12)
 
 ## Ombros
-- [ ] Desenvolvimento na máquina · arquivo `desenvolvimento-maquina.webp`
-- [ ] Elevação lateral na polia · arquivo `elevacao-lateral-polia.webp`
-- [ ] Crucifixo inverso com halteres (o atual é na máquina) · arquivo `crucifixo-inverso-halteres.webp`
+- [x] Desenvolvimento na máquina · arquivo `desenvolvimento-maquina.webp` (ramo treino-variacoes-3, 07/12)
+- [x] Elevação lateral na polia · arquivo `elevacao-lateral-polia.webp` (ramo treino-variacoes-3, 07/12)
+- [x] Crucifixo inverso com halteres (o atual é na máquina) · arquivo `crucifixo-inverso-halteres.webp` (ramo treino-variacoes-3, 07/12)
 
 ## Bíceps
-- [ ] Rosca na polia · arquivo `rosca-polia.webp`
+- [x] Rosca na polia · arquivo `rosca-polia.webp` (ramo treino-variacoes-3, 07/12)
 - [ ] Rosca concentrada · arquivo `rosca-concentrada.webp`
 
 ## Tríceps

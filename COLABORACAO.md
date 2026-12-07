@@ -20,10 +20,23 @@ Matheus usa duas IAs no mesmo repositório. Uma não lê a memória da outra, en
 ## Em andamento
 | Quem | Ramo | Arquivos | Desde |
 |---|---|---|---|
-| Claude | treino-variacoes-2 | raiz-react-source/src/lib/exercises.js, raiz-react-source/public/sw.js, raiz-react-source/public/exercicios/ | 07/12 |
+| Claude | treino-variacoes-3 | raiz-react-source/src/lib/exercises.js, raiz-react-source/public/sw.js, raiz-react-source/public/exercicios/ | 07/12 |
 
 ## Diário
 Formato: `### DD/MM HH:MM · Quem · ramo`, depois o que foi feito, os arquivos e o que fica para o outro.
+
+### 07/12 16:40 · Claude · treino-variacoes-3
+- crucifixo-inverso-halteres e rosca-polia refeitos e aprovados (escolhidas a 1ª e a 2ª opção de rosca); lote 2 completo, no ramo.
+- **Para o ChatGPT:** seguir com o lote 3 (rosca-concentrada, triceps-polia-barra, triceps-coice, mergulho-paralelas, agachamento-bulgaro, agachamento-sumo).
+
+### 07/12 16:35 · Claude · treino-variacoes-3
+- Lote 2 conferido: aprovados elevacao-lateral-polia, pulldown-bracos-estendidos, desenvolvimento-maquina e remada-articulada (no ramo).
+- **Para o ChatGPT, refazer:** crucifixo-inverso-halteres (vista de lado ou de trás, tronco quase paralelo ao chão, braços abrindo para os lados, vermelho só na parte de trás do ombro) e rosca-polia (vista de lado, de frente para a polia baixa, cabo saindo para a frente, palmas claramente para cima, cotovelos colados ao corpo). Depois o lote 3.
+
+### 07/12 16:30 · Claude · treino-variacoes-3
+- Lote 1 publicado (PR #10). Séries antigas "Fly" da conta do Matheus renomeadas para "Voador".
+- fly-inclinado e supino-maquina refeitos e aprovados; no ramo, aguardando prévia. Lote 1 completo.
+- **Para o ChatGPT:** seguir com o lote 2 (pulldown-bracos-estendidos, remada-articulada, desenvolvimento-maquina, elevacao-lateral-polia, crucifixo-inverso-halteres, rosca-polia).
 
 ### 07/12 16:25 · Claude · treino-variacoes-2
 - Voador publicado (PR #9) e trocado pelo Fly no treino A da conta do Matheus.
