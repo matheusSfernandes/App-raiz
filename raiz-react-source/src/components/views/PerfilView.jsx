@@ -3,8 +3,7 @@ import { useAppData } from '../../context/AppDataContext';
 import { todayKey } from '../../lib/helpers';
 import { computeAchievements, ACHIEVEMENTS, loadAchievementStats } from '../../lib/achievements';
 import { sb } from '../../lib/supabaseClient';
-import { getTheme, setTheme, getFigDark, setFigDark } from '../../lib/theme';
-import ExerciseFigure from '../ui/ExerciseFigure';
+import { getTheme, setTheme } from '../../lib/theme';
 import { downloadBackup } from '../../lib/backup';
 import { forgetEmail } from '../../lib/remember';
 import { isOnline } from '../../lib/offline';
@@ -47,8 +46,6 @@ export default function PerfilView({ onNavigate }) {
   const [levelInfo, setLevelInfo] = useState(null);
   const [theme, setThemeState] = useState(getTheme());
   function chooseTheme(t) { setTheme(t); setThemeState(t); }
-  const [figDark, setFigDarkState] = useState(getFigDark());
-  function chooseFigDark(v) { setFigDark(v); setFigDarkState(v); }
 
   useEffect(() => {
     if (!isEditing) setDraft(emptyDraft(profile));
@@ -172,17 +169,6 @@ export default function PerfilView({ onNavigate }) {
         <button className={`seg-btn ${theme === 'light' ? 'active' : ''}`} onClick={() => chooseTheme('light')}>Claro</button>
         <button className={`seg-btn ${theme === 'dark' ? 'active' : ''}`} onClick={() => chooseTheme('dark')}>Escuro</button>
         <button className={`seg-btn ${theme === 'auto' ? 'active' : ''}`} onClick={() => chooseTheme('auto')}>Automático</button>
-      </div>
-      {/* PRÉVIA (temporário): escolher como as figuras do Treino ficam no tema escuro */}
-      <div className="notif-hint" style={{ margin: '12px 2px 6px' }}>Prévia: figuras do Treino no tema escuro</div>
-      <div className="segmented">
-        <button className={`seg-btn ${figDark === 'cartao' ? 'active' : ''}`} onClick={() => chooseFigDark('cartao')}>Cartão claro</button>
-        <button className={`seg-btn ${figDark === 'filtro' ? 'active' : ''}`} onClick={() => chooseFigDark('filtro')}>Filtro</button>
-      </div>
-      <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-        {['supino-reto', 'puxada-aberta', 'leg-press', 'rosca-direta'].map(f => (
-          <span key={f} className="tr-thumb" style={{ width: 64, height: 64 }}><ExerciseFigure fig={f} /></span>
-        ))}
       </div>
       <div className="notif-hint">Automático segue o tema do seu celular ou computador.</div>
 

@@ -191,3 +191,12 @@ Primeira melhoria feita no fluxo com ramos (ramo treino-indice, prévia em trein
 ## Ajustes de 07/12 (pedidos do Matheus, aprovados na prévia)
 - **Editar semana com cara de botão (PR #5):** o link de texto virou pílula verde clara com borda suave e ícone de lápis (classe .pill-btn em index.css, reaproveitável); no celular fica mais alto (40 px) para o toque.
 - **Seu dia com as 24 horas (PR #6):** a faixa de horários passou a ir sempre de 0h a 23h (antes começava em 6h ou depois e terminava em 23h). Folga de 12 px em cima e embaixo para o rótulo do topo não ficar cortado. Sem 0h repetido no fim (Matheus: só faria sentido com rolagem infinita); o espaço das 23h às 24h continua, para compromissos até meia-noite. Segue abrindo uma hora antes de agora.
+
+## Figuras novas do ChatGPT no app (07/12, aprovado por Matheus; ramo treino-figuras-chatgpt)
+- As 40 figuras do Workout Guide trocadas pelas do ChatGPT (figuras-chatgpt/). Script: gerar-figuras-chatgpt.py (recorta a margem branca, centraliza num quadrado com folga de 6%, deixa o quase branco em branco puro).
+- Dois tamanhos em raiz-react-source/public/exercicios/: p/ (160 px, figurinhas, 168 KB as 40) e g/ (720 px, ficha e treino um por vez, 1,1 MB as 40). Chave `fig` em src/lib/exercises.js = nome do arquivo (ex: supino-reto); GROUP_FIG atualizado.
+- src/lib/exerciseFigures.js apagado; ExerciseFigure.jsx agora mostra uma imagem (size p ou g).
+- Sem internet: o service worker guarda as 80 imagens no cache raiz-figuras-v1 na instalação e serve /exercicios/ do cache. Se trocar alguma figura, mudar a versão do cache em public/sw.js.
+- Tema escuro: testadas duas opções na prévia (13-previa-figuras-chatgpt-temas.png): cartão claro ou filtro invert + hue-rotate. Matheus escolheu o cartão claro (#F4F3EE) para ver bem o exercício; o filtro foi descartado. No claro, mix-blend-mode multiply faz o branco sumir no cartão.
+- Créditos do Workout Guide/Everkinetic retirados do Perfil e da aba Modelos (nenhuma figura antiga sobrou).
+- Próximo: variações novas (Voador/peck deck e outras que Matheus vai escolher), no mesmo estilo.

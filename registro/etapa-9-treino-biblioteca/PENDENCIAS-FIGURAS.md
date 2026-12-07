@@ -2,7 +2,7 @@
 
 Publicadas como estão em 2026-12-03. Matheus vai preparar imagens mais fiéis para estas; quando chegarem, trocar a figura (chave `fig` em src/lib/exercises.js e dados em src/lib/exerciseFigures.js), refazer o vermelho e conferir.
 
-**Atualização 07/12:** chegaram figuras novas do ChatGPT para todos os exercícios (pasta figuras-chatgpt/), inclusive as 7 abaixo. As 40 estão completas (Fly e Abdutora refeitos).
+**Atualização 07/12:** chegaram figuras novas do ChatGPT para todos os exercícios (pasta figuras-chatgpt/), inclusive as 7 abaixo. As 40 estão completas (Fly e Abdutora refeitos) e foram colocadas no app em 07/12: todas as pendências abaixo foram resolvidas com as figuras novas.
 
 | Exercício | Figura atual | O que não condiz |
 |---|---|---|
