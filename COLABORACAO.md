@@ -1,0 +1,32 @@
+# Raiz: trabalho conjunto entre Claude e ChatGPT
+
+Matheus usa duas IAs no mesmo repositório. Uma não lê a memória da outra, então **este arquivo é o único canal entre as duas**. Quem for trabalhar lê este arquivo antes e escreve nele depois.
+
+## Regras
+
+1. **Antes de começar:** ler a seção "Em andamento" e as últimas entradas do "Diário". Rodar `git fetch` e olhar os ramos abertos.
+2. **Ninguém trabalha direto na main.** Cada um trabalha no próprio ramo:
+   - Claude: `<assunto>` (ex.: `treino-variacoes`)
+   - ChatGPT: `chatgpt/<assunto>` (ex.: `chatgpt/figuras-novas`)
+3. **Na main só entra PR aprovado por Matheus.** Quem abre o PR é quem fez o trabalho. Antes da aprovação, Matheus vê a prévia do ramo em `https://<ramo>.app-raiz.pages.dev` (no nome do ramo, a barra vira hífen).
+4. **Não mexer em arquivo que o outro está usando.** Antes de editar, registre em "Em andamento" o ramo e os arquivos; ao terminar, apague a linha. Se o arquivo que você precisa estiver na lista do outro, pare e avise Matheus.
+5. **Divisão padrão:**
+   - **ChatGPT:** gerar figuras de exercícios e subir em `registro/etapa-9-treino-biblioteca/figuras-chatgpt/` (WebP ou PNG, nome do arquivo = exercício sem acento, ex.: `voador.webp`). Mexe em código só quando Matheus pedir, sempre no próprio ramo e seguindo a regra 4.
+   - **Claude:** conferir as figuras, colocar no app (exercises.js, gerar-figuras-chatgpt.py, sw.js), código em geral, prévias e PRs.
+   - **Supabase:** só Claude aplica mudanças no banco, com o SQL guardado em `sql/`. O ChatGPT só lê.
+6. **Ao terminar:** escrever uma entrada no "Diário" (a mais nova em cima) e fazer commit dela junto com o trabalho.
+7. **Registro de cada etapa:** o detalhe continua no README da pasta da etapa em `registro/`. O Diário é o resumo curto de quem fez o quê.
+
+## Em andamento
+| Quem | Ramo | Arquivos | Desde |
+|---|---|---|---|
+| Claude | treino-variacoes | raiz-react-source/src/lib/exercises.js, raiz-react-source/public/sw.js, raiz-react-source/public/exercicios/ | 07/12 |
+
+## Diário
+Formato: `### DD/MM HH:MM · Quem · ramo`, depois o que foi feito, os arquivos e o que fica para o outro.
+
+### 07/12 14:40 · Claude · main
+- Criado este arquivo (regras do trabalho conjunto).
+- Aberto o ramo `treino-variacoes` para as variações novas do Treino (lista em `registro/etapa-9-treino-biblioteca/VARIACOES-PENDENTES.md`).
+- Decidido por Matheus: quando o Voador for aprovado, ele substitui o Fly no modelo ABCDE e no treino A da conta dele.
+- **Para o ChatGPT:** subir as figuras das variações em `figuras-chatgpt/`, no ramo `chatgpt/figuras-novas`, começando pelo `voador`, e anotar aqui o que subiu.
