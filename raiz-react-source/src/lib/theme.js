@@ -11,8 +11,19 @@ function effectiveDark(theme) {
   return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
+// PRÉVIA (temporário): como as figuras do Treino aparecem no tema escuro. Sai depois da escolha.
+const FIG_KEY = 'raiz_fig_escuro';
+export function getFigDark() {
+  try { return localStorage.getItem(FIG_KEY) || 'cartao'; } catch { return 'cartao'; }
+}
+export function setFigDark(v) {
+  try { localStorage.setItem(FIG_KEY, v); } catch { /* ignore */ }
+  applyTheme();
+}
+
 export function applyTheme(theme = getTheme()) {
   const root = document.documentElement;
+  root.setAttribute('data-figdark', getFigDark());
   if (theme === 'auto') root.removeAttribute('data-theme');
   else root.setAttribute('data-theme', theme);
   const meta = document.querySelector('meta[name="theme-color"]');

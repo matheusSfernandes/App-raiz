@@ -3,7 +3,8 @@ import { useAppData } from '../../context/AppDataContext';
 import { todayKey } from '../../lib/helpers';
 import { computeAchievements, ACHIEVEMENTS, loadAchievementStats } from '../../lib/achievements';
 import { sb } from '../../lib/supabaseClient';
-import { getTheme, setTheme } from '../../lib/theme';
+import { getTheme, setTheme, getFigDark, setFigDark } from '../../lib/theme';
+import ExerciseFigure from '../ui/ExerciseFigure';
 import { downloadBackup } from '../../lib/backup';
 import { forgetEmail } from '../../lib/remember';
 import { isOnline } from '../../lib/offline';
@@ -46,6 +47,8 @@ export default function PerfilView({ onNavigate }) {
   const [levelInfo, setLevelInfo] = useState(null);
   const [theme, setThemeState] = useState(getTheme());
   function chooseTheme(t) { setTheme(t); setThemeState(t); }
+  const [figDark, setFigDarkState] = useState(getFigDark());
+  function chooseFigDark(v) { setFigDark(v); setFigDarkState(v); }
 
   useEffect(() => {
     if (!isEditing) setDraft(emptyDraft(profile));
@@ -170,6 +173,17 @@ export default function PerfilView({ onNavigate }) {
         <button className={`seg-btn ${theme === 'dark' ? 'active' : ''}`} onClick={() => chooseTheme('dark')}>Escuro</button>
         <button className={`seg-btn ${theme === 'auto' ? 'active' : ''}`} onClick={() => chooseTheme('auto')}>Automático</button>
       </div>
+      {/* PRÉVIA (temporário): escolher como as figuras do Treino ficam no tema escuro */}
+      <div className="notif-hint" style={{ margin: '12px 2px 6px' }}>Prévia: figuras do Treino no tema escuro</div>
+      <div className="segmented">
+        <button className={`seg-btn ${figDark === 'cartao' ? 'active' : ''}`} onClick={() => chooseFigDark('cartao')}>Cartão claro</button>
+        <button className={`seg-btn ${figDark === 'filtro' ? 'active' : ''}`} onClick={() => chooseFigDark('filtro')}>Filtro</button>
+      </div>
+      <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+        {['supino-reto', 'puxada-aberta', 'leg-press', 'rosca-direta'].map(f => (
+          <span key={f} className="tr-thumb" style={{ width: 64, height: 64 }}><ExerciseFigure fig={f} /></span>
+        ))}
+      </div>
       <div className="notif-hint">Automático segue o tema do seu celular ou computador.</div>
 
       <div className="section-title">Preferências</div>
@@ -212,13 +226,6 @@ export default function PerfilView({ onNavigate }) {
       </a>
       <a className="setting-row link-row" href="/termos.html" target="_blank" rel="noopener">
         <div><div className="setting-text">Termos de uso</div><div className="setting-sub">Regras para usar o app</div></div>
-        <span className="chev">›</span>
-      </a>
-      <a className="setting-row link-row" href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br" target="_blank" rel="noopener">
-        <div>
-          <div className="setting-text">Créditos das ilustrações</div>
-          <div className="setting-sub">Exercícios do Treino: Workout Guide (Bryl Lim) a partir de Everkinetic, licença CC BY-SA 4.0. Modificadas no Raiz: recorte, cor do traço e músculo destacado em vermelho.</div>
-        </div>
         <span className="chev">›</span>
       </a>
       <button className="setting-row link-row" onClick={() => setDeleteOpen(o => !o)} aria-expanded={deleteOpen}>
