@@ -172,3 +172,18 @@ Primeira melhoria feita no fluxo com ramos (ramo treino-indice, prévia em trein
 - Prévia na conta de teste: meta de 2 treinos foi de 50% a concluída sozinha; carga 70 de 80 kg (88%); 2 por semana por 8 semanas = 1 de 8 (13%). Prints: 11-previa-metas-treino-card.jpg, 11-previa-meta-cumprida.jpg, 11-previa-metas-formulario.jpg, 11-previa-metas-lista.jpg. Dados de teste apagados (3 metas, 2 treinos, 2 séries, 1 treino e 1 exercício, rascunho).
 - Observação: no Treino o formulário abre dentro do card (caixa dentro de caixa); Matheus aprovou assim.
 - Conferido no app oficial depois do merge: a versão nova carrega. Na conta de teste (sem treinos) a Semana mostra só "Você ainda não tem treinos", como antes; o card Metas de treino aparece quando a conta tem treinos (visto na prévia). Checklist: linha 58.
+
+## Treino no calendário (07/12, aprovado por Matheus na prévia; PR #4)
+- O treino deixou de ficar isolado: aparece como compromisso no Seu dia e na Semana da Rotina, na cor do treino. Não vira hábito nem tarefa: só se marca concluindo o treino na aba Treino.
+- Banco: workout_schedule ganhou start_time ('HH:MM') e duration_min (10 a 300), vazios por padrão (sql/2026-12-07-treino-calendario.sql), só acréscimo.
+- Editar semana: cada dia com treino tem horário e duração (30 min a 2h, padrão 1h). Sem horário no dia, vale o horário padrão do treino (workout_plans.start_time, campo renomeado no formulário para "Horário padrão"); sem nenhum dos dois, o treino fica em "Sem horário" no Seu dia.
+- Seu dia: bloco na faixa de horários com ícone de haltere, "10:00 - 11:15 · treino"; feito = visto e bloco esmaecido (substituído mostra "feito: B"). Entra no resumo do cartão recolhido. Tocar abre o Treino.
+- Semana da Rotina: o treino de cada dia no topo, com horário e situação (Feito, Feito: B, Passou sem treino; "(extra)" para treino feito em dia de descanso). Tocar abre o Treino.
+- Porcentagem do dia (Início): linha "Treino 0/1" nos dias com treino programado; o anel é a média de hábitos, tarefas e treino. Descanso não conta. Treino substituído conta como feito.
+- Aba Treino: card de hoje e lista da semana mostram o horário do dia.
+- Lembrete: send-reminders usa o horário do dia e, se vazio, o do treino. Publicada no Supabase (versão 4) depois do merge.
+- Atualização entre telas: evento raiz-workout-changed ao salvar a semana, salvar um treino, concluir e apagar um treino feito.
+- Arquivos: src/lib/workoutDay.js (slotFor, workoutForDay, useWorkoutRange), DayTimeline.jsx, InicioView.jsx, SemanaPanel.jsx, RotinaView.jsx, App.jsx, TreinoView.jsx (WeekEditor), Icons.jsx (DumbbellIcon), index.css (.day-tl-block.workout, .week-workout, .wk-edit-slot), supabase/functions/send-reminders/index.ts.
+- Prévia na conta de teste (Seg 10:00 por 75 min, Qua usando as 18:00 do treino, Sex sem horário): bloco 10:00 - 11:15 e Treino 0/1 no Início (12-previa-seu-dia.jpg). Dados de teste apagados (semana, 2 treinos, 2 exercícios): conta de teste só com conta e perfil.
+- Conferido no app oficial depois do merge, conta do Matheus: Semana da Rotina com A a E nas cores dos treinos e o A de hoje marcado Feito sozinho (12-depois-semana-rotina-app-real.jpg).
+- Ida ao Google Agenda continua dependendo do envio Raiz para Google (linha 53 da checklist).
