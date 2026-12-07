@@ -17,5 +17,9 @@ for f in sorted(SRC.glob('*.webp')):
     sq = Image.new('RGB', (side, side), 'white')
     sq.paste(crop, ((side - crop.width) // 2, (side - crop.height) // 2))
     for k, (px, q) in SIZES.items():
-        sq.resize((px, px), Image.LANCZOS).save(OUT / k / f.name, 'WEBP', quality=q, method=6)
+        small = sq.resize((px, px), Image.LANCZOS)
+        # Quase branco vira branco puro, para o fundo sumir certinho no cartão (claro e escuro)
+        lum = small.convert('L').point(lambda v: 255 if v >= 238 else 0)
+        small.paste((255, 255, 255), mask=lum)
+        small.save(OUT / k / f.name, 'WEBP', quality=q, method=6)
 print('ok')
