@@ -178,11 +178,12 @@ De tempos em tempos, conferir os avisos (advisors) do painel. O aviso de proteç
 ## 10. Pendências e futuro
 
 - **Pendências registradas em 04/12/2026 (para retomar depois):**
-  1. **As 7 figuras do Treino** com detalhes a corrigir (Supino reto, Agachamento hack, Cadeira flexora, Remada aberta, Stiff, Afundo, Crucifixo inverso), quando Matheus trouxer imagens mais fiéis. Lista em `registro/etapa-9-treino-biblioteca/PENDENCIAS-FIGURAS.md`.
+  1. ~~As 7 figuras do Treino com detalhes a corrigir~~: resolvido em 07/12/2026 com a troca das 40 figuras pelas do ChatGPT (PR #7, ver abaixo).
   2. **Ideias de visual do Índice de treino** (menos texto com detalhe ao tocar, três mini cartões com anel, seta de variação contra a semana anterior, anel na cor da faixa, fundo com degradê suave). Guardadas no README da etapa 9.
   3. **Apagar o site raizesagrada no Netlify** (hospedagem antiga; app Netlify já suspenso no GitHub), só com confirmação de Matheus.
   4. **Etapa 7, preparar para vender** (checklist, itens A fazer da etapa 7).
 - **Treino no calendário: publicado em 07/12/2026 (PR #4).** Horário e duração por dia, bloco no Seu dia e na Semana da Rotina, linha Treino na porcentagem do dia, lembrete no horário do dia. Detalhes no README da etapa 9.
+- **Figuras do Treino trocadas em 07/12/2026 (PR #7).** As 40 figuras agora são as geradas por Matheus no ChatGPT (`public/exercicios/`, sem crédito a terceiros; pelos termos da OpenAI pertencem a quem gerou). As figuras antigas do Workout Guide saíram do app e os créditos saíram do Perfil. Como voltar, se um dia precisar, está em "Histórico das figuras do Treino" no README da etapa 9.
 - **Próximo:** as ideias da análise do Evolua Já (`docs/4-analise-evolua-ja.md`), com 4 decisões pendentes.
 
 - **Etapa 7, preparar para vender:** próximos passos da checklist.

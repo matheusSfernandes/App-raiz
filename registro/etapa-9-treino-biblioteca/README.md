@@ -200,3 +200,14 @@ Primeira melhoria feita no fluxo com ramos (ramo treino-indice, prévia em trein
 - Tema escuro: testadas duas opções na prévia (13-previa-figuras-chatgpt-temas.png): cartão claro ou filtro invert + hue-rotate. Matheus escolheu o cartão claro (#F4F3EE) para ver bem o exercício; o filtro foi descartado. No claro, mix-blend-mode multiply faz o branco sumir no cartão.
 - Créditos do Workout Guide/Everkinetic retirados do Perfil e da aba Modelos (nenhuma figura antiga sobrou).
 - Próximo: variações novas (Voador/peck deck e outras que Matheus vai escolher), no mesmo estilo.
+
+## Histórico das figuras do Treino (para voltar, se um dia precisar)
+Decisão de 07/12/2026 (Matheus): usar só as figuras do ChatGPT; as antigas ficam apenas documentadas aqui, fora do app, e sem crédito no Perfil.
+
+| Período | Origem | Onde está |
+|---|---|---|
+| 03/12 (descartadas) | Desenhos próprios em SVG e figuras do Gemini | descartado-prompts-gemini.md |
+| 03/12 a 07/12 | Workout Guide (github.com/bryllim/workout-guide, pasta packages/workout-guide/assets/<slug>/frame-1..3.svg), base Everkinetic, licença CC BY-SA 4.0 | Mapa nome no Raiz e slug: mapa-40-exercicios.py; quadro escolhido: quadros-escolhidos.py; vermelho: poligonos-vermelho.py; gerador: gerar-figuras.mjs; arquivo final src/lib/exerciseFigures.js no commit e59a879 (antes do PR #7) |
+| desde 07/12 | ChatGPT, geradas por Matheus | figuras-chatgpt/ (originais 1024 px) e gerar-figuras-chatgpt.py |
+
+Para voltar às antigas: recuperar o arquivo com `git show e59a879:raiz-react-source/src/lib/exerciseFigures.js`, o ExerciseFigure.jsx do mesmo commit e as chaves `fig` antigas de src/lib/exercises.js, e repor no Perfil o crédito obrigatório da licença CC BY-SA 4.0 ("Workout Guide (Bryl Lim) a partir de Everkinetic, licença CC BY-SA 4.0, modificadas").
