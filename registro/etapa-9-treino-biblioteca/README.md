@@ -211,3 +211,6 @@ Decisão de 07/12/2026 (Matheus): usar só as figuras do ChatGPT; as antigas fic
 | desde 07/12 | ChatGPT, geradas por Matheus | figuras-chatgpt/ (originais 1024 px) e gerar-figuras-chatgpt.py |
 
 Para voltar às antigas: recuperar o arquivo com `git show e59a879:raiz-react-source/src/lib/exerciseFigures.js`, o ExerciseFigure.jsx do mesmo commit e as chaves `fig` antigas de src/lib/exercises.js, e repor no Perfil o crédito obrigatório da licença CC BY-SA 4.0 ("Workout Guide (Bryl Lim) a partir de Everkinetic, licença CC BY-SA 4.0, modificadas").
+
+### Conferência das figuras novas (07/12, PR #7)
+- No app real (conta do Matheus, PC): figurinhas novas nos cards dos treinos e ficha do Supino reto com a figura de 720 px. Créditos do Workout Guide não aparecem mais. O cache raiz-figuras-v1 tem as 80 imagens, então funcionam sem internet. Nenhum dado de teste criado. Depois: 13-depois-figuras-chatgpt-app-real.jpg.
