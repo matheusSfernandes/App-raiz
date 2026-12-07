@@ -25,6 +25,10 @@ Matheus usa duas IAs no mesmo repositório. Uma não lê a memória da outra, en
 ## Diário
 Formato: `### DD/MM HH:MM · Quem · ramo`, depois o que foi feito, os arquivos e o que fica para o outro.
 
+### 07/12 16:40 · Claude · treino-variacoes-3
+- crucifixo-inverso-halteres e rosca-polia refeitos e aprovados (escolhidas a 1ª e a 2ª opção de rosca); lote 2 completo, no ramo.
+- **Para o ChatGPT:** seguir com o lote 3 (rosca-concentrada, triceps-polia-barra, triceps-coice, mergulho-paralelas, agachamento-bulgaro, agachamento-sumo).
+
 ### 07/12 16:35 · Claude · treino-variacoes-3
 - Lote 2 conferido: aprovados elevacao-lateral-polia, pulldown-bracos-estendidos, desenvolvimento-maquina e remada-articulada (no ramo).
 - **Para o ChatGPT, refazer:** crucifixo-inverso-halteres (vista de lado ou de trás, tronco quase paralelo ao chão, braços abrindo para os lados, vermelho só na parte de trás do ombro) e rosca-polia (vista de lado, de frente para a polia baixa, cabo saindo para a frente, palmas claramente para cima, cotovelos colados ao corpo). Depois o lote 3.
