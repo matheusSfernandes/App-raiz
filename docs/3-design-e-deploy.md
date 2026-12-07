@@ -182,6 +182,8 @@ De tempos em tempos, conferir os avisos (advisors) do painel. O aviso de proteç
   2. **Ideias de visual do Índice de treino** (menos texto com detalhe ao tocar, três mini cartões com anel, seta de variação contra a semana anterior, anel na cor da faixa, fundo com degradê suave). Guardadas no README da etapa 9.
   3. **Apagar o site raizesagrada no Netlify** (hospedagem antiga; app Netlify já suspenso no GitHub), só com confirmação de Matheus.
   4. **Etapa 7, preparar para vender** (checklist, itens A fazer da etapa 7).
+- **Próxima melhoria combinada em 07/12/2026: treino no calendário.** O treino deixa de ficar isolado: Editar semana ganha horário e duração por dia (colunas novas em workout_schedule, só acréscimo); o treino do dia aparece como bloco no Seu dia e na Semana da Rotina, na cor do treino, como um compromisso; concluir na aba Treino marca o bloco sozinho; conta na porcentagem do dia (descanso não conta); o lembrete usa o horário do dia. Treino não vira hábito nem tarefa (marcar só no Treino). Ir ao Google Agenda depende do envio Raiz para Google (linha 53).
+- **Depois:** as ideias da análise do Evolua Já (`docs/4-analise-evolua-ja.md`), com 4 decisões pendentes.
 
 - **Etapa 7, preparar para vender:** próximos passos da checklist.
 - **Adiado por custo, só depois das primeiras vendas:** domínio próprio, Supabase Pro (com proteção contra senhas vazadas), registro no INPI, e-mail próprio (SMTP) para os e-mails de login, publicação nas lojas (Google Play e App Store).
