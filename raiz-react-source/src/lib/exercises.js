@@ -61,7 +61,7 @@ export const EXERCISES = [
     tips: ['Fique de lado para a polia, com o cabo passando à frente do corpo.', 'Suba o braço para o lado até a altura do ombro, cotovelo levemente dobrado.', 'Segure no aparelho com a outra mão e desça devagar, sem balançar o corpo.'] },
   { name: 'Elevação frontal', group: 'Ombros', equipment: 'Halteres', fig: 'elevacao-frontal',
     tips: ['Suba o braço à frente até a altura dos ombros.', 'Tronco parado, sem balançar.', 'Pode alternar os braços ou subir os dois juntos.'] },
-  { name: 'Crucifixo inverso', group: 'Ombros', equipment: 'Halteres ou máquina (peck deck)', fig: 'crucifixo-inverso', aka: ['crucifixo invertido', 'voador invertido'],
+  { name: 'Crucifixo inverso', group: 'Ombros', equipment: 'Máquina (peck deck)', fig: 'crucifixo-inverso', aka: ['crucifixo invertido', 'voador invertido'],
     tips: ['Tronco inclinado à frente, coluna reta.', 'Abra os braços para os lados até a linha dos ombros.', 'Trabalha a parte de trás do ombro: use pouco peso.'] },
   { name: 'Crucifixo inverso com halteres', group: 'Ombros', equipment: 'Halteres', fig: 'crucifixo-inverso-halteres', aka: ['crucifixo inverso halteres', 'elevação posterior', 'elevacao posterior', 'voador invertido com halteres'],
     tips: ['Joelhos levemente dobrados e tronco inclinado à frente, costas retas.', 'Abra os braços para os lados com cotovelos levemente dobrados, até a altura dos ombros.', 'Use carga leve e desça devagar, sem dar impulso com o tronco.'] },
