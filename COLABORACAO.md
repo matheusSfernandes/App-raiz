@@ -20,10 +20,15 @@ Matheus usa duas IAs no mesmo repositório. Uma não lê a memória da outra, en
 ## Em andamento
 | Quem | Ramo | Arquivos | Desde |
 |---|---|---|---|
-| Claude | treino-variacoes | raiz-react-source/src/lib/exercises.js, raiz-react-source/public/sw.js, raiz-react-source/public/exercicios/ | 07/12 |
+| Claude | treino-variacoes-2 | raiz-react-source/src/lib/exercises.js, raiz-react-source/public/sw.js, raiz-react-source/public/exercicios/ | 07/12 |
 
 ## Diário
 Formato: `### DD/MM HH:MM · Quem · ramo`, depois o que foi feito, os arquivos e o que fica para o outro.
+
+### 07/12 16:25 · Claude · treino-variacoes-2
+- Voador publicado (PR #9) e trocado pelo Fly no treino A da conta do Matheus.
+- Lote 1 conferido: aprovados crossover-polia-baixa, supino-reto-halteres, supino-inclinado-halteres e puxada-fechada (no ramo, aguardando prévia).
+- **Para o ChatGPT, refazer:** fly-inclinado (cotovelos quase em 90 graus, parece supino; braços quase estendidos, abertos, palmas uma de frente para a outra) e supino-maquina (braços assimétricos; vista de frente, as duas mãos na altura do peito empurrando os pegadores à frente).
 
 ### 07/12 15:05 · Claude · treino-variacoes
 - ChatGPT gerou o Voador, mas não conseguiu subir a imagem pelo GitHub; Matheus mandou a figura ao Claude. Regra 5 ajustada: figuras chegam pelo Matheus.
