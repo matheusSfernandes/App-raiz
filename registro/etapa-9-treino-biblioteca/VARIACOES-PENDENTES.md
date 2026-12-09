@@ -44,4 +44,4 @@ Cada item novo precisa de: figura no ChatGPT (mesmo estilo das 40), nome, grupo,
 - [x] Prancha lateral · arquivo `prancha-lateral.webp` (no app, 09/12)
 
 ## Próximo (09/12)
-Lista de 23 completa. Matheus notou que faltam versões na polia, como tríceps francês na polia e tríceps testa na polia, e vai mandar a lista do que queria desde o início. Próximo passo: comparar essa lista com a biblioteca (62 exercícios) e gerar o prompt das figuras que faltam, com nome de arquivo (ex.: `triceps-frances-polia.webp`, `triceps-testa-polia.webp`).
+Lista de 23 completa. Faltam 4 figuras da lista original de Matheus. Prompt e passo a passo em PROMPT-FIGURAS-PENDENTES.md.
