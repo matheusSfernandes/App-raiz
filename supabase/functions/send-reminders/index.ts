@@ -1,5 +1,5 @@
 // Raiz: envia os lembretes push (hábitos com horário, tarefas com hora de início, treino do dia
-// no horário do treino e revisão da semana aos domingos, 19h). Chamado a cada minuto pelo pg_cron do banco.
+// no horário do treino, lembrete gentil às 21h e revisão da semana aos domingos, 19h). Chamado a cada minuto pelo pg_cron do banco.
 // Segredos ficam no Vault: o segredo do agendamento e as chaves VAPID (geradas aqui
 // na primeira execução). Só a chave pública vai para a tabela app_config.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
@@ -60,7 +60,7 @@ type Msg = { ref: string; title: string; body: string; url: string };
 async function messagesFor(userId: string, tz: string): Promise<Msg[]> {
   const now = localNow(tz);
   const today = now.dateKey;
-  const { data: prof } = await sb.from("profiles").select("notify_habits,notify_tasks,notify_review,notify_workouts").eq("id", userId).maybeSingle();
+  const { data: prof } = await sb.from("profiles").select("notify_habits,notify_tasks,notify_review,notify_workouts,notify_evening").eq("id", userId).maybeSingle();
   const out: Msg[] = [];
 
   if (prof?.notify_habits !== false) {
@@ -98,6 +98,22 @@ async function messagesFor(userId: string, tz: string): Promise<Msg[]> {
           out.push({ ref: `w:${plan.id}:${today}`, title: `Treino às ${at}`, body: plan.name, url: "/?view=treino" });
         }
       }
+    }
+  }
+
+  // 21h: lembrete gentil, só se a pessoa não registrou nada hoje (hábito, tarefa concluída, diário,
+  // lançamento ou treino). No máximo um por dia (a chave e:<dia> vai para o push_log).
+  if (prof?.notify_evening !== false && inWindow(now.minutes, 21 * 60)) {
+    const [hl, tk, jr, tx, ws] = await Promise.all([
+      sb.from("habit_logs").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("date_key", today),
+      sb.from("tasks").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("date_key", today).eq("done", true),
+      sb.from("journal_entries").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("date_key", today),
+      sb.from("transactions").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("date_key", today),
+      sb.from("workout_sessions").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("date_key", today),
+    ]);
+    const registered = (hl.count || 0) + (tk.count || 0) + (jr.count || 0) + (tx.count || 0) + (ws.count || 0);
+    if (registered === 0) {
+      out.push({ ref: `e:${today}`, title: "Como foi seu dia?", body: "Ainda não tem nada registrado hoje. Leva um minuto: marque o que fez e anote o humor.", url: "/" });
     }
   }
 
