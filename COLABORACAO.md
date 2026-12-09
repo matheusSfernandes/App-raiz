@@ -26,7 +26,7 @@ Matheus usa mais de uma IA no mesmo repositório. Uma não lê a memória da out
 
 ## Retomada (para qualquer IA continuar)
 Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABORACAO.md no repositório matheusSfernandes/App-raiz, siga o Estado atual e a seção Retomada. Não trabalhe na main."*
-- **Próximo passo:** nenhum trabalho pendente no Treino. Matheus decide o próximo assunto (checklist do Raiz; Etapa 7, preparar para vender).
+- **Próximo passo:** Matheus gera no ChatGPT 13 figuras (refazer `mergulho-paralelas` e 12 novas) e anexa. Conferir, colocar no app em ramo próprio com prévia e PR. Prompts por lote em `registro/etapa-9-treino-biblioteca/PROMPT-NOVAS-FIGURAS.md`.
 - **Quem não tem o Claude:** pode gerar figuras e conferir pelo prompt acima; mudanças no banco (Supabase) só o Claude aplica.
 - **Regras de Matheus:** figuras em traço preto sobre fundo branco, mesma pessoa, só o músculo principal em vermelho #D64541; no portal da ABS nunca alterar nada; sem travessões nos textos.
 
