@@ -18,6 +18,8 @@ Matheus usa mais de uma IA no mesmo repositório. Uma não lê a memória da out
   - ChatGPT (e outras IAs): gerar figuras e, quando Matheus pedir, código no próprio ramo. O conector do ChatGPT não sobe imagem: Matheus baixa a figura e anexa no chat do Claude, que guarda em `registro/etapa-9-treino-biblioteca/figuras-chatgpt/` (WebP ou PNG, nome do arquivo = exercício sem acento).
   - Claude: conferir figuras, colocar no app (exercises.js, gerar-figuras-chatgpt.py, sw.js), código em geral, prévias e PRs.
   - Supabase: só Claude aplica mudanças, com o SQL guardado em `sql/`. As outras IAs só leem.
+- **Dados fictícios para ver o resultado:** ao entregar uma tela nova, Claude coloca dados de exemplo na conta de teste `matheusnoem@gmail.com` (id 74e1d03f-08c5-46b1-bcc3-1d99542b814d) e não precisa apagar depois. Nunca na conta principal.
+- **Sem rolagem infinita:** toda lista nova mostra um limite (ex.: 7 itens) e um botão "Ver mais" ou paginação. Matheus pediu em 09/12.
 
 ## Estado atual (09/12/2026)
 - **Treino, biblioteca:** 79 exercícios no app, todos com figura. Listas de 07/12 e 09/12 concluídas (inclui mergulho nas paralelas refeito).
