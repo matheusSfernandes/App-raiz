@@ -49,3 +49,6 @@ O ABCDE dele não muda (nomes genéricos). Estas entram só como variações na 
 - [x] Tríceps testa na polia · `triceps-testa-polia.webp` (ramo treino-variacoes-6, 09/12)
 - [x] Rosca scott na máquina · `rosca-scott-maquina.webp` (ramo treino-variacoes-6, 09/12)
 - [x] Remada baixa aberta · `remada-baixa-aberta.webp` (ramo treino-variacoes-6, 09/12)
+
+## Lista de 09/12 (concluída, ramo treino-novas-figuras-2)
+Prompts em PROMPT-NOVAS-FIGURAS.md. Mergulho-paralelas refeito. Novas: supino-fechado, desenvolvimento-barra, remada-alta, face-pull, rosca-inclinada, pullover, agachamento-smith, afundo-halteres (no lugar da passada, que já existia como Afundo), hiperextensao, abdominal-polia, abdominal-obliquo, gluteo-maquina.
