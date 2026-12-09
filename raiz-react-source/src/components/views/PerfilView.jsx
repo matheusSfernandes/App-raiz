@@ -184,6 +184,7 @@ export default function PerfilView({ onNavigate }) {
         {[['notify_habits', 'Hábitos', 'No horário definido em cada hábito'],
           ['notify_tasks', 'Tarefas', 'Na hora de início da tarefa'],
           ['notify_workouts', 'Treino', 'No horário do treino do dia, se você ainda não treinou'],
+          ['notify_evening', 'Lembrete gentil da noite', 'Às 21h, só se você não registrou nada no dia (no máximo um por dia)'],
           ['notify_review', 'Revisão da semana', 'Domingo às 19h']].map(([field, label, sub]) => (
           <button key={field} className="setting-row sub" onClick={() => toggleKind(field)}>
             <div><div className="setting-text">{label}</div><div className="setting-sub">{sub}</div></div>
