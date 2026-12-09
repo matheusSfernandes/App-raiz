@@ -21,7 +21,7 @@ Matheus usa mais de uma IA no mesmo repositório. Uma não lê a memória da out
 
 ## Estado atual (09/12/2026)
 - **Treino, biblioteca:** 62 exercícios no app. As 23 variações da lista de 07/12 estão na main (PRs #9 a #13).
-- **Em preparo:** 3 figuras novas, `triceps-frances-polia`, `triceps-testa-polia` e `rosca-scott-maquina`, e `remada-baixa-aberta`. O ChatGPT está gerando; depois Claude confere e coloca num ramo com prévia.
+- **Em preparo:** 4 figuras novas: `triceps-frances-polia`, `triceps-testa-polia`, `rosca-scott-maquina` e `remada-baixa-aberta`. O ChatGPT está gerando; depois Claude confere e coloca num ramo com prévia.
 - **Decidido por Matheus (09/12):** o modelo ABCDE já é o treino dele e fica como está (nomes genéricos: Tríceps francês, Tríceps testa, Rosca scott, Remada aberta). As figuras novas entram na biblioteca só como variações, com nome próprio (ex.: Tríceps francês na polia), para quem quiser montar o treino assim. Nenhuma troca no ABCDE.
 - **Ideias guardadas:** mergulho-paralelas com o vermelho melhor posicionado (hoje na parte de trás do ombro).
 
