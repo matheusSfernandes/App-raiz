@@ -66,3 +66,6 @@ Formato: `### DD/MM HH:MM · Quem · ramo`, depois o que foi feito, os arquivos 
 
 ### 09/12 · Claude · treino-variacoes-6
 - Lote 5 juntado na main (PR #15): tríceps francês e testa na polia, rosca scott na máquina e remada baixa aberta. 66 exercícios. ABCDE intacto.
+
+### 09/12 · Claude · treino-abcde-variacoes
+- PR #16 na main: ABCDE com as variações na polia, na máquina e remada baixa aberta; conta principal de Matheus atualizada pelo SQL `sql/2026-12-09-abcde-variacoes-conta-matheus.sql` (histórico de cargas renomeado junto).

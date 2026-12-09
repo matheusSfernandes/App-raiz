@@ -25,6 +25,7 @@ Matheus usa mais de uma IA no mesmo repositório. Uma não lê a memória da out
 - **Treino, biblioteca:** 79 exercícios no app, todos com figura. Listas de 07/12 e 09/12 concluídas (inclui mergulho nas paralelas refeito).
 - **ABCDE (09/12):** o modelo e a conta principal de Matheus (matheus9130) usam as variações que ele faz: francês e testa na polia (A e E), rosca scott na máquina (B e E), remada baixa aberta (B). A conta matheusnoem@gmail.com não foi alterada.
 - **Revisão de figuras (09/12):** os 6 do Lote A foram corrigidos e estão na main (mergulho nas paralelas, abdutora, agachamento sumô, leg press, cadeira flexora, remada baixa aberta). Faltam, como detalhe e sem urgência, os do Lote B em `registro/etapa-9-treino-biblioteca/PROMPT-CORRECAO-VERMELHO.md`: búlgaro, afundo, stiff, tríceps coice, crucifixo inverso com halteres e supino inclinado (opcionais: supino inclinado com halteres e fly inclinado). Levantamento terra: a da main tem o vermelho certo mas roupa estranha; pedir de costas, com regata e bermuda. Mergulho nas paralelas: na miniatura o vermelho pode parecer ombro.
+- **Ideias do Evolua Já (análise em `claude/analise-evolua-ja.md` no projeto do Claude):** feitas: 1 (sequência com folga: já existia, são 2 congelamentos por mês), 2 (diário com 3 coisas boas e plano se X, então Y) e 3 (sono no Diário, com média de 7 noites e regularidade). Próxima: 4, hábitos para largar, seção "Para largar" na página de Hábitos, com botão "Tive um deslize" (Matheus ainda não deu o "pode fazer"). Depois: 5 evolução por áreas, 6 lembrete gentil à noite, 7 estudos com revisão, 8 finanças, 9 lazer.
 - **Ideias guardadas:** cardio e antebraço abaixo. Cardio e antebraço (rosca de punho, rosca inversa) ainda não existem na biblioteca.
 
 ## Retomada (para qualquer IA continuar)
@@ -40,6 +41,9 @@ Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABOR
 ## Diário
 Formato: `### DD/MM · Quem · ramo`, 2 a 3 linhas.
 
+### 09/12 · Claude · evolua-2-diario-gratidao
+- Diário ganhou 3 coisas boas, plano se X, então Y e sono (dormi/acordei, média de 7 noites, regularidade), com botão e cartões novos. SQL em `sql/2026-12-09-diario-*.sql`. Lista do diário no Histórico com Ver mais. Dados de exemplo na conta de teste matheusnoem.
+
 ### 09/12 · Claude · treino-figuras-corrigidas-2
 - PR #23 na main: figuras corrigidas de abdutora, agachamento sumô, remada baixa aberta, leg press, cadeira flexora e mergulho nas paralelas. Lote B (detalhes) e levantamento terra de costas ficam pendentes, sem urgência.
 
@@ -48,6 +52,3 @@ Formato: `### DD/MM · Quem · ramo`, 2 a 3 linhas.
 
 ### 09/12 · Claude · treino-novas-figuras-2
 - 13 figuras novas na main (PRs #17 a #19): supino fechado, desenvolvimento com barra, remada alta, face pull, rosca inclinada, pullover, agachamento no Smith, afundo com halteres, hiperextensão, abdominal na polia, abdominal oblíquo, glúteo na máquina e mergulho refeito. 79 exercícios.
-
-### 09/12 · Claude · treino-abcde-variacoes
-- PR #16 na main: ABCDE com as variações na polia, na máquina e remada baixa aberta; conta principal de Matheus atualizada pelo SQL `sql/2026-12-09-abcde-variacoes-conta-matheus.sql` (histórico de cargas renomeado junto).
