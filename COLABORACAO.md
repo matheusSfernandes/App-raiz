@@ -25,7 +25,7 @@ Matheus usa mais de uma IA no mesmo repositório. Uma não lê a memória da out
 - **Treino, biblioteca:** 79 exercícios no app, todos com figura. Listas de 07/12 e 09/12 concluídas (inclui mergulho nas paralelas refeito).
 - **ABCDE (09/12):** o modelo e a conta principal de Matheus (matheus9130) usam as variações que ele faz: francês e testa na polia (A e E), rosca scott na máquina (B e E), remada baixa aberta (B). A conta matheusnoem@gmail.com não foi alterada.
 - **Revisão de figuras (09/12):** os 6 do Lote A foram corrigidos e estão na main (mergulho nas paralelas, abdutora, agachamento sumô, leg press, cadeira flexora, remada baixa aberta). Faltam, como detalhe e sem urgência, os do Lote B em `registro/etapa-9-treino-biblioteca/PROMPT-CORRECAO-VERMELHO.md`: búlgaro, afundo, stiff, tríceps coice, crucifixo inverso com halteres e supino inclinado (opcionais: supino inclinado com halteres e fly inclinado). Levantamento terra: a da main tem o vermelho certo mas roupa estranha; pedir de costas, com regata e bermuda. Mergulho nas paralelas: na miniatura o vermelho pode parecer ombro.
-- **Ideias do Evolua Já (análise em `claude/analise-evolua-ja.md` no projeto do Claude):** feitas: 1 (sequência com folga: já existia, são 2 congelamentos por mês), 2 (diário com 3 coisas boas e plano se X, então Y) e 3 (sono no Diário, com média de 7 noites e regularidade). Próxima: 4, hábitos para largar, seção "Para largar" na página de Hábitos, com botão "Tive um deslize" (Matheus ainda não deu o "pode fazer"). Depois: 5 evolução por áreas, 6 lembrete gentil à noite, 7 estudos com revisão, 8 finanças, 9 lazer.
+- **Ideias do Evolua Já (análise em `claude/analise-evolua-ja.md` no projeto do Claude):** na main: 1 (sequência com folga: já existia), 2 (diário com 3 coisas boas e plano se X, então Y), 3 (sono no Diário), 4 (hábitos para largar, seção na página de Hábitos), 5 (evolução por áreas em Conquistas, abaixo do cartão de nível), 6 (lembrete gentil às 21h, só se nada foi registrado; chave no Perfil; função `send-reminders` versão 5 publicada) e 7 (estudos com revisão em 1, 7 e 30 dias; o menu Foco passou a se chamar Estudos). O diário também lembra se os detalhes ficaram abertos ou fechados (neste aparelho). Faltam: 8 finanças com previsto, cartão e parcelado (Matheus ainda não deu o "pode fazer") e 9 lazer como área e conquista.
 - **Ideias guardadas:** cardio e antebraço abaixo. Cardio e antebraço (rosca de punho, rosca inversa) ainda não existem na biblioteca.
 
 ## Retomada (para qualquer IA continuar)
@@ -41,6 +41,9 @@ Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABOR
 ## Diário
 Formato: `### DD/MM · Quem · ramo`, 2 a 3 linhas.
 
+### 09/12 · Claude · evolua-4 a evolua-7
+- PRs #28 a #31 na main: hábitos para largar, evolução por áreas, lembrete das 21h e estudos com revisão. SQL em `sql/2026-12-09-*.sql`; dados de exemplo na conta de teste matheusnoem. Menu Foco renomeado para Estudos.
+
 ### 09/12 · Claude · evolua-2-diario-gratidao
 - Diário ganhou 3 coisas boas, plano se X, então Y e sono (dormi/acordei, média de 7 noites, regularidade), com botão e cartões novos. SQL em `sql/2026-12-09-diario-*.sql`. Lista do diário no Histórico com Ver mais. Dados de exemplo na conta de teste matheusnoem.
 
@@ -49,6 +52,3 @@ Formato: `### DD/MM · Quem · ramo`, 2 a 3 linhas.
 
 ### 09/12 · Claude · treino-figuras-corrigidas-1
 - PR #21 na main: agachamento livre, levantamento terra, mergulho no banco e rosca martelo com o vermelho em um só músculo. Dicas do crucifixo inverso na máquina corrigidas (PR #20). Histórico de cargas de scott e remada aberta: não havia séries com nome antigo.
-
-### 09/12 · Claude · treino-novas-figuras-2
-- 13 figuras novas na main (PRs #17 a #19): supino fechado, desenvolvimento com barra, remada alta, face pull, rosca inclinada, pullover, agachamento no Smith, afundo com halteres, hiperextensão, abdominal na polia, abdominal oblíquo, glúteo na máquina e mergulho refeito. 79 exercícios.
