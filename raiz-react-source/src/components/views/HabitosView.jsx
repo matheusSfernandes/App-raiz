@@ -7,6 +7,7 @@ import { ALL_DAYS, isFlexible, isNumeric, bestStreak, formatAmount, weekStartKey
 import { CheckIcon, FlameIcon, PencilIcon } from '../ui/Icons';
 import { burstConfetti, playSuccessSound } from '../../lib/effects';
 import { LIMITS, toNum, maxMsg } from '../../lib/validate';
+import QuitSection from '../QuitSection';
 
 /* ---------- Formulário ---------- */
 
@@ -381,6 +382,7 @@ export default function HabitosView({ startNew = false }) {
           <div className="notif-hint" style={{ marginTop: 6 }}>Toque no nome de um hábito para ver a evolução dele.</div>
         </>
       )}
+      <QuitSection />
     </div>
   );
 }

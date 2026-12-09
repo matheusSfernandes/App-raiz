@@ -1,0 +1,156 @@
+import { useEffect, useState, useCallback } from 'react';
+import { useAppData } from '../context/AppDataContext';
+import { sb } from '../lib/supabaseClient';
+import { todayKey } from '../lib/helpers';
+import { quitStats, QUIT_LIMITS } from '../lib/quit';
+
+const PAGE = 5;
+
+function QuitForm({ onCancel, onSaved }) {
+  const { user, showToast } = useAppData();
+  const [name, setName] = useState('');
+  const [mode, setMode] = useState('stop');
+  const [limit, setLimit] = useState('3');
+  const [saving, setSaving] = useState(false);
+
+  async function save() {
+    const n = name.trim();
+    if (!n) { showToast('Dê um nome para o que você quer largar.'); return; }
+    const lim = mode === 'reduce' ? Math.max(0, parseInt(limit, 10) || 0) : null;
+    setSaving(true);
+    const { error } = await sb.from('quit_habits').insert({ user_id: user.id, name: n, mode, daily_limit: lim, started_on: todayKey() });
+    setSaving(false);
+    if (error) { showToast('Não consegui salvar. Tente de novo.'); return; }
+    onSaved();
+  }
+
+  return (
+    <div className="quit-form">
+      <input type="text" maxLength={QUIT_LIMITS.name} placeholder="O que você quer largar? (ex.: refrigerante)" value={name} onChange={e => setName(e.target.value)} />
+      <div className="quit-modes" role="radiogroup" aria-label="Tipo">
+        <button type="button" role="radio" aria-checked={mode === 'stop'} className={mode === 'stop' ? 'on' : ''} onClick={() => setMode('stop')}>Parar de vez</button>
+        <button type="button" role="radio" aria-checked={mode === 'reduce'} className={mode === 'reduce' ? 'on' : ''} onClick={() => setMode('reduce')}>Reduzir</button>
+      </div>
+      {mode === 'reduce' && (
+        <label className="quit-limit">Limite por dia
+          <input type="number" min="0" max="99" inputMode="numeric" value={limit} onChange={e => setLimit(e.target.value)} />
+        </label>
+      )}
+      <div className="quit-note">Serve para costumes do dia a dia. Dependência de álcool, drogas ou jogo precisa de acompanhamento profissional, e o app não substitui isso.</div>
+      <div className="btn-row">
+        <button type="button" className="btn ghost" onClick={onCancel}>Cancelar</button>
+        <button type="button" className="btn" disabled={saving} onClick={save}>Começar</button>
+      </div>
+    </div>
+  );
+}
+
+function QuitCard({ habit, events, reload }) {
+  const { user, showToast } = useAppData();
+  const s = quitStats(habit, events);
+  const [slipOpen, setSlipOpen] = useState(false);
+  const [note, setNote] = useState('');
+  const [removing, setRemoving] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  async function run(fn, msg) {
+    setBusy(true);
+    try { await fn(); await reload(); } catch { showToast(msg || 'Não consegui salvar. Tente de novo.'); }
+    setBusy(false);
+  }
+
+  const registerSlip = () => run(async () => {
+    const today = todayKey();
+    await sb.from('quit_habits').update({ best_days: Math.max(habit.best_days || 0, s.current) }).eq('id', habit.id);
+    const { error } = await sb.from('quit_events').insert({ user_id: user.id, quit_id: habit.id, date_key: today, kind: 'slip', trigger_note: note.trim() || null });
+    if (error) throw error;
+    setSlipOpen(false); setNote('');
+    showToast('Registrado. Recomeçar também é avançar.');
+  });
+  const addUse = () => run(async () => {
+    const { error } = await sb.from('quit_events').insert({ user_id: user.id, quit_id: habit.id, date_key: todayKey(), kind: 'use' });
+    if (error) throw error;
+  });
+  const undoUse = () => run(async () => {
+    const mine = events.filter(e => e.quit_id === habit.id && e.kind === 'use' && e.date_key === todayKey())
+      .sort((a, b) => (a.created_at < b.created_at ? 1 : -1))[0];
+    if (mine) await sb.from('quit_events').delete().eq('id', mine.id);
+  });
+  const remove = () => run(async () => { await sb.from('quit_habits').delete().eq('id', habit.id); });
+
+  const reduce = s.mode === 'reduce';
+  const over = reduce && s.usesToday > s.limit;
+
+  return (
+    <div className="quit-card">
+      <div className="quit-top">
+        <div className="quit-name">{habit.name}<span className="quit-tag">{reduce ? `limite ${s.limit} por dia` : 'parar de vez'}</span></div>
+      </div>
+      <div className="quit-main">
+        <div className="quit-big">{s.current}</div>
+        <div className="quit-big-l">{reduce ? (s.current === 1 ? 'dia dentro do limite' : 'dias dentro do limite') : (s.current === 1 ? 'dia sem' : 'dias sem')}
+          {!reduce && <small>{s.sinceLabel}</small>}</div>
+      </div>
+      <div className="quit-chips">
+        <span className="chip">Maior marca: {s.best} {s.best === 1 ? 'dia' : 'dias'}</span>
+        <span className="chip">{reduce ? 'Dias acima do limite no mês' : 'Deslizes no mês'}: {s.monthSlips}</span>
+        {reduce && <span className={`chip ${over ? 'quit-over' : ''}`}>Hoje: {s.usesToday} de {s.limit}</span>}
+      </div>
+
+      {reduce ? (
+        <div className="btn-row">
+          <button type="button" className="btn ghost" disabled={busy || !s.usesToday} onClick={undoUse}>Desfazer</button>
+          <button type="button" className="btn" disabled={busy} onClick={addUse}>+1 hoje</button>
+        </div>
+      ) : slipOpen ? (
+        <div className="quit-slip">
+          <div className="quit-slip-msg">Tudo bem, acontece. A contagem recomeça hoje e a sua maior marca fica guardada.</div>
+          <input type="text" maxLength={QUIT_LIMITS.note} placeholder="O que aconteceu? (opcional)" value={note} onChange={e => setNote(e.target.value)} />
+          <div className="btn-row">
+            <button type="button" className="btn ghost" onClick={() => setSlipOpen(false)}>Cancelar</button>
+            <button type="button" className="btn" disabled={busy} onClick={registerSlip}>Registrar e recomeçar</button>
+          </div>
+        </div>
+      ) : (
+        <button type="button" className="btn ghost quit-slip-btn" onClick={() => setSlipOpen(true)}>Tive um deslize</button>
+      )}
+
+      <div className="quit-remove">
+        {removing ? (
+          <>Remover "{habit.name}" e o histórico? <button type="button" className="link-btn" onClick={remove}>Sim</button> · <button type="button" className="link-btn" onClick={() => setRemoving(false)}>Não</button></>
+        ) : <button type="button" className="link-btn" onClick={() => setRemoving(true)}>Remover</button>}
+      </div>
+    </div>
+  );
+}
+
+// Seção "Para largar" da página de Hábitos
+export default function QuitSection() {
+  const { user } = useAppData();
+  const [habits, setHabits] = useState(null);
+  const [events, setEvents] = useState([]);
+  const [formOpen, setFormOpen] = useState(false);
+  const [shown, setShown] = useState(PAGE);
+
+  const reload = useCallback(async () => {
+    const [h, e] = await Promise.all([
+      sb.from('quit_habits').select('*').eq('user_id', user.id).order('created_at'),
+      sb.from('quit_events').select('*').eq('user_id', user.id),
+    ]);
+    setHabits(h.data || []);
+    setEvents(e.data || []);
+  }, [user]);
+  useEffect(() => { reload(); }, [reload]);
+
+  if (!habits) return null;
+  return (
+    <div className="quit-section">
+      <div className="section-title">Para largar <span className="count">{habits.length}</span></div>
+      {!formOpen && <button className="add-toggle" onClick={() => setFormOpen(true)}>+ Algo para largar</button>}
+      {formOpen && <QuitForm onCancel={() => setFormOpen(false)} onSaved={() => { setFormOpen(false); reload(); }} />}
+      {habits.length === 0 && !formOpen && <div className="empty">Quer parar ou reduzir algo, como refrigerante, doce ou celular na cama? Adicione acima e acompanhe os dias.</div>}
+      {habits.slice(0, shown).map(h => <QuitCard key={h.id} habit={h} events={events} reload={reload} />)}
+      {habits.length > shown && <button className="btn ghost" style={{ marginTop: 8 }} onClick={() => setShown(n => n + PAGE)}>Ver mais ({habits.length - shown})</button>}
+    </div>
+  );
+}

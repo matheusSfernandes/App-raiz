@@ -1501,3 +1501,28 @@ a.setting-row { text-decoration: none; color: inherit; }
 .pill-btn:active { transform: scale(.97); }
 .pill-btn svg { width: 14px; height: 14px; }
 @media (pointer: coarse) { .pill-btn { min-height: 40px; padding: 0 14px; } }
+
+/* Hábitos para largar */
+.quit-section { margin-top: 26px; }
+.quit-form, .quit-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-top: 10px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; }
+.quit-form input[type=text], .quit-form input[type=number], .quit-slip input { padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; min-width: 0; }
+.quit-form input:focus, .quit-slip input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.quit-modes { display: flex; gap: 8px; }
+.quit-modes button { flex: 1; padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--bg); color: var(--ink-soft); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.quit-modes button.on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.quit-limit { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--ink); }
+.quit-limit input { width: 90px; text-align: center; }
+.quit-note { font-size: 12.5px; color: var(--ink-soft); line-height: 1.4; }
+.quit-name { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.quit-tag { font-size: 11.5px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 3px 9px; border-radius: 20px; }
+.quit-main { display: flex; align-items: baseline; gap: 10px; }
+.quit-big { font-size: 40px; font-weight: 800; line-height: 1; color: var(--accent); }
+.quit-big-l { font-size: 14px; color: var(--ink); display: flex; flex-direction: column; }
+.quit-big-l small { font-size: 12px; color: var(--ink-soft); }
+.quit-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.quit-over { background: rgba(196,138,43,0.15) !important; color: #9A6A12 !important; font-weight: 600; }
+.quit-slip { display: flex; flex-direction: column; gap: 8px; }
+.quit-slip-msg { font-size: 13.5px; color: var(--ink); line-height: 1.4; }
+.quit-remove { font-size: 12.5px; color: var(--ink-soft); text-align: right; }
+.link-btn { background: none; border: none; padding: 0; color: var(--ink-soft); font: inherit; font-size: 12.5px; text-decoration: underline; cursor: pointer; }
+@media (min-width: 700px) { .quit-form input[type=text], .quit-form input[type=number], .quit-slip input { font-size: 14px; } }
