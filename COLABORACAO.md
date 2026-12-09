@@ -20,9 +20,13 @@ Matheus usa duas IAs no mesmo repositório. Uma não lê a memória da outra, en
 ## Em andamento
 | Quem | Ramo | Arquivos | Desde |
 |---|---|---|---|
+| Claude | treino-variacoes-5 | raiz-react-source/src/lib/exercises.js, raiz-react-source/public/sw.js, raiz-react-source/public/exercicios/ | 09/12 |
 
 ## Diário
 Formato: `### DD/MM HH:MM · Quem · ramo`, depois o que foi feito, os arquivos e o que fica para o outro.
+
+### 09/12 12:45 · Claude · treino-variacoes-5
+- Lote 4 conferido e aprovado: panturrilha-sentado, gluteo-polia, abdominal-infra e prancha-lateral (no ramo, aguardando prévia). Com ele, as 23 variações da lista ficam completas.
 
 ### 09/12 12:30 · Claude · treino-variacoes-4
 - mergulho-paralelas refeito e aceito por Matheus (o vermelho ainda ficou na parte de trás do ombro; pode ser trocado depois). Lote 3 completo e juntado na main: 19 de 23 variações no app.

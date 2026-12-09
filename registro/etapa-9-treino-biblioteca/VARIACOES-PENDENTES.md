@@ -36,9 +36,9 @@ Cada item novo precisa de: figura no ChatGPT (mesmo estilo das 40), nome, grupo,
 ## Pernas e glúteos
 - [x] Agachamento búlgaro · arquivo `agachamento-bulgaro.webp` (no app, 09/12)
 - [x] Agachamento sumô com halter · arquivo `agachamento-sumo.webp` (no app, 09/12)
-- [ ] Panturrilha sentado · arquivo `panturrilha-sentado.webp`
-- [ ] Glúteo na polia (coice) · arquivo `gluteo-polia.webp`
+- [x] Panturrilha sentado · arquivo `panturrilha-sentado.webp` (ramo treino-variacoes-5, 09/12)
+- [x] Glúteo na polia (coice) · arquivo `gluteo-polia.webp` (ramo treino-variacoes-5, 09/12)
 
 ## Abdômen
-- [ ] Abdominal infra (elevação de pernas) · arquivo `abdominal-infra.webp`
-- [ ] Prancha lateral · arquivo `prancha-lateral.webp`
+- [x] Abdominal infra (elevação de pernas) · arquivo `abdominal-infra.webp` (ramo treino-variacoes-5, 09/12)
+- [x] Prancha lateral · arquivo `prancha-lateral.webp` (ramo treino-variacoes-5, 09/12)
