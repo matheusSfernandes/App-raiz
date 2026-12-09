@@ -33,6 +33,7 @@ Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABOR
 ## Em andamento
 | Quem | Ramo | Arquivos | Desde |
 |---|---|---|---|
+| Claude | treino-correcao-figuras | exercises.js (dicas crucifixo inverso); 12 figuras aguardam refazer pelo prompt `registro/etapa-9-treino-biblioteca/PROMPT-CORRECAO-VERMELHO.md` (vermelho errado, revisão de Matheus 09/12) | 09/12 |
 
 ## Diário
 Formato: `### DD/MM · Quem · ramo`, 2 a 3 linhas.

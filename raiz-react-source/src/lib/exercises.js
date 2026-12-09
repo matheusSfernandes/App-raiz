@@ -72,7 +72,7 @@ export const EXERCISES = [
   { name: 'Remada alta', group: 'Ombros', equipment: 'Barra reta', fig: 'remada-alta', aka: ['remada alta com barra', 'remada vertical', 'upright row'],
     tips: ['Pegada fechada, na largura dos ombros ou um pouco menos.', 'Suba a barra rente ao corpo, com os cotovelos acima das mãos.', 'Pare na altura do peito e desça devagar, sem balançar o tronco.'] },
   { name: 'Crucifixo inverso', group: 'Ombros', equipment: 'Máquina (peck deck)', fig: 'crucifixo-inverso', aka: ['crucifixo invertido', 'voador invertido'],
-    tips: ['Tronco inclinado à frente, coluna reta.', 'Abra os braços para os lados até a linha dos ombros.', 'Trabalha a parte de trás do ombro: use pouco peso.'] },
+    tips: ['Sentado de frente para o apoio, peito encostado e coluna ereta.', 'Abra os braços para trás e para os lados até a linha dos ombros.', 'Trabalha a parte de trás do ombro: use pouco peso e volte devagar.'] },
   { name: 'Crucifixo inverso com halteres', group: 'Ombros', equipment: 'Halteres', fig: 'crucifixo-inverso-halteres', aka: ['crucifixo inverso halteres', 'elevação posterior', 'elevacao posterior', 'voador invertido com halteres'],
     tips: ['Joelhos levemente dobrados e tronco inclinado à frente, costas retas.', 'Abra os braços para os lados com cotovelos levemente dobrados, até a altura dos ombros.', 'Use carga leve e desça devagar, sem dar impulso com o tronco.'] },
   { name: 'Face pull', group: 'Ombros', equipment: 'Polia alta com corda', fig: 'face-pull', aka: ['facepull', 'puxada para o rosto', 'puxada de corda para o rosto'],
