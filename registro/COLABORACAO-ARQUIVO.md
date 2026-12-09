@@ -50,3 +50,10 @@ Formato: `### DD/MM HH:MM · Quem · ramo`, depois o que foi feito, os arquivos 
 - Aberto o ramo `treino-variacoes` para as variações novas do Treino (lista em `registro/etapa-9-treino-biblioteca/VARIACOES-PENDENTES.md`).
 - Decidido por Matheus: quando o Voador for aprovado, ele substitui o Fly no modelo ABCDE e no treino A da conta dele.
 - **Para o ChatGPT:** subir as figuras das variações em `figuras-chatgpt/`, no ramo `chatgpt/figuras-novas`, começando pelo `voador`, e anotar aqui o que subiu.
+
+### 09/12 · Claude · treino-variacoes-4
+- Lote 3 juntado na main (19 de 23). mergulho-paralelas aceito com ressalva no vermelho.
+
+
+### 07/12 · Claude · treino-variacoes-3
+- Lotes 1 e 2 publicados (PRs #10 e #11). Séries antigas "Fly" da conta de Matheus renomeadas para "Voador".
