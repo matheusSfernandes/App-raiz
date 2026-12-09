@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import { useAppData } from '../context/AppDataContext';
 import { MOODS, loadJournal, saveJournal } from '../lib/journal';
 import MoodFace from './ui/MoodFace';
-import { todayKey, formatKeyBR } from '../lib/helpers';
+import { todayKey, formatKeyBR, dateToKey } from '../lib/helpers';
+import TimeInput from './ui/TimeInput';
+import { sleepHours, sleepSummary, formatHours } from '../lib/sleep';
 
-const EMPTY_EXTRA = { good_1: '', good_2: '', good_3: '', plan_if: '', plan_then: '' };
+const EMPTY_EXTRA = { good_1: '', good_2: '', good_3: '', plan_if: '', plan_then: '', sleep_bed: '', sleep_wake: '' };
 const EXTRA_KEYS = Object.keys(EMPTY_EXTRA);
 const extraFrom = row => Object.fromEntries(EXTRA_KEYS.map(k => [k, row?.[k] || '']));
 
@@ -17,6 +19,7 @@ export default function JournalCard({ dateKey = todayKey(), title, onSaved }) {
   const [saving, setSaving] = useState(false);
   const [open, setOpen] = useState(false);
   const [extra, setExtra] = useState(EMPTY_EXTRA);
+  const [week, setWeek] = useState([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -31,6 +34,14 @@ export default function JournalCard({ dateKey = todayKey(), title, onSaved }) {
     });
     return () => { cancelled = true; };
   }, [user, dateKey]);
+
+  // noites dos 7 dias que terminam no dia mostrado
+  useEffect(() => {
+    let cancelled = false;
+    const end = new Date(dateKey + 'T12:00:00'); const start = new Date(end); start.setDate(start.getDate() - 6);
+    loadJournal(user.id, dateToKey(start), dateKey).then(rows => { if (!cancelled) setWeek(rows); });
+    return () => { cancelled = true; };
+  }, [user, dateKey, entry?.sleep_bed, entry?.sleep_wake]);
 
   async function save(fields) {
     setSaving(true);
@@ -49,6 +60,8 @@ export default function JournalCard({ dateKey = todayKey(), title, onSaved }) {
   function saveExtra() {
     save(Object.fromEntries(EXTRA_KEYS.map(k => [k, extra[k].trim() || null])));
   }
+  const hours = sleepHours(extra.sleep_bed, extra.sleep_wake);
+  const summary = sleepSummary(week);
   const setX = (k, v) => setExtra(e => ({ ...e, [k]: v }));
 
   const noteChanged = (note.trim() || null) !== (entry?.note || null);
@@ -76,10 +89,22 @@ export default function JournalCard({ dateKey = todayKey(), title, onSaved }) {
         {noteChanged && <button className="btn" disabled={saving} onClick={() => save({})}>Salvar</button>}
       </div>
       <button className="journal-more" disabled={!loaded} aria-expanded={open} onClick={() => setOpen(o => !o)}>
-        {open ? 'Esconder' : extraFilled ? 'Ver 3 coisas boas e plano' : 'Anotar 3 coisas boas e um plano'}
+        {open ? 'Esconder' : extraFilled ? 'Ver sono, coisas boas e plano' : 'Sono, 3 coisas boas e um plano'}
       </button>
       {open && (
         <div className="journal-extra">
+          <div className="journal-sub">Sono (noite que terminou hoje)</div>
+          <div className="sleep-row">
+            <div><span className="sleep-lbl">Dormi às</span><TimeInput value={extra.sleep_bed} onChange={v => setX('sleep_bed', v)} label="Dormi às" emptyLabel="Horário" /></div>
+            <div><span className="sleep-lbl">Acordei às</span><TimeInput value={extra.sleep_wake} onChange={v => setX('sleep_wake', v)} label="Acordei às" emptyLabel="Horário" /></div>
+          </div>
+          {hours != null && <div className="sleep-sum">Dormiu {formatHours(hours)}</div>}
+          {summary && (
+            <div className="sleep-sum">
+              Média das últimas {summary.count} {summary.count === 1 ? 'noite' : 'noites'}: {formatHours(summary.avg)} ({summary.range})
+              {summary.regularity ? `. Horário de dormir ${summary.regularity}.` : '. Com 3 noites registradas aparece a regularidade.'}
+            </div>
+          )}
           <div className="journal-sub">3 coisas boas de hoje</div>
           {[1, 2, 3].map(n => (
             <input key={n} type="text" maxLength={120} placeholder={`${n}. Algo bom, mesmo que pequeno`}

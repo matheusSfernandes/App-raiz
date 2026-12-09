@@ -23,7 +23,7 @@ function DiaryList({ calendarDate, onOpenDay }) {
   const y = calendarDate.getFullYear(), m = calendarDate.getMonth();
   useEffect(() => {
     let cancelled = false;
-    loadJournal(user.id, dateToKey(new Date(y, m, 1)), dateToKey(new Date(y, m + 1, 0))).then(r => { if (!cancelled) setRows(r.filter(j => j.mood || j.note || j.good_1 || j.good_2 || j.good_3 || j.plan_if)); });
+    loadJournal(user.id, dateToKey(new Date(y, m, 1)), dateToKey(new Date(y, m + 1, 0))).then(r => { if (!cancelled) setRows(r.filter(j => j.mood || j.note || j.good_1 || j.good_2 || j.good_3 || j.plan_if || j.sleep_bed)); });
     return () => { cancelled = true; };
   }, [user, y, m]);
   if (!rows) return null;
@@ -36,6 +36,7 @@ function DiaryList({ calendarDate, onOpenDay }) {
           <div className="tx-date">{new Date(j.date_key + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' })}{j.mood ? ` · ${moodOf(j.mood).label}` : ''}</div>
           {j.note && <div className="journal-line">{j.note}</div>}
           {[j.good_1, j.good_2, j.good_3].filter(Boolean).map((g, i) => <div className="journal-line" key={i}>+ {g}</div>)}
+          {j.sleep_bed && j.sleep_wake && <div className="journal-line">Sono: {j.sleep_bed} às {j.sleep_wake}</div>}
           {j.plan_if && <div className="journal-line">Se {j.plan_if}{j.plan_then ? `, então ${j.plan_then}` : ''}</div>}
         </div>
       </button>
