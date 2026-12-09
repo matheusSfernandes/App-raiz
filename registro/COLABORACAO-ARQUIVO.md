@@ -61,3 +61,6 @@ Formato: `### DD/MM HH:MM · Quem · ramo`, depois o que foi feito, os arquivos 
 ### 09/12 · Claude · treino-variacoes-5
 - Lote 4 juntado na main: as 23 variações estão no app (62 exercícios). Matheus mandou a lista original; faltam 4 figuras, prompt entregue para o ChatGPT.
 
+### 09/12 · Claude · colaboracao-enxuto
+- COLABORACAO.md enxuto: regras de economia, "Estado atual" no topo, diário com as 4 entradas mais novas. Histórico antigo movido para `registro/COLABORACAO-ARQUIVO.md`.
+

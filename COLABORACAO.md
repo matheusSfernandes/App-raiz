@@ -20,13 +20,13 @@ Matheus usa mais de uma IA no mesmo repositório. Uma não lê a memória da out
   - Supabase: só Claude aplica mudanças, com o SQL guardado em `sql/`. As outras IAs só leem.
 
 ## Estado atual (09/12/2026)
-- **Treino, biblioteca:** 66 exercícios no app. As 23 variações da lista de 07/12 e as 4 da lista original de Matheus estão na main (PRs #9 a #13 e #15). Lista de figuras concluída.
+- **Treino, biblioteca:** 79 exercícios no app, todos com figura. Listas de 07/12 e 09/12 concluídas (inclui mergulho nas paralelas refeito).
 - **ABCDE (09/12):** o modelo e a conta principal de Matheus (matheus9130) usam as variações que ele faz: francês e testa na polia (A e E), rosca scott na máquina (B e E), remada baixa aberta (B). A conta matheusnoem@gmail.com não foi alterada.
-- **Ideias guardadas:** mergulho-paralelas com o vermelho melhor posicionado (hoje na parte de trás do ombro).
+- **Ideias guardadas:** nenhuma pendente de figura. Cardio e antebraço (rosca de punho, rosca inversa) ainda não existem na biblioteca.
 
 ## Retomada (para qualquer IA continuar)
 Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABORACAO.md no repositório matheusSfernandes/App-raiz, siga o Estado atual e a seção Retomada. Não trabalhe na main."*
-- **Próximo passo:** Matheus gera no ChatGPT 13 figuras (refazer `mergulho-paralelas` e 12 novas) e anexa. Conferir, colocar no app em ramo próprio com prévia e PR. Prompts por lote em `registro/etapa-9-treino-biblioteca/PROMPT-NOVAS-FIGURAS.md`.
+- **Próximo passo:** nenhum trabalho pendente no Treino. Matheus decide o próximo assunto (checklist do Raiz; Etapa 7, preparar para vender).
 - **Quem não tem o Claude:** pode gerar figuras e conferir pelo prompt acima; mudanças no banco (Supabase) só o Claude aplica.
 - **Regras de Matheus:** figuras em traço preto sobre fundo branco, mesma pessoa, só o músculo principal em vermelho #D64541; no portal da ABS nunca alterar nada; sem travessões nos textos.
 
@@ -37,12 +37,12 @@ Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABOR
 ## Diário
 Formato: `### DD/MM · Quem · ramo`, 2 a 3 linhas.
 
+### 09/12 · Claude · treino-novas-figuras-2
+- 13 figuras novas na main (PRs #17 a #19): supino fechado, desenvolvimento com barra, remada alta, face pull, rosca inclinada, pullover, agachamento no Smith, afundo com halteres, hiperextensão, abdominal na polia, abdominal oblíquo, glúteo na máquina e mergulho refeito. 79 exercícios.
+
 ### 09/12 · Claude · treino-abcde-variacoes
 - PR #16 na main: ABCDE com as variações na polia, na máquina e remada baixa aberta; conta principal de Matheus atualizada pelo SQL `sql/2026-12-09-abcde-variacoes-conta-matheus.sql` (histórico de cargas renomeado junto).
 
 ### 09/12 · Claude · treino-variacoes-6
 - Lote 5 juntado na main (PR #15): tríceps francês e testa na polia, rosca scott na máquina e remada baixa aberta. 66 exercícios. ABCDE intacto.
-
-### 09/12 · Claude · colaboracao-enxuto
-- COLABORACAO.md enxuto: regras de economia, "Estado atual" no topo, diário com as 4 entradas mais novas. Histórico antigo movido para `registro/COLABORACAO-ARQUIVO.md`.
 

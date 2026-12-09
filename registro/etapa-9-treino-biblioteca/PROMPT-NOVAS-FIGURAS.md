@@ -2,7 +2,7 @@
 
 13 figuras: 1 para refazer (`mergulho-paralelas`) e 12 novas. Matheus cola o lote no ChatGPT, baixa as figuras e anexa em qualquer IA que for conferir e colocar no app (ramo próprio, prévia, PR). Nome do arquivo = o que vem antes dos dois pontos. Vermelho só no músculo indicado.
 
-Para cada exercício novo o app precisa de: ficha em `exercises.js` (nome, grupo, equipamento, 2 ou 3 dicas, apelidos), figura em `figuras-chatgpt/` (WebP), `gerar-figuras-chatgpt.py`, lista em `sw.js`. Grupos: supino-fechado e pullover em Peito (pullover) / Tríceps (supino fechado); desenvolvimento-barra, remada-alta, face-pull em Ombros; rosca-inclinada em Bíceps; agachamento-smith e passada-halteres em Pernas; hiperextensao em Costas; gluteo-maquina em Glúteos; abdominal-polia e abdominal-obliquo em Abdômen.
+Para cada exercício novo o app precisa de: ficha em `exercises.js` (nome, grupo, equipamento, 2 ou 3 dicas, apelidos), figura em `figuras-chatgpt/` (WebP), `gerar-figuras-chatgpt.py`, lista em `sw.js`. Grupos: supino-fechado e pullover em Peito (pullover) / Tríceps (supino fechado); desenvolvimento-barra, remada-alta, face-pull em Ombros; rosca-inclinada em Bíceps; agachamento-smith e afundo-halteres em Pernas; hiperextensao em Costas; gluteo-maquina em Glúteos; abdominal-polia e abdominal-obliquo em Abdômen.
 
 ## Contexto fixo (colar no começo de cada lote)
 ```
@@ -30,7 +30,7 @@ Ilustração de exercício de academia em traço preto sobre fundo branco puro, 
 
 8) agachamento-smith: Agachamento no Smith, vista de lado. Barra guiada nos trilhos verticais apoiada nas costas, pés um pouco à frente da barra, descendo até as coxas ficarem paralelas ao chão, costas retas. Vermelho só nas coxas (quadríceps).
 
-9) passada-halteres: Passada (avanço) com halteres, vista de lado. Um halter em cada mão ao lado do corpo, passo largo à frente, joelho da frente a 90 graus, joelho de trás quase tocando o chão, tronco reto. Vermelho só no glúteo e na coxa da perna da frente.
+9) afundo-halteres: Passada (avanço) com halteres, vista de lado. Um halter em cada mão ao lado do corpo, passo largo à frente, joelho da frente a 90 graus, joelho de trás quase tocando o chão, tronco reto. Vermelho só no glúteo e na coxa da perna da frente.
 
 10) hiperextensao: Hiperextensão lombar no banco 45 graus, vista de lado. Quadril apoiado na almofada, pés presos, braços cruzados no peito, corpo alinhado da cabeça aos pés no alto do movimento. Vermelho só na parte de baixo das costas (lombar).
 
