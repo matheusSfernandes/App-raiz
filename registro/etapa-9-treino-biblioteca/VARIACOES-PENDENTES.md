@@ -43,5 +43,9 @@ Cada item novo precisa de: figura no ChatGPT (mesmo estilo das 40), nome, grupo,
 - [x] Abdominal infra (elevação de pernas) · arquivo `abdominal-infra.webp` (no app, 09/12)
 - [x] Prancha lateral · arquivo `prancha-lateral.webp` (no app, 09/12)
 
-## Próximo (09/12)
-Lista de 23 completa. Faltam 4 figuras da lista original de Matheus. Prompt e passo a passo em PROMPT-FIGURAS-PENDENTES.md.
+## Da lista original de Matheus (09/12)
+O ABCDE dele não muda (nomes genéricos). Estas entram só como variações na biblioteca, com nome próprio.
+- [x] Tríceps francês na polia · `triceps-frances-polia.webp` (ramo treino-variacoes-6, 09/12)
+- [x] Tríceps testa na polia · `triceps-testa-polia.webp` (ramo treino-variacoes-6, 09/12)
+- [x] Rosca scott na máquina · `rosca-scott-maquina.webp` (ramo treino-variacoes-6, 09/12)
+- [x] Remada baixa aberta · `remada-baixa-aberta.webp` (ramo treino-variacoes-6, 09/12)
