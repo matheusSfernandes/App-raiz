@@ -122,13 +122,21 @@ export const EXERCISES = [
     tips: ['Dê um passo à frente e desça o joelho de trás.', 'Joelho da frente alinhado com o pé.', 'Tronco reto.'] },
   { name: 'Elevação pélvica', group: 'Glúteos', equipment: 'Barra e banco', fig: 'elevacao-pelvica', aka: ['hip thrust'],
     tips: ['Parte de cima das costas apoiada no banco.', 'Suba o quadril até o corpo ficar reto dos ombros aos joelhos.', 'Aperte o glúteo em cima.'] },
+  { name: 'Glúteo na polia', group: 'Glúteos', equipment: 'Polia baixa e tornozeleira', fig: 'gluteo-polia', aka: ['coice na polia', 'gluteo polia', 'glúteo coice', 'extensão de quadril no cabo', 'kickback glúteo'],
+    tips: ['De frente para a polia baixa, tornozeleira presa ao cabo e mãos apoiadas no aparelho.', 'Leve a perna estendida para trás apertando o glúteo, sem arquear a lombar.', 'Volte devagar, sem deixar o peso bater.'] },
   { name: 'Panturrilha em pé', group: 'Panturrilha', equipment: 'Máquina ou degrau', fig: 'panturrilha-em-pe', aka: ['panturrilha'],
     tips: ['Ponta dos pés no degrau, calcanhar livre.', 'Suba o máximo que conseguir.', 'Desça devagar até alongar.'] },
+  { name: 'Panturrilha sentado', group: 'Panturrilha', equipment: 'Máquina de panturrilha sentado', fig: 'panturrilha-sentado', aka: ['panturrilha sentada', 'gêmeos sentado', 'gemeos sentado', 'sóleo'],
+    tips: ['Apoio bem encaixado sobre as coxas, perto dos joelhos.', 'Ponta dos pés na plataforma: suba os calcanhares o máximo que der.', 'Desça devagar até alongar bem a panturrilha.'] },
 
   { name: 'Abdominal supra', group: 'Abdômen', equipment: 'Colchonete', fig: 'abdominal-supra', aka: ['abdominal'],
     tips: ['Mãos atrás da cabeça sem puxar o pescoço.', 'Tire só os ombros do chão.', 'Solte o ar enquanto sobe.'] },
+  { name: 'Abdominal infra', group: 'Abdômen', equipment: 'Colchonete', fig: 'abdominal-infra', aka: ['elevação de pernas', 'elevacao de pernas', 'infra', 'abdominal inferior'],
+    tips: ['Deitado de costas, mãos no chão ao lado do corpo.', 'Suba as pernas estendidas até a vertical, sem dar impulso.', 'Desça devagar sem deixar a lombar sair do chão.'] },
   { name: 'Prancha', group: 'Abdômen', equipment: 'Colchonete', fig: 'prancha', unit: 's',
     tips: ['Cotovelos abaixo dos ombros.', 'Corpo reto, sem levantar ou baixar o quadril.', 'Repetições aqui são segundos parado.'] },
+  { name: 'Prancha lateral', group: 'Abdômen', equipment: 'Colchonete', fig: 'prancha-lateral', unit: 's', aka: ['prancha de lado', 'oblíquos', 'obliquos'],
+    tips: ['Apoie o antebraço com o cotovelo embaixo do ombro.', 'Quadril elevado: corpo em linha reta dos pés à cabeça.', 'Segure o tempo combinado e troque de lado.'] },
 ];
 
 // Figura usada para um exercício personalizado, pelo grupo escolhido

@@ -36,9 +36,12 @@ Cada item novo precisa de: figura no ChatGPT (mesmo estilo das 40), nome, grupo,
 ## Pernas e glúteos
 - [x] Agachamento búlgaro · arquivo `agachamento-bulgaro.webp` (no app, 09/12)
 - [x] Agachamento sumô com halter · arquivo `agachamento-sumo.webp` (no app, 09/12)
-- [ ] Panturrilha sentado · arquivo `panturrilha-sentado.webp`
-- [ ] Glúteo na polia (coice) · arquivo `gluteo-polia.webp`
+- [x] Panturrilha sentado · arquivo `panturrilha-sentado.webp` (no app, 09/12)
+- [x] Glúteo na polia (coice) · arquivo `gluteo-polia.webp` (no app, 09/12)
 
 ## Abdômen
-- [ ] Abdominal infra (elevação de pernas) · arquivo `abdominal-infra.webp`
-- [ ] Prancha lateral · arquivo `prancha-lateral.webp`
+- [x] Abdominal infra (elevação de pernas) · arquivo `abdominal-infra.webp` (no app, 09/12)
+- [x] Prancha lateral · arquivo `prancha-lateral.webp` (no app, 09/12)
+
+## Próximo (09/12)
+Lista de 23 completa. Matheus notou que faltam versões na polia, como tríceps francês na polia e tríceps testa na polia, e vai mandar a lista do que queria desde o início. Próximo passo: comparar essa lista com a biblioteca (62 exercícios) e gerar o prompt das figuras que faltam, com nome de arquivo (ex.: `triceps-frances-polia.webp`, `triceps-testa-polia.webp`).
