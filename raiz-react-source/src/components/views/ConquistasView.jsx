@@ -17,7 +17,6 @@ export default function ConquistasView() {
   return (
     <div className="view active">
       <div className="section-title">Conquistas <span className="count">{info ? info.unlockedCount : 0}/{ACHIEVEMENTS.length}</span></div>
-      <AreasCard />
       {info && (
         <div className="level-card" style={{ marginBottom: 20 }}>
           <div className="level-top">
@@ -33,6 +32,7 @@ export default function ConquistasView() {
           </div>
         </div>
       )}
+      <AreasCard />
       <div className="list-chips" style={{ marginBottom: 14 }}>
         {AREAS.map(ar => {
           const list = info ? info.cards.filter(a => ar.id === 'todas' || a.area === ar.id) : [];
