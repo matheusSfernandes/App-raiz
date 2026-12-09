@@ -2,11 +2,13 @@ import { useState, useEffect } from 'react';
 import { useAppData } from '../../context/AppDataContext';
 import { computeAchievements, TIER_COLORS, ACHIEVEMENTS, AREAS, loadAchievementStats } from '../../lib/achievements';
 import { LockIcon } from '../ui/Icons';
+import AreasCard from '../AreasCard';
 
 export default function ConquistasView() {
   const { habits, transactions, profile, user } = useAppData();
   const [info, setInfo] = useState(null);
   const [area, setArea] = useState('todas');
+  const [shown, setShown] = useState(12);
 
   useEffect(() => {
     loadAchievementStats({ user, habits, transactions, profile }).then(st => setInfo(computeAchievements(st))).catch(() => {});
@@ -30,18 +32,19 @@ export default function ConquistasView() {
           </div>
         </div>
       )}
+      <AreasCard />
       <div className="list-chips" style={{ marginBottom: 14 }}>
         {AREAS.map(ar => {
           const list = info ? info.cards.filter(a => ar.id === 'todas' || a.area === ar.id) : [];
           return (
-            <button type="button" key={ar.id} className={`list-chip ${area === ar.id ? 'on' : ''}`} onClick={() => setArea(ar.id)}>
+            <button type="button" key={ar.id} className={`list-chip ${area === ar.id ? 'on' : ''}`} onClick={() => { setArea(ar.id); setShown(12); }}>
               {ar.label}{info && <span className="list-chip-count">{list.filter(a => a.unlocked).length}/{list.length}</span>}
             </button>
           );
         })}
       </div>
       <div className="achievements-grid">
-        {info && info.cards.filter(a => area === 'todas' || a.area === area).map(a => {
+        {info && info.cards.filter(a => area === 'todas' || a.area === area).slice(0, shown).map(a => {
           const tc = TIER_COLORS[a.tier];
           return (
             <div className={`ach-card ${a.unlocked ? 'unlocked' : ''}`} key={a.id}>
@@ -64,6 +67,7 @@ export default function ConquistasView() {
           );
         })}
       </div>
+      {info && (() => { const total = info.cards.filter(a => area === 'todas' || a.area === area).length; return total > shown ? <button type="button" className="btn ghost" style={{ marginTop: 12 }} onClick={() => setShown(n => n + 12)}>Ver mais ({total - shown})</button> : null; })()}
     </div>
   );
 }
