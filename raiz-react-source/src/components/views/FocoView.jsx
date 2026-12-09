@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import StudySection from '../StudySection';
 import { useAppData } from '../../context/AppDataContext';
 import { todayKey } from '../../lib/helpers';
 import { playSuccessSound } from '../../lib/effects';
@@ -96,6 +97,7 @@ export default function FocoView() {
         <button className="btn" onClick={toggleTimer}>{running ? 'Pausar' : 'Começar'}</button>
       </div>
       <div className="focus-session-count">{sessions} {sessions === 1 ? 'sessão' : 'sessões'} de foco hoje</div>
+      <StudySection />
     </div>
   );
 }

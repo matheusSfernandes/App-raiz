@@ -17,6 +17,11 @@ const EXTRA_KEYS = Object.keys(EMPTY_EXTRA);
 const extraFrom = row => Object.fromEntries(EXTRA_KEYS.map(k => [k, row?.[k] || '']));
 
 // Humor + uma linha do dia. Usado no Início (hoje) e no Histórico (dia escolhido).
+const OPEN_KEY = 'raiz-journal-details-open';
+// Lembra se a pessoa deixou os detalhes abertos ou fechados (null = nunca escolheu)
+function readOpen() { try { const v = localStorage.getItem(OPEN_KEY); return v === null ? null : v === '1'; } catch { return null; } }
+function writeOpen(v) { try { localStorage.setItem(OPEN_KEY, v ? '1' : '0'); } catch { /* sem armazenamento */ } }
+
 export default function JournalCard({ dateKey = todayKey(), title, onSaved }) {
   const { user, showToast } = useAppData();
   const [entry, setEntry] = useState(null);
@@ -35,7 +40,8 @@ export default function JournalCard({ dateKey = todayKey(), title, onSaved }) {
       setEntry(rows[0] || null);
       setNote(rows[0]?.note || '');
       setExtra(extraFrom(rows[0]));
-      setOpen(EXTRA_KEYS.some(k => rows[0]?.[k]));
+      const saved = readOpen();
+      setOpen(saved === null ? EXTRA_KEYS.some(k => rows[0]?.[k]) : saved);
       setLoaded(true);
     });
     return () => { cancelled = true; };
@@ -94,7 +100,7 @@ export default function JournalCard({ dateKey = todayKey(), title, onSaved }) {
           onKeyDown={e => { if (e.key === 'Enter' && noteChanged) save({}); }} />
         {noteChanged && <button className="btn" disabled={saving} onClick={() => save({})}>Salvar</button>}
       </div>
-      <button type="button" className={`journal-toggle ${open ? 'open' : ''}`} disabled={!loaded} aria-expanded={open} onClick={() => setOpen(o => !o)}>
+      <button type="button" className={`journal-toggle ${open ? 'open' : ''}`} disabled={!loaded} aria-expanded={open} onClick={() => setOpen(o => { writeOpen(!o); return !o; })}>
         <span className="jt-icons"><MoonIcon /><SparkIcon /></span>
         <span className="jt-text">{open ? 'Esconder detalhes do dia' : extraFilled ? 'Ver sono, coisas boas e plano' : 'Sono, 3 coisas boas e um plano'}</span>
         <span className="jt-chev"><ChevronIcon /></span>
