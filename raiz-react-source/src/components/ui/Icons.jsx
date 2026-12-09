@@ -7,7 +7,7 @@ export const NAV_ITEMS = [
   { view: 'financas', label: 'Finanças', path: 'M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6', inTabbar: true },
   { view: 'historico', label: 'Histórico', rect: true, inTabbar: true },
   { view: 'conquistas', label: 'Conquistas', trophy: true, inTabbar: false },
-  { view: 'foco', label: 'Foco', target: true, inTabbar: false },
+  { view: 'foco', label: 'Estudos', target: true, inTabbar: false },
   { view: 'perfil', label: 'Perfil', person: true, inTabbar: true },
 ];
 

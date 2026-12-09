@@ -50,7 +50,7 @@ export default function WelcomeGuide({ onNavigate }) {
       </div>
       <div className="mini-track" aria-hidden="true"><div className="mini-fill" style={{ width: `${(doneCount / steps.length) * 100}%` }} /></div>
       {allDone ? (
-        <p className="welcome-sub">Agora é só voltar aqui todo dia: marque os hábitos, confira as tarefas e acompanhe o progresso. Metas, Treino e Foco estão no menu.</p>
+        <p className="welcome-sub">Agora é só voltar aqui todo dia: marque os hábitos, confira as tarefas e acompanhe o progresso. Metas, Treino e Estudos estão no menu.</p>
       ) : (
         <p className="welcome-sub">Quatro passos rápidos para começar. Você pode fazer em qualquer ordem.</p>
       )}
