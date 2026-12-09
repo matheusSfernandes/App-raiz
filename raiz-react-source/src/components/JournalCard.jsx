@@ -4,6 +4,10 @@ import { MOODS, loadJournal, saveJournal } from '../lib/journal';
 import MoodFace from './ui/MoodFace';
 import { todayKey, formatKeyBR } from '../lib/helpers';
 
+const EMPTY_EXTRA = { good_1: '', good_2: '', good_3: '', plan_if: '', plan_then: '' };
+const EXTRA_KEYS = Object.keys(EMPTY_EXTRA);
+const extraFrom = row => Object.fromEntries(EXTRA_KEYS.map(k => [k, row?.[k] || '']));
+
 // Humor + uma linha do dia. Usado no Início (hoje) e no Histórico (dia escolhido).
 export default function JournalCard({ dateKey = todayKey(), title, onSaved }) {
   const { user, showToast } = useAppData();
@@ -11,6 +15,8 @@ export default function JournalCard({ dateKey = todayKey(), title, onSaved }) {
   const [note, setNote] = useState('');
   const [loaded, setLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [extra, setExtra] = useState(EMPTY_EXTRA);
 
   useEffect(() => {
     let cancelled = false;
@@ -19,6 +25,8 @@ export default function JournalCard({ dateKey = todayKey(), title, onSaved }) {
       if (cancelled) return;
       setEntry(rows[0] || null);
       setNote(rows[0]?.note || '');
+      setExtra(extraFrom(rows[0]));
+      setOpen(EXTRA_KEYS.some(k => rows[0]?.[k]));
       setLoaded(true);
     });
     return () => { cancelled = true; };
@@ -35,6 +43,13 @@ export default function JournalCard({ dateKey = todayKey(), title, onSaved }) {
     }
     setSaving(false);
   }
+
+  const extraChanged = EXTRA_KEYS.some(k => extra[k].trim() !== (entry?.[k] || ''));
+  const extraFilled = EXTRA_KEYS.some(k => (entry?.[k] || '').trim());
+  function saveExtra() {
+    save(Object.fromEntries(EXTRA_KEYS.map(k => [k, extra[k].trim() || null])));
+  }
+  const setX = (k, v) => setExtra(e => ({ ...e, [k]: v }));
 
   const noteChanged = (note.trim() || null) !== (entry?.note || null);
   const isToday = dateKey === todayKey();
@@ -60,6 +75,24 @@ export default function JournalCard({ dateKey = todayKey(), title, onSaved }) {
           onKeyDown={e => { if (e.key === 'Enter' && noteChanged) save({}); }} />
         {noteChanged && <button className="btn" disabled={saving} onClick={() => save({})}>Salvar</button>}
       </div>
+      <button className="journal-more" disabled={!loaded} aria-expanded={open} onClick={() => setOpen(o => !o)}>
+        {open ? 'Esconder' : extraFilled ? 'Ver 3 coisas boas e plano' : 'Anotar 3 coisas boas e um plano'}
+      </button>
+      {open && (
+        <div className="journal-extra">
+          <div className="journal-sub">3 coisas boas de hoje</div>
+          {[1, 2, 3].map(n => (
+            <input key={n} type="text" maxLength={120} placeholder={`${n}. Algo bom, mesmo que pequeno`}
+              value={extra[`good_${n}`]} onChange={e => setX(`good_${n}`, e.target.value)} />
+          ))}
+          <div className="journal-sub">Plano para amanhã: se acontecer X, então eu faço Y</div>
+          <input type="text" maxLength={120} placeholder="Se... (ex.: se der vontade de pular o treino)"
+            value={extra.plan_if} onChange={e => setX('plan_if', e.target.value)} />
+          <input type="text" maxLength={120} placeholder="Então eu... (ex.: coloco o tênis e vou 10 minutos)"
+            value={extra.plan_then} onChange={e => setX('plan_then', e.target.value)} />
+          {extraChanged && <button className="btn" disabled={saving} onClick={saveExtra}>Salvar</button>}
+        </div>
+      )}
     </div>
   );
 }

@@ -762,6 +762,13 @@ button { font-family: inherit; }
 .journal-note input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .journal-note .btn { flex-shrink: 0; }
 @media (min-width: 700px) { .journal-note input { font-size: 14px; } }
+.journal-more { margin-top: 10px; background: none; border: none; padding: 4px 0; color: var(--accent); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.journal-extra { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.journal-extra input { min-width: 0; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; }
+.journal-extra input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.journal-extra .btn { align-self: flex-end; }
+.journal-sub { font-size: 12.5px; font-weight: 600; color: var(--muted, var(--ink)); margin-top: 6px; }
+@media (min-width: 700px) { .journal-extra input { font-size: 14px; } }
 .journal-line { font-size: 14px; color: var(--ink); margin-top: 2px; overflow-wrap: anywhere; }
 .diary-row { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; background: none; border: none; border-bottom: 1px solid var(--line); padding: 12px 0; cursor: pointer; color: var(--ink); font: inherit; }
 .diary-row:last-child { border-bottom: none; }
