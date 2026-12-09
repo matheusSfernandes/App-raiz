@@ -21,13 +21,13 @@ Matheus usa mais de uma IA no mesmo repositório. Uma não lê a memória da out
 
 ## Estado atual (09/12/2026)
 - **Treino, biblioteca:** 62 exercícios no app. As 23 variações da lista de 07/12 estão na main (PRs #9 a #13).
-- **Em preparo:** 3 figuras novas, `triceps-frances-polia`, `triceps-testa-polia` e `rosca-scott-maquina`, e uma a confirmar com Matheus, `remada-baixa-aberta`. O ChatGPT está gerando; depois Claude confere e coloca num ramo com prévia.
-- **Decisão pendente de Matheus:** trocar, no modelo ABCDE e no treino dele, o francês e a testa pelas versões na polia e a scott pela da máquina (como foi feito com o Voador).
+- **Em preparo:** 3 figuras novas, `triceps-frances-polia`, `triceps-testa-polia` e `rosca-scott-maquina`, e `remada-baixa-aberta`. O ChatGPT está gerando; depois Claude confere e coloca num ramo com prévia.
+- **Decidido por Matheus (09/12):** o modelo ABCDE já é o treino dele e fica como está (nomes genéricos: Tríceps francês, Tríceps testa, Rosca scott, Remada aberta). As figuras novas entram na biblioteca só como variações, com nome próprio (ex.: Tríceps francês na polia), para quem quiser montar o treino assim. Nenhuma troca no ABCDE.
 - **Ideias guardadas:** mergulho-paralelas com o vermelho melhor posicionado (hoje na parte de trás do ombro).
 
 ## Retomada (para qualquer IA continuar)
 Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABORACAO.md no repositório matheusSfernandes/App-raiz, siga o Estado atual e a seção Retomada. Não trabalhe na main."*
-- **Próximo passo:** Matheus anexa as figuras geradas no ChatGPT (`triceps-frances-polia`, `triceps-testa-polia`, `rosca-scott-maquina`, e `remada-baixa-aberta` se ele confirmar). Conferir, colocar no app em ramo próprio com prévia e abrir PR. Prompt de geração e passo a passo em `registro/etapa-9-treino-biblioteca/PROMPT-FIGURAS-PENDENTES.md`.
+- **Próximo passo:** Matheus anexa as figuras geradas no ChatGPT (`triceps-frances-polia`, `triceps-testa-polia`, `rosca-scott-maquina`, e `remada-baixa-aberta`, que ele quer como variação). Conferir, colocar no app em ramo próprio com prévia e abrir PR. Prompt de geração e passo a passo em `registro/etapa-9-treino-biblioteca/PROMPT-FIGURAS-PENDENTES.md`.
 - **Quem não tem o Claude:** pode gerar figuras e conferir pelo prompt acima; mudanças no banco (Supabase) só o Claude aplica.
 - **Regras de Matheus:** figuras em traço preto sobre fundo branco, mesma pessoa, só o músculo principal em vermelho #D64541; no portal da ABS nunca alterar nada; sem travessões nos textos.
 
@@ -43,7 +43,7 @@ Formato: `### DD/MM · Quem · ramo`, 2 a 3 linhas.
 - COLABORACAO.md enxuto: regras de economia, "Estado atual" no topo, diário com as 4 entradas mais novas. Histórico antigo movido para `registro/COLABORACAO-ARQUIVO.md`.
 
 ### 09/12 · Claude · treino-variacoes-5
-- Lote 4 juntado na main: as 23 variações estão no app (62 exercícios). Matheus mandou a lista original; faltam 3 figuras (+1 a confirmar), prompt entregue para o ChatGPT.
+- Lote 4 juntado na main: as 23 variações estão no app (62 exercícios). Matheus mandou a lista original; faltam 4 figuras, prompt entregue para o ChatGPT.
 
 ### 09/12 · Claude · treino-variacoes-4
 - Lote 3 juntado na main (19 de 23). mergulho-paralelas aceito com ressalva no vermelho.

@@ -44,4 +44,4 @@ Cada item novo precisa de: figura no ChatGPT (mesmo estilo das 40), nome, grupo,
 - [x] Prancha lateral · arquivo `prancha-lateral.webp` (no app, 09/12)
 
 ## Próximo (09/12)
-Lista de 23 completa. Faltam 3 figuras da lista original de Matheus (+1 a confirmar). Prompt e passo a passo em PROMPT-FIGURAS-PENDENTES.md.
+Lista de 23 completa. Faltam 4 figuras da lista original de Matheus. Prompt e passo a passo em PROMPT-FIGURAS-PENDENTES.md.

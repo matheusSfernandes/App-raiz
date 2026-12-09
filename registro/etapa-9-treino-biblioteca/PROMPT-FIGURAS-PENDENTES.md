@@ -14,7 +14,7 @@ Pedidos:
 
 3) rosca-scott-maquina: Rosca scott na máquina. Sentado na máquina scott, parte de trás dos braços apoiada na almofada inclinada, mãos nos pegadores com as palmas para cima, cotovelos dobrados no meio do movimento. Vista de lado. Vermelho só no bíceps.
 
-4) remada-baixa-aberta (só se Matheus confirmar que faz essa): Remada baixa com pegada aberta. Sentado no banco da polia baixa, pés apoiados na plataforma, joelhos levemente dobrados, tronco reto. Segura uma barra reta longa com pegada aberta (mãos mais afastadas que os ombros), puxando até o peito com os cotovelos abertos para os lados. Vista de lado, levemente de trás. Vermelho na parte alta das costas (entre as escápulas) e na parte de trás do ombro.
+4) remada-baixa-aberta: Remada baixa com pegada aberta. Sentado no banco da polia baixa, pés apoiados na plataforma, joelhos levemente dobrados, tronco reto. Segura uma barra reta longa com pegada aberta (mãos mais afastadas que os ombros), puxando até o peito com os cotovelos abertos para os lados. Vista de lado, levemente de trás. Vermelho na parte alta das costas (entre as escápulas) e na parte de trás do ombro.
 ```
 
 ## Como conferir cada figura
