@@ -22,11 +22,12 @@ Matheus usa mais de uma IA no mesmo repositório. Uma não lê a memória da out
 ## Estado atual (09/12/2026)
 - **Treino, biblioteca:** 79 exercícios no app, todos com figura. Listas de 07/12 e 09/12 concluídas (inclui mergulho nas paralelas refeito).
 - **ABCDE (09/12):** o modelo e a conta principal de Matheus (matheus9130) usam as variações que ele faz: francês e testa na polia (A e E), rosca scott na máquina (B e E), remada baixa aberta (B). A conta matheusnoem@gmail.com não foi alterada.
-- **Ideias guardadas:** nenhuma pendente de figura. Cardio e antebraço (rosca de punho, rosca inversa) ainda não existem na biblioteca.
+- **Revisão de figuras (09/12):** Matheus achou o vermelho errado em 12 figuras (ainda com a figura antiga na main). Prompts prontos em `registro/etapa-9-treino-biblioteca/PROMPT-CORRECAO-VERMELHO.md`: mergulho nas paralelas, abdutora, agachamento sumô, leg press, cadeira flexora, remada baixa aberta, búlgaro, afundo, stiff, tríceps coice, crucifixo inverso com halteres e supino inclinado. Opcionais: supino inclinado com halteres e fly inclinado. Levantamento terra: pedir de novo, de costas, com regata e bermuda (a da main tem o vermelho certo mas roupa estranha).
+- **Ideias guardadas:** cardio e antebraço abaixo. Cardio e antebraço (rosca de punho, rosca inversa) ainda não existem na biblioteca.
 
 ## Retomada (para qualquer IA continuar)
 Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABORACAO.md no repositório matheusSfernandes/App-raiz, siga o Estado atual e a seção Retomada. Não trabalhe na main."*
-- **Próximo passo:** nenhum trabalho pendente no Treino. Matheus decide o próximo assunto (checklist do Raiz; Etapa 7, preparar para vender).
+- **Próximo passo:** corrigir as figuras da revisão acima (Matheus manda as novas; conferir uma a uma, ramo próprio, prévia). Depois, Matheus decide o próximo assunto (checklist do Raiz; Etapa 7, preparar para vender).
 - **Quem não tem o Claude:** pode gerar figuras e conferir pelo prompt acima; mudanças no banco (Supabase) só o Claude aplica.
 - **Regras de Matheus:** figuras em traço preto sobre fundo branco, mesma pessoa, só o músculo principal em vermelho #D64541; no portal da ABS nunca alterar nada; sem travessões nos textos.
 
@@ -37,12 +38,11 @@ Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABOR
 ## Diário
 Formato: `### DD/MM · Quem · ramo`, 2 a 3 linhas.
 
+### 09/12 · Claude · treino-figuras-corrigidas-1
+- PR #21 na main: agachamento livre, levantamento terra, mergulho no banco e rosca martelo com o vermelho em um só músculo. Dicas do crucifixo inverso na máquina corrigidas no PR #20 (aguarda aprovação). Histórico de cargas de scott e remada aberta: não havia séries com nome antigo.
+
 ### 09/12 · Claude · treino-novas-figuras-2
 - 13 figuras novas na main (PRs #17 a #19): supino fechado, desenvolvimento com barra, remada alta, face pull, rosca inclinada, pullover, agachamento no Smith, afundo com halteres, hiperextensão, abdominal na polia, abdominal oblíquo, glúteo na máquina e mergulho refeito. 79 exercícios.
 
 ### 09/12 · Claude · treino-abcde-variacoes
 - PR #16 na main: ABCDE com as variações na polia, na máquina e remada baixa aberta; conta principal de Matheus atualizada pelo SQL `sql/2026-12-09-abcde-variacoes-conta-matheus.sql` (histórico de cargas renomeado junto).
-
-### 09/12 · Claude · treino-variacoes-6
-- Lote 5 juntado na main (PR #15): tríceps francês e testa na polia, rosca scott na máquina e remada baixa aberta. 66 exercícios. ABCDE intacto.
-
