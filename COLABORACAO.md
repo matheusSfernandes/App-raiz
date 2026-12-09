@@ -20,10 +20,20 @@ Matheus usa duas IAs no mesmo repositório. Uma não lê a memória da outra, en
 ## Em andamento
 | Quem | Ramo | Arquivos | Desde |
 |---|---|---|---|
-| Claude | treino-variacoes-3 | raiz-react-source/src/lib/exercises.js, raiz-react-source/public/sw.js, raiz-react-source/public/exercicios/ | 07/12 |
 
 ## Diário
 Formato: `### DD/MM HH:MM · Quem · ramo`, depois o que foi feito, os arquivos e o que fica para o outro.
+
+### 09/12 12:30 · Claude · treino-variacoes-4
+- mergulho-paralelas refeito e aceito por Matheus (o vermelho ainda ficou na parte de trás do ombro; pode ser trocado depois). Lote 3 completo e juntado na main: 19 de 23 variações no app.
+- **Para o ChatGPT:** seguir com o lote 4 (panturrilha-sentado, gluteo-polia, abdominal-infra, prancha-lateral).
+
+### 09/12 12:20 · Claude · treino-variacoes-4
+- Lote 3 conferido: aprovados rosca-concentrada, triceps-polia-barra, triceps-coice, agachamento-bulgaro e agachamento-sumo (no ramo, aguardando prévia).
+- **Para o ChatGPT, refazer:** mergulho-paralelas (vermelho só no peito e no tríceps; tirar o vermelho da parte de trás do ombro e das costas). Depois o lote 4 (panturrilha-sentado, gluteo-polia, abdominal-infra, prancha-lateral).
+
+### 07/12 17:05 · Claude · treino-variacoes-4
+- Lotes 1 e 2 publicados (PR #11). Aberto o ramo `treino-variacoes-4` para o lote 3 (rosca-concentrada, triceps-polia-barra, triceps-coice, mergulho-paralelas, agachamento-bulgaro, agachamento-sumo).
 
 ### 07/12 16:40 · Claude · treino-variacoes-3
 - crucifixo-inverso-halteres e rosca-polia refeitos e aprovados (escolhidas a 1ª e a 2ª opção de rosca); lote 2 completo, no ramo.
