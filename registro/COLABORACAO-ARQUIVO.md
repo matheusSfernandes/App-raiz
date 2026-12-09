@@ -69,3 +69,6 @@ Formato: `### DD/MM HH:MM · Quem · ramo`, depois o que foi feito, os arquivos 
 
 ### 09/12 · Claude · treino-abcde-variacoes
 - PR #16 na main: ABCDE com as variações na polia, na máquina e remada baixa aberta; conta principal de Matheus atualizada pelo SQL `sql/2026-12-09-abcde-variacoes-conta-matheus.sql` (histórico de cargas renomeado junto).
+
+### 09/12 · Claude · treino-novas-figuras-2
+- 13 figuras novas na main (PRs #17 a #19): supino fechado, desenvolvimento com barra, remada alta, face pull, rosca inclinada, pullover, agachamento no Smith, afundo com halteres, hiperextensão, abdominal na polia, abdominal oblíquo, glúteo na máquina e mergulho refeito. 79 exercícios.
