@@ -4,7 +4,13 @@ import { MOODS, loadJournal, saveJournal } from '../lib/journal';
 import MoodFace from './ui/MoodFace';
 import { todayKey, formatKeyBR, dateToKey } from '../lib/helpers';
 import TimeInput from './ui/TimeInput';
+import { ChevronIcon } from './ui/Icons';
 import { sleepHours, sleepSummary, formatHours } from '../lib/sleep';
+
+const ic = p => ({ viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, ...p });
+const MoonIcon = () => <svg {...ic()}><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>;
+const SparkIcon = () => <svg {...ic()}><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" /><path d="M19 17v4M17 19h4" /></svg>;
+const TargetIcon = () => <svg {...ic()}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4.5" /><path d="M12 12h.01" /></svg>;
 
 const EMPTY_EXTRA = { good_1: '', good_2: '', good_3: '', plan_if: '', plan_then: '', sleep_bed: '', sleep_wake: '' };
 const EXTRA_KEYS = Object.keys(EMPTY_EXTRA);
@@ -88,34 +94,56 @@ export default function JournalCard({ dateKey = todayKey(), title, onSaved }) {
           onKeyDown={e => { if (e.key === 'Enter' && noteChanged) save({}); }} />
         {noteChanged && <button className="btn" disabled={saving} onClick={() => save({})}>Salvar</button>}
       </div>
-      <button className="journal-more" disabled={!loaded} aria-expanded={open} onClick={() => setOpen(o => !o)}>
-        {open ? 'Esconder' : extraFilled ? 'Ver sono, coisas boas e plano' : 'Sono, 3 coisas boas e um plano'}
+      <button type="button" className={`journal-toggle ${open ? 'open' : ''}`} disabled={!loaded} aria-expanded={open} onClick={() => setOpen(o => !o)}>
+        <span className="jt-icons"><MoonIcon /><SparkIcon /></span>
+        <span className="jt-text">{open ? 'Esconder detalhes do dia' : extraFilled ? 'Ver sono, coisas boas e plano' : 'Sono, 3 coisas boas e um plano'}</span>
+        <span className="jt-chev"><ChevronIcon /></span>
       </button>
       {open && (
         <div className="journal-extra">
-          <div className="journal-sub">Sono (noite que terminou hoje)</div>
-          <div className="sleep-row">
-            <div><span className="sleep-lbl">Dormi às</span><TimeInput value={extra.sleep_bed} onChange={v => setX('sleep_bed', v)} label="Dormi às" emptyLabel="Horário" /></div>
-            <div><span className="sleep-lbl">Acordei às</span><TimeInput value={extra.sleep_wake} onChange={v => setX('sleep_wake', v)} label="Acordei às" emptyLabel="Horário" /></div>
-          </div>
-          {hours != null && <div className="sleep-sum">Dormiu {formatHours(hours)}</div>}
-          {summary && (
-            <div className="sleep-sum">
-              Média das últimas {summary.count} {summary.count === 1 ? 'noite' : 'noites'}: {formatHours(summary.avg)} ({summary.range})
-              {summary.regularity ? `. Horário de dormir ${summary.regularity}.` : '. Com 3 noites registradas aparece a regularidade.'}
+          <section className="jx-card">
+            <h4><MoonIcon /> Sono <small>noite que terminou hoje</small></h4>
+            <div className="sleep-row">
+              <label><span className="sleep-lbl">Dormi às</span><TimeInput value={extra.sleep_bed} onChange={v => setX('sleep_bed', v)} label="Dormi às" emptyLabel="Horário" /></label>
+              <label><span className="sleep-lbl">Acordei às</span><TimeInput value={extra.sleep_wake} onChange={v => setX('sleep_wake', v)} label="Acordei às" emptyLabel="Horário" /></label>
             </div>
-          )}
-          <div className="journal-sub">3 coisas boas de hoje</div>
-          {[1, 2, 3].map(n => (
-            <input key={n} type="text" maxLength={120} placeholder={`${n}. Algo bom, mesmo que pequeno`}
-              value={extra[`good_${n}`]} onChange={e => setX(`good_${n}`, e.target.value)} />
-          ))}
-          <div className="journal-sub">Plano para amanhã: se acontecer X, então eu faço Y</div>
-          <input type="text" maxLength={120} placeholder="Se... (ex.: se der vontade de pular o treino)"
-            value={extra.plan_if} onChange={e => setX('plan_if', e.target.value)} />
-          <input type="text" maxLength={120} placeholder="Então eu... (ex.: coloco o tênis e vou 10 minutos)"
-            value={extra.plan_then} onChange={e => setX('plan_then', e.target.value)} />
-          {extraChanged && <button className="btn" disabled={saving} onClick={saveExtra}>Salvar</button>}
+            {(hours != null || summary) && (
+              <div className="sleep-chips">
+                {hours != null && <span className="sleep-chip strong">Dormiu {formatHours(hours)}</span>}
+                {summary && <span className="sleep-chip">Média de {summary.count} {summary.count === 1 ? 'noite' : 'noites'}: {formatHours(summary.avg)}</span>}
+                {summary && <span className={`sleep-chip ${summary.range === 'dentro de 7 a 9 h' ? 'good' : 'warn'}`}>{summary.range}</span>}
+                {summary?.regularity && <span className={`sleep-chip ${summary.regularity === 'regular' ? 'good' : 'warn'}`}>Horário {summary.regularity}</span>}
+              </div>
+            )}
+            {summary && !summary.regularity && <div className="jx-hint">Com 3 noites registradas aparece a regularidade do horário.</div>}
+          </section>
+
+          <section className="jx-card">
+            <h4><SparkIcon /> 3 coisas boas de hoje</h4>
+            {[1, 2, 3].map(n => (
+              <div className="jx-line" key={n}>
+                <span className="jx-num">{n}</span>
+                <input type="text" maxLength={120} placeholder="Algo bom, mesmo que pequeno"
+                  value={extra[`good_${n}`]} onChange={e => setX(`good_${n}`, e.target.value)} />
+              </div>
+            ))}
+          </section>
+
+          <section className="jx-card">
+            <h4><TargetIcon /> Plano para amanhã <small>se X, então Y</small></h4>
+            <div className="jx-line">
+              <span className="jx-tag">Se</span>
+              <input type="text" maxLength={120} placeholder="der vontade de pular o treino"
+                value={extra.plan_if} onChange={e => setX('plan_if', e.target.value)} />
+            </div>
+            <div className="jx-line">
+              <span className="jx-tag">Então</span>
+              <input type="text" maxLength={120} placeholder="coloco o tênis e vou 10 minutos"
+                value={extra.plan_then} onChange={e => setX('plan_then', e.target.value)} />
+            </div>
+          </section>
+
+          {extraChanged && <button type="button" className="btn" disabled={saving} onClick={saveExtra}>Salvar detalhes do dia</button>}
         </div>
       )}
     </div>
