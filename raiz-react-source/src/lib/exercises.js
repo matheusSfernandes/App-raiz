@@ -93,6 +93,8 @@ export const EXERCISES = [
     tips: ['Uma mão e um joelho no banco, costas retas e quase paralelas ao chão.', 'Braço de trabalho parado junto ao corpo, paralelo ao chão.', 'Estenda o halter para trás até o braço ficar reto e volte devagar.'] },
   { name: 'Mergulho no banco', group: 'Tríceps', equipment: 'Banco', fig: 'mergulho-no-banco', aka: ['triceps banco'],
     tips: ['Mãos no banco atrás do corpo, dedos para a frente.', 'Desça até os cotovelos formarem um ângulo reto.', 'Quadril perto do banco.'] },
+  { name: 'Mergulho nas paralelas', group: 'Tríceps', equipment: 'Barras paralelas', fig: 'mergulho-paralelas', aka: ['paralelas', 'mergulho paralelas', 'dips', 'mergulho'],
+    tips: ['Corpo suspenso pelos braços, pernas dobradas e cruzadas atrás.', 'Desça com os cotovelos apontando para trás até os braços ficarem paralelos ao chão.', 'Tronco mais reto trabalha mais o tríceps; inclinado à frente, mais o peito.'] },
 
   { name: 'Leg press', group: 'Pernas', equipment: 'Leg press 45', fig: 'leg-press',
     tips: ['Pés na largura dos ombros no meio da plataforma.', 'Desça até os joelhos formarem um ângulo reto.', 'Não trave os joelhos no fim e não tire o quadril do banco.'] },
