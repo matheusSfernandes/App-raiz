@@ -198,11 +198,11 @@ export const TEMPLATES = [
   {
     id: 'abcde', name: 'ABCDE', desc: '5 dias, um grupo por dia',
     plans: [
-      { name: 'A: Peito e tríceps', exercises: ['Supino reto', 'Supino inclinado', 'Voador', 'Tríceps corda', 'Tríceps francês', 'Tríceps testa'].map(n => ex(n)) },
-      { name: 'B: Costas e bíceps', exercises: ['Remada curvada', 'Remada aberta', 'Puxada aberta', 'Rosca scott', 'Rosca martelo', 'Rosca direta'].map(n => ex(n)) },
+      { name: 'A: Peito e tríceps', exercises: ['Supino reto', 'Supino inclinado', 'Voador', 'Tríceps corda', 'Tríceps francês na polia', 'Tríceps testa na polia'].map(n => ex(n)) },
+      { name: 'B: Costas e bíceps', exercises: ['Remada curvada', 'Remada baixa aberta', 'Puxada aberta', 'Rosca scott na máquina', 'Rosca martelo', 'Rosca direta'].map(n => ex(n)) },
       { name: 'C: Perna completo', exercises: ['Agachamento hack', 'Cadeira extensora', 'Adutora', 'Mesa flexora', 'Cadeira flexora', 'Leg press'].map(n => ex(n)) },
       { name: 'D: Ombro isolado', exercises: ['Crucifixo inverso', 'Elevação frontal', 'Elevação lateral', 'Desenvolvimento'].map(n => ex(n)) },
-      { name: 'E: Bíceps e tríceps', exercises: ['Tríceps corda', 'Tríceps francês', 'Tríceps testa', 'Rosca direta', 'Rosca martelo', 'Rosca scott'].map(n => ex(n)) },
+      { name: 'E: Bíceps e tríceps', exercises: ['Tríceps corda', 'Tríceps francês na polia', 'Tríceps testa na polia', 'Rosca direta', 'Rosca martelo', 'Rosca scott na máquina'].map(n => ex(n)) },
     ],
   },
   {

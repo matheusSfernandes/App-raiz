@@ -57,3 +57,7 @@ Formato: `### DD/MM HH:MM · Quem · ramo`, depois o que foi feito, os arquivos 
 
 ### 07/12 · Claude · treino-variacoes-3
 - Lotes 1 e 2 publicados (PRs #10 e #11). Séries antigas "Fly" da conta de Matheus renomeadas para "Voador".
+
+### 09/12 · Claude · treino-variacoes-5
+- Lote 4 juntado na main: as 23 variações estão no app (62 exercícios). Matheus mandou a lista original; faltam 4 figuras, prompt entregue para o ChatGPT.
+
