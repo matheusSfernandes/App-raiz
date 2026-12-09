@@ -8,6 +8,7 @@ Matheus usa mais de uma IA no mesmo repositório. Uma não lê a memória da out
 3. **Escrever só quando um lote entra na main:** uma entrada de 2 ou 3 linhas no Diário, mais a atualização do "Estado atual". Passos intermediários não entram.
 4. **O Diário guarda só as 4 entradas mais novas.** Ao acrescentar uma nova, mover a mais velha para o arquivo morto, em lote, sem pressa.
 5. O detalhe de cada etapa fica no README da pasta da etapa em `registro/`, que só se lê quando necessário.
+6. **Ao encerrar uma sessão** (por cansaço, limite de créditos ou fim do dia), mesmo sem lote pronto: atualizar "Estado atual" e o bloco "Retomada" abaixo, para outra IA continuar. Se houver trabalho no meio, ele fica commitado no ramo; ramo não terminado entra em "Em andamento".
 
 ## Regras de trabalho
 - **Ninguém trabalha direto na main.** Cada um usa o próprio ramo: Claude `<assunto>`; ChatGPT `chatgpt/<assunto>`; outra IA `<nome-da-ia>/<assunto>`.
@@ -24,10 +25,16 @@ Matheus usa mais de uma IA no mesmo repositório. Uma não lê a memória da out
 - **Decisão pendente de Matheus:** trocar, no modelo ABCDE e no treino dele, o francês e a testa pelas versões na polia e a scott pela da máquina (como foi feito com o Voador).
 - **Ideias guardadas:** mergulho-paralelas com o vermelho melhor posicionado (hoje na parte de trás do ombro).
 
+## Retomada (para qualquer IA continuar)
+Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABORACAO.md no repositório matheusSfernandes/App-raiz, siga o Estado atual e a seção Retomada. Não trabalhe na main."*
+- **Próximo passo:** Matheus anexa as figuras geradas no ChatGPT (`triceps-frances-polia`, `triceps-testa-polia`, `rosca-scott-maquina`, e `remada-baixa-aberta` se ele confirmar). Conferir, colocar no app em ramo próprio com prévia e abrir PR. Prompt de geração e passo a passo em `registro/etapa-9-treino-biblioteca/PROMPT-FIGURAS-PENDENTES.md`.
+- **Quem não tem o Claude:** pode gerar figuras e conferir pelo prompt acima; mudanças no banco (Supabase) só o Claude aplica.
+- **Regras de Matheus:** figuras em traço preto sobre fundo branco, mesma pessoa, só o músculo principal em vermelho #D64541; no portal da ABS nunca alterar nada; sem travessões nos textos.
+
 ## Em andamento
 | Quem | Ramo | Arquivos | Desde |
 |---|---|---|---|
-| Claude | colaboracao-enxuto | COLABORACAO.md, registro/COLABORACAO-ARQUIVO.md | 09/12 |
+| Claude | colaboracao-enxuto | COLABORACAO.md, registro/COLABORACAO-ARQUIVO.md, registro/etapa-9-treino-biblioteca/PROMPT-FIGURAS-PENDENTES.md | 09/12 (PR #14 aguardando aprovação) |
 
 ## Diário
 Formato: `### DD/MM · Quem · ramo`, 2 a 3 linhas.
