@@ -20,10 +20,13 @@ Matheus usa duas IAs no mesmo repositório. Uma não lê a memória da outra, en
 ## Em andamento
 | Quem | Ramo | Arquivos | Desde |
 |---|---|---|---|
-| Claude | treino-variacoes-5 | raiz-react-source/src/lib/exercises.js, raiz-react-source/public/sw.js, raiz-react-source/public/exercicios/ | 09/12 |
 
 ## Diário
 Formato: `### DD/MM HH:MM · Quem · ramo`, depois o que foi feito, os arquivos e o que fica para o outro.
+
+### 09/12 12:50 · Claude · treino-variacoes-5
+- Lote 4 aprovado por Matheus e juntado na main. As 23 variações estão no app (62 exercícios na biblioteca).
+- **Próximo:** Matheus vai mandar a lista de exercícios que queria desde o início (ex.: tríceps francês na polia, tríceps testa na polia). Comparar com a biblioteca e gerar o prompt das figuras que faltam. Ver o fim de VARIACOES-PENDENTES.md.
 
 ### 09/12 12:45 · Claude · treino-variacoes-5
 - Lote 4 conferido e aprovado: panturrilha-sentado, gluteo-polia, abdominal-infra e prancha-lateral (no ramo, aguardando prévia). Com ele, as 23 variações da lista ficam completas.
