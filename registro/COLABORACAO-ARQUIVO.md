@@ -64,3 +64,5 @@ Formato: `### DD/MM HH:MM · Quem · ramo`, depois o que foi feito, os arquivos 
 ### 09/12 · Claude · colaboracao-enxuto
 - COLABORACAO.md enxuto: regras de economia, "Estado atual" no topo, diário com as 4 entradas mais novas. Histórico antigo movido para `registro/COLABORACAO-ARQUIVO.md`.
 
+### 09/12 · Claude · treino-variacoes-6
+- Lote 5 juntado na main (PR #15): tríceps francês e testa na polia, rosca scott na máquina e remada baixa aberta. 66 exercícios. ABCDE intacto.
