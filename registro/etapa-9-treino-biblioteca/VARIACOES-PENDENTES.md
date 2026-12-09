@@ -26,16 +26,16 @@ Cada item novo precisa de: figura no ChatGPT (mesmo estilo das 40), nome, grupo,
 
 ## Bíceps
 - [x] Rosca na polia · arquivo `rosca-polia.webp` (ramo treino-variacoes-3, 07/12)
-- [ ] Rosca concentrada · arquivo `rosca-concentrada.webp`
+- [x] Rosca concentrada · arquivo `rosca-concentrada.webp` (ramo treino-variacoes-4, 09/12)
 
 ## Tríceps
-- [ ] Tríceps na polia com barra · arquivo `triceps-polia-barra.webp`
-- [ ] Tríceps coice com halter · arquivo `triceps-coice.webp`
-- [ ] Mergulho nas paralelas · arquivo `mergulho-paralelas.webp`
+- [x] Tríceps na polia com barra · arquivo `triceps-polia-barra.webp` (ramo treino-variacoes-4, 09/12)
+- [x] Tríceps coice com halter · arquivo `triceps-coice.webp` (ramo treino-variacoes-4, 09/12)
+- [ ] Mergulho nas paralelas · arquivo `mergulho-paralelas.webp` (refazer: vermelho saiu na parte de trás do ombro e o tríceps ficou sem vermelho)
 
 ## Pernas e glúteos
-- [ ] Agachamento búlgaro · arquivo `agachamento-bulgaro.webp`
-- [ ] Agachamento sumô com halter · arquivo `agachamento-sumo.webp`
+- [x] Agachamento búlgaro · arquivo `agachamento-bulgaro.webp` (ramo treino-variacoes-4, 09/12)
+- [x] Agachamento sumô com halter · arquivo `agachamento-sumo.webp` (ramo treino-variacoes-4, 09/12)
 - [ ] Panturrilha sentado · arquivo `panturrilha-sentado.webp`
 - [ ] Glúteo na polia (coice) · arquivo `gluteo-polia.webp`
 

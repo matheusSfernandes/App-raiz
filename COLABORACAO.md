@@ -25,6 +25,10 @@ Matheus usa duas IAs no mesmo repositório. Uma não lê a memória da outra, en
 ## Diário
 Formato: `### DD/MM HH:MM · Quem · ramo`, depois o que foi feito, os arquivos e o que fica para o outro.
 
+### 09/12 12:20 · Claude · treino-variacoes-4
+- Lote 3 conferido: aprovados rosca-concentrada, triceps-polia-barra, triceps-coice, agachamento-bulgaro e agachamento-sumo (no ramo, aguardando prévia).
+- **Para o ChatGPT, refazer:** mergulho-paralelas (vermelho só no peito e no tríceps; tirar o vermelho da parte de trás do ombro e das costas). Depois o lote 4 (panturrilha-sentado, gluteo-polia, abdominal-infra, prancha-lateral).
+
 ### 07/12 17:05 · Claude · treino-variacoes-4
 - Lotes 1 e 2 publicados (PR #11). Aberto o ramo `treino-variacoes-4` para o lote 3 (rosca-concentrada, triceps-polia-barra, triceps-coice, mergulho-paralelas, agachamento-bulgaro, agachamento-sumo).
 
