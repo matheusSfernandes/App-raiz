@@ -20,16 +20,18 @@ function heatClass(pct) {
 function DiaryList({ calendarDate, onOpenDay }) {
   const { user } = useAppData();
   const [rows, setRows] = useState(null);
+  const [shown, setShown] = useState(7);
   const y = calendarDate.getFullYear(), m = calendarDate.getMonth();
   useEffect(() => {
     let cancelled = false;
+    setShown(7);
     loadJournal(user.id, dateToKey(new Date(y, m, 1)), dateToKey(new Date(y, m + 1, 0))).then(r => { if (!cancelled) setRows(r.filter(j => j.mood || j.note || j.good_1 || j.good_2 || j.good_3 || j.plan_if || j.sleep_bed)); });
     return () => { cancelled = true; };
   }, [user, y, m]);
   if (!rows) return null;
   if (!rows.length) return <div className="empty">Nenhum registro no diário neste mês. Registre o humor e uma linha do dia no Início.</div>;
   return (
-    <div className="fin-card">{rows.map(j => (
+    <div className="fin-card">{rows.slice(0, shown).map(j => (
       <button className="diary-row" key={j.date_key} onClick={() => onOpenDay(j.date_key)}>
         <span className="diary-mood" aria-label={moodOf(j.mood)?.label || 'Sem humor'}>{j.mood ? <MoodFace mood={j.mood} size={24} colored /> : '·'}</span>
         <div style={{ minWidth: 0 }}>
@@ -40,7 +42,9 @@ function DiaryList({ calendarDate, onOpenDay }) {
           {j.plan_if && <div className="journal-line">Se {j.plan_if}{j.plan_then ? `, então ${j.plan_then}` : ''}</div>}
         </div>
       </button>
-    ))}</div>
+    ))}
+    {rows.length > shown && <button className="btn" style={{ margin: '10px auto', display: 'block' }} onClick={() => setShown(n => n + 7)}>Ver mais ({rows.length - shown})</button>}
+    </div>
   );
 }
 
