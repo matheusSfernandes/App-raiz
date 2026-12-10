@@ -55,20 +55,30 @@ export function dueDateKey(bill, month) {
 
 export const billAppliesTo = (bill, month) => bill.active && month >= bill.start_month;
 
+// Compra no cartão (entra na fatura) e pagamento de fatura (sai do saldo)
+export const isCardPurchase = t => !!t.card_id;
+export const isInvoicePay = t => !!t.pays_card;
+
+// Entradas e saídas do mês no caixa: compras no cartão só saem quando a fatura é paga
 export function monthTotals(transactions, month) {
   let inc = 0, out = 0;
   transactions.forEach(t => {
-    if (t.date_key.slice(0, 7) !== month) return;
+    if (t.date_key.slice(0, 7) !== month || isCardPurchase(t)) return;
     if (t.type === 'in') inc += Number(t.amount); else out += Number(t.amount);
   });
   return { inc, out, net: inc - out };
+}
+
+// Quanto foi gasto no mês (compras no cartão contam na data da compra; o pagamento da fatura não conta de novo)
+export function monthSpending(transactions, month) {
+  return transactions.reduce((s, t) => (t.type === 'out' && !isInvoicePay(t) && t.date_key.slice(0, 7) === month ? s + Number(t.amount) : s), 0);
 }
 
 // Gastos do mês por categoria, do maior para o menor
 export function spendingByCategory(transactions, month) {
   const map = {};
   transactions.forEach(t => {
-    if (t.type !== 'out' || t.date_key.slice(0, 7) !== month) return;
+    if (t.type !== 'out' || isInvoicePay(t) || t.date_key.slice(0, 7) !== month) return;
     const c = catOf(t);
     map[c] = (map[c] || 0) + Number(t.amount);
   });
@@ -90,4 +100,9 @@ export function billsForMonth(bills, transactions, month) {
       return { ...b, due, paidTx, status };
     })
     .sort((a, b) => a.due.localeCompare(b.due));
+}
+
+// Saldo atual: só o que já aconteceu (data até hoje) e saiu ou entrou na conta
+export function cashBalance(transactions, today = todayKey()) {
+  return transactions.reduce((s, t) => (isCardPurchase(t) || t.date_key > today ? s : s + (t.type === 'in' ? Number(t.amount) : -Number(t.amount))), 0);
 }

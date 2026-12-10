@@ -3,7 +3,7 @@ import { useAppData } from '../../context/AppDataContext';
 import { sb } from '../../lib/supabaseClient';
 import { todayKey, todayHabits, dateToKey, AREA_COLORS } from '../../lib/helpers';
 import { countsOnDay } from '../../lib/habits';
-import { moneyFit } from '../../lib/finance';
+import { moneyFit, cashBalance } from '../../lib/finance';
 import JournalCard from '../JournalCard';
 import WelcomeGuide from '../WelcomeGuide';
 import DayTimeline from '../DayTimeline';
@@ -112,7 +112,7 @@ export default function InicioView({ onNavigate }) {
   const habitsDone = habitsToday.filter(h => h.last_done === today).length;
   const tasksDone = tasks.filter(t => t.done).length;
   const maxStreak = habits.reduce((m, h) => Math.max(m, h.streak), 0);
-  const balance = transactions.reduce((s, t) => s + (t.type === 'in' ? Number(t.amount) : -Number(t.amount)), 0);
+  const balance = cashBalance(transactions, today);
 
   const byArea = useMemo(() => {
     const map = {};

@@ -40,6 +40,7 @@ export function AppDataProvider({ user, children }) {
   const [tasks, setTasks] = useState([]);
   const [transactions, setTransactions] = useState([]);
   const [fixedBills, setFixedBills] = useState([]);
+  const [cards, setCards] = useState([]);
   const [subtasksByTask, setSubtasksByTask] = useState({});
   const [loading, setLoading] = useState(true);
   const [toasts, setToasts] = useState([]);
@@ -123,11 +124,12 @@ export function AppDataProvider({ user, children }) {
   const refreshAll = useCallback(async () => {
     dayRef.current = todayKey();
     await materializeRecurring(user.id, todayKey());
-    const [{ data: profileRows }, { data: habitsData }, { data: txData }, { data: billsData }, { taskList, subs }] = await Promise.all([
+    const [{ data: profileRows }, { data: habitsData }, { data: txData }, { data: billsData }, { data: cardsData }, { taskList, subs }] = await Promise.all([
       sb.from('profiles').select('*').eq('id', user.id).maybeSingle(),
       sb.from('habits').select('*').eq('user_id', user.id).order('created_at'),
       sb.from('transactions').select('*').eq('user_id', user.id).order('date_key', { ascending: false }).order('created_at', { ascending: false }),
       sb.from('fixed_bills').select('*').eq('user_id', user.id).order('day_of_month'),
+      sb.from('credit_cards').select('*').eq('user_id', user.id).order('created_at'),
       queryTasks(),
     ]);
 
@@ -147,6 +149,7 @@ export function AppDataProvider({ user, children }) {
     setTasks(taskList);
     setTransactions(txData || []);
     setFixedBills(billsData || []);
+    setCards(cardsData || []);
     setSubtasksByTask(subs);
     setLoading(false);
   }, [user, checkStreakBreaks, queryTasks, decorateHabits]);
@@ -168,6 +171,11 @@ export function AppDataProvider({ user, children }) {
   const refreshBills = useCallback(async () => {
     const { data } = await sb.from('fixed_bills').select('*').eq('user_id', user.id).order('day_of_month');
     setFixedBills(data || []);
+  }, [user]);
+
+  const refreshCards = useCallback(async () => {
+    const { data } = await sb.from('credit_cards').select('*').eq('user_id', user.id).order('created_at');
+    setCards(data || []);
   }, [user]);
 
   // Depois de gravar: se o dia virou com o app aberto, recarrega tudo (cria as recorrentes
@@ -315,6 +323,39 @@ export function AppDataProvider({ user, children }) {
     await after();
   };
 
+  // Várias movimentações de uma vez (parcelas)
+  const addTxs = async (rows) => {
+    const { error } = await sb.from('transactions').insert(rows.map(r => ({ user_id: user.id, ...r })));
+    if (error) throw error;
+    await after(refreshTx);
+  };
+
+  // ---- Cartões de crédito ----
+  const saveCard = async (editId, fields) => {
+    if (editId) await sb.from('credit_cards').update(fields).eq('id', editId);
+    else await sb.from('credit_cards').insert({ user_id: user.id, ...fields });
+    await after(refreshCards);
+  };
+  // Cartão com compras é arquivado (as faturas continuam); sem compras é apagado
+  const removeCard = async (card) => {
+    const used = transactions.some(t => t.card_id === card.id || t.pays_card === card.id);
+    if (used) await sb.from('credit_cards').update({ active: false }).eq('id', card.id);
+    else await sb.from('credit_cards').delete().eq('id', card.id);
+    await after(refreshCards);
+    return used ? 'archived' : 'deleted';
+  };
+  // Paga uma fatura: vira uma saída no caixa ligada à fatura
+  const payInvoice = async (card, inv, amount, dateKey) => {
+    const { data: already } = await sb.from('transactions').select('id').eq('pays_card', card.id).eq('pays_invoice', inv).limit(1);
+    if (!already?.length) {
+      await sb.from('transactions').insert({
+        user_id: user.id, description: `Fatura ${card.name}`, amount, type: 'out', category: 'Fatura do cartão',
+        date_key: dateKey, pays_card: card.id, pays_invoice: inv,
+      });
+    }
+    await after(refreshTx);
+  };
+
   // ---- Contas fixas ----
   const saveFixedBill = async (editId, fields) => {
     if (editId) {
@@ -356,7 +397,8 @@ export function AppDataProvider({ user, children }) {
     saveHabit, toggleHabit, setHabitDone, addHabitProgress, deleteHabit,
     saveTask, toggleTask, deleteTask, rescheduleTask,
     addSubtask, toggleSubtask, deleteSubtask,
-    addTx, updateTx, deleteTx,
+    addTx, addTxs, updateTx, deleteTx,
+    cards, saveCard, removeCard, payInvoice,
     fixedBills, saveFixedBill, deleteFixedBill, payFixedBill,
     saveProfile,
   };

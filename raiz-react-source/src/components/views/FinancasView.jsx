@@ -3,8 +3,9 @@ import { useAppData } from '../../context/AppDataContext';
 import { todayKey, formatKeyBR } from '../../lib/helpers';
 import {
   brl, brlShort, moneyFit, catsFor, catOf, NO_CAT, currentMonth, shiftMonth, monthLabel, monthShort,
-  monthTotals, spendingByCategory, billsForMonth,
+  monthTotals, monthSpending, spendingByCategory, billsForMonth, isInvoicePay,
 } from '../../lib/finance';
+import { invoicesOf, projection, splitInstallments, shiftDateKey, CARD_LIMITS } from '../../lib/cards';
 import { TrashIcon, PencilIcon } from '../ui/Icons';
 import { LIMITS, toNum, moneyProblem } from '../../lib/validate';
 
@@ -17,29 +18,44 @@ function Money({ v, className = '', compactFrom, noCents }) {
 // ---------- Formulários ----------
 
 function TxForm({ tx, defaultDate, onCancel }) {
-  const { addTx, updateTx } = useAppData();
+  const { addTx, addTxs, updateTx, cards } = useAppData();
   const [desc, setDesc] = useState(tx?.description || '');
   const [amount, setAmount] = useState(tx ? String(tx.amount) : '');
   const [type, setType] = useState(tx?.type || 'out');
   const [category, setCategory] = useState(tx?.category || '');
   const [date, setDate] = useState(tx?.date_key || defaultDate || todayKey());
+  const [cardId, setCardId] = useState(tx?.card_id || '');
+  const [inst, setInst] = useState('1');
+  const myCards = cards.filter(c => c.active || c.id === tx?.card_id);
+  const n = tx ? 1 : Math.max(1, parseInt(inst, 10) || 1);
 
   const [saving, setSaving] = useState(false);
   const lock = useRef(false); // trava imediata: cliques no mesmo instante não passam
   const [tried, setTried] = useState(false);
   const amt = toNum(amount);
   const over = amt > LIMITS.money ? moneyProblem(amount) : '';
-  const missing = !desc.trim() ? 'Escreva uma descrição, ex: Mercado.' : moneyProblem(amount);
+  const missing = !desc.trim() ? 'Escreva uma descrição, ex: Mercado.'
+    : moneyProblem(amount) || (n > CARD_LIMITS.maxInstallments ? `No máximo ${CARD_LIMITS.maxInstallments} parcelas.` : '');
   const hint = over || (tried ? missing : '');
+  const cardField = type === 'out' && cardId ? cardId : null;
 
   async function handleSave() {
     if (lock.current) return;
     if (over || missing) { setTried(true); return; }
     lock.current = true;
     setSaving(true);
-    const fields = { description: desc.trim(), amount: Math.round(amt * 100) / 100, type, category: category || null, date_key: date || todayKey() };
+    const total = Math.round(amt * 100) / 100;
+    const fields = { description: desc.trim(), amount: total, type, category: category || null, date_key: date || todayKey(), card_id: cardField };
     try {
-      if (tx) await updateTx(tx.id, fields); else await addTx(fields);
+      if (tx) await updateTx(tx.id, fields);
+      else if (type === 'out' && n > 1) {
+        const group = crypto.randomUUID();
+        const start = date || todayKey();
+        await addTxs(splitInstallments(total, n).map((a, i) => ({
+          ...fields, description: `${desc.trim()} (${i + 1}/${n})`, amount: a, date_key: shiftDateKey(start, i),
+          inst_group: group, inst_no: i + 1, inst_total: n,
+        })));
+      } else await addTx(fields);
     } finally { lock.current = false; setSaving(false); }
     onCancel();
   }
@@ -61,6 +77,18 @@ function TxForm({ tx, defaultDate, onCancel }) {
         </select>
         <input type="date" value={date} onChange={e => setDate(e.target.value)} aria-label="Data" />
       </div>
+      {type === 'out' && (
+        <div className="two">
+          <select value={cardId} onChange={e => setCardId(e.target.value)} aria-label="Pago com">
+            <option value="">Pago na conta (Pix, débito, dinheiro)</option>
+            {myCards.map(c => <option key={c.id} value={c.id}>Cartão {c.name}</option>)}
+          </select>
+          {!tx && <input type="number" inputMode="numeric" min="1" max={CARD_LIMITS.maxInstallments} step="1" placeholder="Parcelas" value={inst} onChange={e => setInst(e.target.value)} aria-label="Número de parcelas" />}
+        </div>
+      )}
+      {!tx && type === 'out' && n > 1 && amt > 0 && (
+        <div className="form-note">{n}x de {brl(splitInstallments(amt, n)[0])}. O valor acima é o total; as parcelas aparecem como previstas nos meses seguintes{cardId ? ', cada uma na fatura do mês' : ''}.</div>
+      )}
       {hint && <div className="form-hint" role="alert">{hint}</div>}
       <div className="btn-row">
         <button className="btn ghost" onClick={onCancel}>Cancelar</button>
@@ -152,7 +180,7 @@ function BudgetCard({ month }) {
   const { profile, transactions } = useAppData();
   const limit = Number(profile.budget_limit);
   if (!limit) return null;
-  const spent = monthTotals(transactions, month).out;
+  const spent = monthSpending(transactions, month);
   const pct = Math.min(100, Math.round((spent / limit) * 100));
   let barColor = 'var(--accent)', statusMsg = '';
   if (pct >= 100) { barColor = 'var(--danger)'; statusMsg = 'Passou do orçamento do mês.'; }
@@ -322,9 +350,14 @@ function BillsTab({ month }) {
 
 // ---------- Movimentações ----------
 
+const TX_PAGE = 15;
+
 function TxList({ month, catFilter, setCatFilter }) {
-  const { transactions, deleteTx } = useAppData();
+  const { transactions, deleteTx, cards } = useAppData();
   const [editing, setEditing] = useState(null);
+  const [shown, setShown] = useState(TX_PAGE);
+  const today = todayKey();
+  const cardName = id => cards.find(c => c.id === id)?.name;
   const list = transactions.filter(t => t.date_key.slice(0, 7) === month && (!catFilter || catOf(t) === catFilter));
   return (
     <>
@@ -334,22 +367,164 @@ function TxList({ month, catFilter, setCatFilter }) {
       {list.length === 0 ? (
         <div className="empty">Nenhuma movimentação {catFilter ? 'nessa categoria' : 'neste mês'}.</div>
       ) : (
-        <div className="tx-list">{list.map(t => editing === t.id ? (
+        <div className="tx-list">{list.slice(0, shown).map(t => editing === t.id ? (
           <div key={t.id} style={{ padding: '10px 0' }}><TxForm tx={t} onCancel={() => setEditing(null)} /></div>
         ) : (
           <div className="tx-row" key={t.id}>
             <div style={{ minWidth: 0 }}>
               <div className="tx-desc">{t.description}</div>
-              <div className="tx-date">{formatKeyBR(t.date_key)} · <span className={t.category ? '' : 'muted'}>{catOf(t)}</span>{t.fixed_id ? ' · conta fixa' : ''}</div>
+              <div className="tx-date">
+                {formatKeyBR(t.date_key)} · <span className={t.category ? '' : 'muted'}>{catOf(t)}</span>{t.fixed_id ? ' · conta fixa' : ''}
+                {t.card_id && <span className="tx-chip card">Cartão {cardName(t.card_id) || ''}</span>}
+                {isInvoicePay(t) && <span className="tx-chip pay">Pagamento de fatura</span>}
+                {t.inst_total > 1 && <span className="tx-chip">{t.inst_no}/{t.inst_total}</span>}
+                {t.date_key > today && !t.card_id && <span className="tx-chip future">Prevista</span>}
+              </div>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
               <div className={`tx-amt ${t.type}`}>{t.type === 'in' ? '+' : '−'} {brl(t.amount)}</div>
-              <button className="del-btn" aria-label="Editar" onClick={() => setEditing(t.id)}><PencilIcon /></button>
-              <button className="del-btn" aria-label="Apagar" onClick={() => { if (confirm('Apagar essa movimentação financeira?')) deleteTx(t.id); }}><TrashIcon /></button>
+              {!isInvoicePay(t) && <button className="del-btn" aria-label="Editar" onClick={() => setEditing(t.id)}><PencilIcon /></button>}
+              <button className="del-btn" aria-label="Apagar" onClick={() => { if (confirm(isInvoicePay(t) ? 'Desfazer o pagamento dessa fatura? O valor volta para o saldo.' : t.inst_total > 1 ? 'Apagar só esta parcela?' : 'Apagar essa movimentação financeira?')) deleteTx(t.id); }}><TrashIcon /></button>
             </div>
           </div>
         ))}</div>
       )}
+      {list.length > shown && <button type="button" className="btn ghost" style={{ marginTop: 10 }} onClick={() => setShown(n => n + TX_PAGE)}>Ver mais ({list.length - shown})</button>}
+    </>
+  );
+}
+
+// ---------- Cartões ----------
+
+const INV_LABEL = { open: 'Aberta', closed: 'Fechada', late: 'Vencida', paid: 'Paga' };
+const PAGE_INV = 3;
+
+function CardForm({ card, onCancel }) {
+  const { saveCard } = useAppData();
+  const [name, setName] = useState(card?.name || '');
+  const [closing, setClosing] = useState(card ? String(card.closing_day) : '');
+  const [due, setDue] = useState(card ? String(card.due_day) : '');
+  const [saving, setSaving] = useState(false);
+  const [tried, setTried] = useState(false);
+  const c = parseInt(closing, 10), d = parseInt(due, 10);
+  const missing = !name.trim() ? 'Dê um nome ao cartão, ex: Nubank.'
+    : !(c >= 1 && c <= 31) ? 'Informe o dia do fechamento, de 1 a 31.'
+    : !(d >= 1 && d <= 31) ? 'Informe o dia do vencimento, de 1 a 31.' : '';
+  async function save() {
+    if (missing) { setTried(true); return; }
+    setSaving(true);
+    try { await saveCard(card?.id, { name: name.trim(), closing_day: c, due_day: d }); } finally { setSaving(false); }
+    onCancel();
+  }
+  return (
+    <div className="add-form open">
+      <input type="text" maxLength={CARD_LIMITS.name} placeholder="Nome do cartão (ex: Nubank)" value={name} onChange={e => setName(e.target.value)} />
+      <div className="two">
+        <input type="number" inputMode="numeric" min="1" max="31" placeholder="Dia que fecha" value={closing} onChange={e => setClosing(e.target.value)} aria-label="Dia do fechamento" />
+        <input type="number" inputMode="numeric" min="1" max="31" placeholder="Dia que vence" value={due} onChange={e => setDue(e.target.value)} aria-label="Dia do vencimento" />
+      </div>
+      <div className="form-note">Compras feitas depois do dia de fechamento entram na fatura do mês seguinte.</div>
+      {tried && missing && <div className="form-hint" role="alert">{missing}</div>}
+      <div className="btn-row">
+        <button className="btn ghost" onClick={onCancel}>Cancelar</button>
+        <button className="btn" onClick={save} disabled={saving}>{saving ? 'Salvando…' : card ? 'Salvar alterações' : 'Salvar cartão'}</button>
+      </div>
+    </div>
+  );
+}
+
+function InvoiceRow({ card, invoice }) {
+  const { payInvoice, deleteTx, showToast } = useAppData();
+  const [busy, setBusy] = useState(false);
+  const [shown, setShown] = useState(6);
+  const i = invoice;
+  const canPay = i.status === 'closed' || i.status === 'late';
+  async function pay() {
+    if (!confirm(`Pagar a fatura de ${brl(i.total)} do cartão ${card.name}? O valor sai do saldo hoje.`)) return;
+    setBusy(true);
+    try { await payInvoice(card, i.inv, Math.round(i.total * 100) / 100, todayKey()); showToast('Fatura marcada como paga.'); } finally { setBusy(false); }
+  }
+  async function undo() {
+    if (!confirm('Desfazer o pagamento dessa fatura? O valor volta para o saldo.')) return;
+    setBusy(true);
+    try { await deleteTx(i.paidTx.id); } finally { setBusy(false); }
+  }
+  return (
+    <div className={`inv-row ${i.status}`}>
+      <div className="inv-top">
+        <div>
+          <div className="inv-title">Fatura de {monthLabel(i.inv)} <span className={`bill-status ${i.status === 'paid' ? 'paid' : i.status === 'late' ? 'late' : 'pending'}`}>{INV_LABEL[i.status]}</span></div>
+          <div className="tx-date">
+            {i.status === 'paid' ? `Paga em ${formatKeyBR(i.paidTx.date_key)}`
+              : i.status === 'open' ? `Fecha em ${formatKeyBR(i.closes)} · vence em ${formatKeyBR(i.due)}`
+              : `Vence em ${formatKeyBR(i.due)}`}
+          </div>
+        </div>
+        <div className="inv-total">{brl(i.total)}</div>
+      </div>
+      <details className="inv-items">
+        <summary>{i.items.length} {i.items.length === 1 ? 'compra' : 'compras'}</summary>
+        {i.items.slice(0, shown).map(t => (
+          <div className="inv-item" key={t.id}><span>{formatKeyBR(t.date_key)} · {t.description}</span><span>{brl(t.amount)}</span></div>
+        ))}
+        {i.items.length > shown && <button type="button" className="link-btn" onClick={() => setShown(n => n + 6)}>Ver mais ({i.items.length - shown})</button>}
+      </details>
+      {canPay && <button type="button" className="btn" disabled={busy} onClick={pay}>Pagar fatura</button>}
+      {i.status === 'paid' && <button type="button" className="btn ghost" disabled={busy} onClick={undo}>Desfazer pagamento</button>}
+    </div>
+  );
+}
+
+function CardBlock({ card, onEdit }) {
+  const { transactions, removeCard, showToast } = useAppData();
+  const [paidShown, setPaidShown] = useState(0);
+  const all = invoicesOf(card, transactions);
+  const pending = all.filter(i => i.status !== 'paid');
+  const paid = all.filter(i => i.status === 'paid').reverse();
+  const owed = pending.reduce((s, i) => s + i.total, 0);
+  async function remove() {
+    const used = transactions.some(t => t.card_id === card.id || t.pays_card === card.id);
+    if (!confirm(used ? `O cartão ${card.name} tem compras. Ele será arquivado (some da lista e das opções), e as faturas continuam no histórico.` : `Apagar o cartão ${card.name}?`)) return;
+    const r = await removeCard(card);
+    showToast(r === 'archived' ? 'Cartão arquivado.' : 'Cartão apagado.');
+  }
+  return (
+    <div className="card-block">
+      <div className="card-head">
+        <div style={{ minWidth: 0 }}>
+          <div className="card-name">💳 {card.name}</div>
+          <div className="tx-date">Fecha dia {card.closing_day} · vence dia {card.due_day}</div>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+          <button className="del-btn" aria-label="Editar cartão" onClick={() => onEdit(card)}><PencilIcon /></button>
+          <button className="del-btn" aria-label="Remover cartão" onClick={remove}><TrashIcon /></button>
+        </div>
+      </div>
+      <div className="card-owed">A pagar nas faturas: <strong>{brl(owed)}</strong></div>
+      {pending.length === 0 && <div className="bills-done">Nenhuma fatura em aberto.</div>}
+      {pending.map(i => <InvoiceRow key={i.inv} card={card} invoice={i} />)}
+      {paid.length > 0 && (
+        <>
+          <div className="card-sub">Faturas pagas</div>
+          {paid.slice(0, paidShown || PAGE_INV).map(i => <InvoiceRow key={i.inv} card={card} invoice={i} />)}
+          {paid.length > (paidShown || PAGE_INV) && <button type="button" className="btn ghost" onClick={() => setPaidShown((paidShown || PAGE_INV) + PAGE_INV)}>Ver mais ({paid.length - (paidShown || PAGE_INV)})</button>}
+        </>
+      )}
+    </div>
+  );
+}
+
+function CardsTab() {
+  const { cards } = useAppData();
+  const [editing, setEditing] = useState(null); // null | 'new' | card
+  const active = cards.filter(c => c.active);
+  return (
+    <>
+      {editing
+        ? <CardForm key={editing === 'new' ? 'new' : editing.id} card={editing === 'new' ? null : editing} onCancel={() => setEditing(null)} />
+        : <button className="add-toggle" onClick={() => setEditing('new')}>+ Novo cartão</button>}
+      {active.length === 0 && !editing && <div className="empty">Cadastre um cartão para acompanhar a fatura. Ao registrar um gasto, escolha “Cartão” em “Pago com”: ele entra na fatura e só sai do saldo quando você paga a fatura.</div>}
+      {active.map(c => <CardBlock key={c.id} card={c} onEdit={setEditing} />)}
     </>
   );
 }
@@ -357,12 +532,13 @@ function TxList({ month, catFilter, setCatFilter }) {
 // ---------- Tela ----------
 
 export default function FinancasView({ startNew = false }) {
-  const { transactions } = useAppData();
+  const { transactions, fixedBills, cards } = useAppData();
   const [month, setMonth] = useState(currentMonth());
   const [tab, setTab] = useState('resumo');
   const [formOpen, setFormOpen] = useState(startNew);
   const [catFilter, setCatFilter] = useState(null);
-  const balance = useMemo(() => transactions.reduce((s, t) => s + (t.type === 'in' ? Number(t.amount) : -Number(t.amount)), 0), [transactions]);
+  const proj = useMemo(() => projection({ transactions, bills: fixedBills, cards: cards.filter(c => c.active) }), [transactions, fixedBills, cards]);
+  const balance = proj.balance;
   const isCurrent = month === currentMonth();
   const defaultDate = isCurrent ? todayKey() : `${month}-01`;
 
@@ -371,6 +547,10 @@ export default function FinancasView({ startNew = false }) {
   return (
     <div className="view active">
       <div className="balance-hero"><div className="l">Saldo atual</div><Money v={balance} className={`v ${balance < 0 ? 'neg' : ''}`} /></div>
+      <div className="fin-proj">
+        <div className="fin-proj-top"><span>Projetado até o fim do mês</span><b className={proj.projected < 0 ? 'neg' : ''}>{brl(proj.projected)}</b></div>
+        <div className="fin-proj-sub">A pagar {brl(proj.toPay)}{proj.invoices > 0 && <> (faturas {brl(proj.invoices)})</>} · A receber {brl(proj.toReceive)}</div>
+      </div>
 
       <div className="day-nav" style={{ marginTop: 16 }}>
         <button className="cal-arrow" onClick={() => goMonth(shiftMonth(month, -1))} aria-label="Mês anterior">‹</button>
@@ -382,9 +562,10 @@ export default function FinancasView({ startNew = false }) {
         <button className={`seg-btn ${tab === 'resumo' ? 'active' : ''}`} onClick={() => setTab('resumo')}>Resumo</button>
         <button className={`seg-btn ${tab === 'movs' ? 'active' : ''}`} onClick={() => setTab('movs')}>Movimentações</button>
         <button className={`seg-btn ${tab === 'fixas' ? 'active' : ''}`} onClick={() => setTab('fixas')}>Contas fixas</button>
+        <button className={`seg-btn ${tab === 'cartoes' ? 'active' : ''}`} onClick={() => setTab('cartoes')}>Cartões</button>
       </div>
 
-      {tab !== 'fixas' && (formOpen
+      {(tab === 'resumo' || tab === 'movs') && (formOpen
         ? <TxForm key={month} defaultDate={defaultDate} onCancel={() => setFormOpen(false)} />
         : <button className="add-toggle" onClick={() => setFormOpen(true)}>+ Novo registro</button>)}
 
@@ -399,6 +580,7 @@ export default function FinancasView({ startNew = false }) {
       </>}
       {tab === 'movs' && <><div style={{ height: 12 }} /><TxList month={month} catFilter={catFilter} setCatFilter={setCatFilter} /></>}
       {tab === 'fixas' && <BillsTab month={month} />}
+      {tab === 'cartoes' && <CardsTab />}
     </div>
   );
 }

@@ -22,7 +22,7 @@ async function loadWeek(userId, from, to) {
     sb.from('habit_logs').select('habit_id,date_key').eq('user_id', userId).gte('date_key', from).lte('date_key', to),
     sb.from('tasks').select('id,title,date_key,done,start_time').eq('user_id', userId).gte('date_key', from).lte('date_key', to).order('date_key'),
     sb.from('workout_sessions').select('id,date_key').eq('user_id', userId).gte('date_key', from).lte('date_key', to),
-    sb.from('transactions').select('amount,type,category').eq('user_id', userId).gte('date_key', from).lte('date_key', to),
+    sb.from('transactions').select('amount,type,category,pays_card').eq('user_id', userId).gte('date_key', from).lte('date_key', to),
     sb.from('journal_entries').select('date_key,mood,note').eq('user_id', userId).gte('date_key', from).lte('date_key', to).order('date_key'),
   ]);
   return { logs: logs.data || [], tasks: tasks.data || [], sessions: sessions.data || [], txs: txs.data || [], journal: journal.data || [] };
@@ -83,7 +83,7 @@ export default function WeeklyReview() {
   const hab = habitSummary(habits, data.logs, start, lastKey);
   const doneTasks = data.tasks.filter(t => t.done);
   const leftTasks = data.tasks.filter(t => !t.done && t.date_key < today);
-  const spent = data.txs.filter(t => t.type === 'out');
+  const spent = data.txs.filter(t => t.type === 'out' && !t.pays_card);
   const spentTotal = spent.reduce((s, t) => s + Number(t.amount), 0);
   const cats = {};
   spent.forEach(t => { cats[catOf(t)] = (cats[catOf(t)] || 0) + Number(t.amount); });
