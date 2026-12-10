@@ -16,6 +16,7 @@ const TABLES = [
   ['Diário', 'journal_entries', 'user_id'],
   ['Hábitos para largar', 'quit_habits', 'user_id'],
   ['Registros dos hábitos para largar', 'quit_events', 'user_id'],
+  ['Matérias de estudo', 'study_subjects', 'user_id'],
   ['Sessões de estudo', 'study_sessions', 'user_id'],
   ['Metas', 'goals', 'user_id'],
   ['Etapas das metas', 'goal_steps', 'user_id'],
