@@ -1,3 +1,4 @@
+import { isStudyMarker, cleanNotes } from '../../lib/study';
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import TimeInput from '../ui/TimeInput';
 import { useAppData } from '../../context/AppDataContext';
@@ -23,7 +24,8 @@ function TaskForm({ editing, defaultDate, defaultHorizon, noDateMode, onCancel, 
   const [repeat, setRepeat] = useState('none');
   const [repeatDays, setRepeatDays] = useState(() => [new Date((editing?.date_key || defaultDate || todayKey()) + 'T12:00:00').getDay()]);
   const [title, setTitle] = useState(editing?.title || '');
-  const [notes, setNotes] = useState(editing?.notes || '');
+  const marker = isStudyMarker(editing?.notes) ? editing.notes : null; // ligação interna com Estudos: preservada ao salvar
+  const [notes, setNotes] = useState(cleanNotes(editing?.notes));
   const [hasDate, setHasDate] = useState(editing ? !!editing.date_key : !noDateMode);
   const [date, setDate] = useState(editing?.date_key || defaultDate);
   const [start, setStart] = useState(editing?.start_time || '');
@@ -65,7 +67,7 @@ function TaskForm({ editing, defaultDate, defaultHorizon, noDateMode, onCancel, 
       } else {
         await saveTask(editing?.id || null, {
           title: title.trim(),
-          notes: notes.trim() || null,
+          notes: marker || notes.trim() || null,
           date_key: finalDate,
           start_time: hasDate ? start : '',
           end_time: hasDate ? end : '',
@@ -82,7 +84,7 @@ function TaskForm({ editing, defaultDate, defaultHorizon, noDateMode, onCancel, 
   return (
     <div className="add-form open">
       <input type="text" placeholder="Título" value={title} onChange={e => setTitle(e.target.value)} />
-      <input type="text" placeholder="Notas (opcional)" value={notes} onChange={e => setNotes(e.target.value)} />
+      {!marker && <input type="text" placeholder="Notas (opcional)" value={notes} onChange={e => setNotes(e.target.value)} />}
       <label className="flag-check">
         <input type="checkbox" checked={hasDate} onChange={e => setHasDate(e.target.checked)} />
         <span>Tem data definida</span>
@@ -258,7 +260,7 @@ function TaskRow({ task, subs, rule, showReschedule, showListTag, onEdit, onChan
             {task.date_key ? `${task.start_time || '--:--'}${task.end_time ? ' - ' + task.end_time : ''}` : (showListTag ? horizonLabel(horizonOf(task)) : 'Sem data')}
             {subs.length ? ` · ${subsDone}/${subs.length} subtarefas` : ''}
             {rule ? ` · ↻ ${describeRecurrence(rule)}` : ''}
-            {task.notes ? ` · ${task.notes}` : ''}
+            {cleanNotes(task.notes) ? ` · ${cleanNotes(task.notes)}` : ''}
           </div>
         </div>
         <button className={`edit-btn ${menuOpen ? 'active' : ''}`} aria-label="Mais ações" onClick={() => setMenuOpen(o => !o)}><MoreIcon /></button>

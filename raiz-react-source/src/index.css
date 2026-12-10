@@ -1592,3 +1592,58 @@ a.setting-row { text-decoration: none; color: inherit; }
 .inv-item { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; padding: 5px 0; border-bottom: 1px solid var(--line); }
 .inv-item span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
 @media (max-width: 420px) { .segmented .seg-btn { font-size: 12px; padding: 7px 4px; } }
+
+/* Estudos: abas, revisões, matérias */
+.study-week { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; box-shadow: var(--shadow); margin-bottom: 12px; }
+.study-week-l { font-size: 12.5px; color: var(--ink-soft); }
+.study-week-v { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; }
+.study-week-s { font-size: 12.5px; color: var(--ink-soft); margin-top: 2px; }
+.rev-card { padding: 12px 16px; margin-bottom: 12px; }
+.rev-head { font-weight: 700; font-size: 14.5px; margin: 2px 0 8px; display: flex; gap: 8px; align-items: center; }
+.rev-head.late { margin-top: 14px; color: var(--danger); }
+.rev-item { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.rev-main { min-width: 0; }
+.study-form select { padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; min-width: 0; }
+.subj-colors { display: flex; gap: 8px; flex-wrap: wrap; }
+.subj-colors button { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+.subj-colors button.on { border-color: var(--ink); box-shadow: 0 0 0 2px var(--surface) inset; }
+.subj-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; margin-top: 10px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 6px; }
+.subj-top { display: flex; align-items: center; gap: 8px; }
+.subj-name { flex: 1; font-weight: 600; overflow-wrap: anywhere; }
+.subj-dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.subj-dot.sm { display: inline-block; width: 9px; height: 9px; margin-right: 7px; }
+.subj-bar { height: 7px; background: var(--surface-2); border-radius: 6px; overflow: hidden; }
+.subj-bar > div { height: 100%; border-radius: 6px; }
+.study-meta .del-btn { vertical-align: middle; }
+
+/* Estudos: sequência, anotação, gráfico */
+.study-week-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+.study-chip { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 20px; background: var(--accent-soft); color: var(--accent); }
+.study-note { padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; resize: vertical; min-width: 0; }
+.study-note:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.study-note-show { font-size: 13px; color: var(--ink-soft); margin-top: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.rev-note { margin-top: 6px; font-size: 12.5px; }
+.rev-note summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.rev-note p { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
+.wchart { display: flex; gap: 8px; height: 150px; align-items: flex-end; margin-top: 4px; padding-top: 18px; }
+.wchart-col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; min-width: 0; }
+.wchart-total { font-size: 10.5px; color: var(--ink-soft); white-space: nowrap; height: 14px; }
+.wchart-bar { width: 100%; max-width: 34px; display: flex; flex-direction: column-reverse; border-radius: 6px 6px 0 0; overflow: hidden; min-height: 0; }
+.wchart-lbl { font-size: 11px; color: var(--ink-soft); margin-top: 4px; }
+.wchart-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; font-size: 12px; color: var(--ink-soft); }
+.wchart-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+@media (min-width: 700px) { .study-note { font-size: 14px; } }
+
+/* Seu dia: hábitos e estudos */
+.day-tl-block.habit { border-left-color: var(--accent); background: var(--accent-soft); }
+.day-tl-tag { font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 20px; background: var(--accent-soft); color: var(--accent); margin-left: 4px; vertical-align: 1px; }
+.day-tl-habnum { border: 1px solid var(--accent); background: var(--surface); color: var(--accent); font-size: 11px; font-weight: 700; border-radius: 20px; padding: 1px 7px; cursor: pointer; white-space: nowrap; }
+
+/* Estudos: formulário de agendar */
+.study-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.study-grid > label { display: flex; flex-direction: column; min-width: 0; }
+.study-grid input[type=date] { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; min-height: 44px; }
+.study-grid input[type=date]:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+@media (max-width: 520px) { .study-grid { grid-template-columns: 1fr; } }
+@media (min-width: 700px) { .study-grid input[type=date] { font-size: 14px; } }
+.study-grid .time-input { margin-bottom: 0; }

@@ -1,4 +1,5 @@
-import { dateToKey } from './helpers';
+import { dateToKey, todayKey } from './helpers';
+import { studyStreaks, daysStudied } from './study';
 import { sb } from './supabaseClient';
 
 export const TIER_COLORS = {
@@ -62,6 +63,14 @@ export const ACHIEVEMENTS = [
   { id: 'gl_step', area: 'metas', icon: '🪜', title: 'Primeiro Degrau', desc: 'Conclua uma etapa de meta', tier: 'bronze', pts: 10, target: 1, current: s => Math.min(s.goalStepsDone, 1) },
   { id: 'gl_done', area: 'metas', icon: '🏁', title: 'Meta Cumprida', desc: 'Conclua uma meta', tier: 'prata', pts: 25, target: 1, current: s => Math.min(s.goalsDone, 1) },
   { id: 'gl_done5', area: 'metas', icon: '🏆', title: 'Realizador', desc: 'Conclua 5 metas', tier: 'ouro', pts: 50, target: 5, current: s => Math.min(s.goalsDone, 5) },
+  { id: 'st_first', area: 'estudos', icon: '🎓', title: 'Primeira Sessão', desc: 'Registre sua primeira sessão de estudo', tier: 'bronze', pts: 10, target: 1, current: s => Math.min(s.studySessions, 1) },
+  { id: 'st_review1', area: 'estudos', icon: '🔁', title: 'Primeira Revisão', desc: 'Conclua uma revisão de estudo', tier: 'bronze', pts: 10, target: 1, current: s => Math.min(s.reviewsDone, 1) },
+  { id: 'st_10h', area: 'estudos', icon: '⏱️', title: 'Dez Horas de Estudo', desc: 'Some 10 horas estudadas', tier: 'prata', pts: 25, target: 10, unit: 'h', current: s => Math.min(Math.floor(s.studyMinutes / 60), 10) },
+  { id: 'st_streak7', area: 'estudos', icon: '📚', title: 'Semana de Estudos', desc: 'Estude 7 dias seguidos', tier: 'prata', pts: 25, target: 7, current: s => Math.min(s.studyStreakBest, 7) },
+  { id: 'st_review20', area: 'estudos', icon: '🧠', title: 'Memória Treinada', desc: 'Conclua 20 revisões de estudo', tier: 'prata', pts: 25, target: 20, current: s => Math.min(s.reviewsDone, 20) },
+  { id: 'st_days20', area: 'estudos', icon: '📅', title: 'Constância nos Estudos', desc: 'Estude em 20 dos últimos 30 dias', tier: 'ouro', pts: 50, target: 20, current: s => Math.min(s.studyDays30, 20) },
+  { id: 'st_50h', area: 'estudos', icon: '🏫', title: 'Cinquenta Horas', desc: 'Some 50 horas estudadas', tier: 'ouro', pts: 50, target: 50, unit: 'h', current: s => Math.min(Math.floor(s.studyMinutes / 60), 50) },
+  { id: 'st_100h', area: 'estudos', icon: '🎖️', title: 'Cem Horas de Estudo', desc: 'Some 100 horas estudadas', tier: 'diamante', pts: 100, target: 100, unit: 'h', current: s => Math.min(Math.floor(s.studyMinutes / 60), 100) },
 ];
 
 export const AREAS = [
@@ -72,6 +81,7 @@ export const AREAS = [
   { id: 'treino', label: 'Treino' },
   { id: 'diario', label: 'Diário' },
   { id: 'metas', label: 'Metas' },
+  { id: 'estudos', label: 'Estudos' },
   { id: 'geral', label: 'Geral' },
 ];
 
@@ -227,7 +237,7 @@ export function journalStats(entries) {
 
 // Junta tudo o que as conquistas precisam (usado em Conquistas e no Perfil)
 export async function loadAchievementStats({ user, habits, transactions, profile }) {
-  const [{ count: completedTasksEver }, { count: totalHabitLogs }, ws, wst, wsc, jr, gl, gs] = await Promise.all([
+  const [{ count: completedTasksEver }, { count: totalHabitLogs }, ws, wst, wsc, jr, gl, gs, st, { count: reviewsDone }] = await Promise.all([
     sb.from('tasks').select('*', { count: 'exact', head: true }).eq('user_id', user.id).eq('done', true),
     sb.from('habit_logs').select('*', { count: 'exact', head: true }).eq('user_id', user.id),
     sb.from('workout_sessions').select('id, date_key, created_at').eq('user_id', user.id),
@@ -236,6 +246,8 @@ export async function loadAchievementStats({ user, habits, transactions, profile
     sb.from('journal_entries').select('date_key, mood, note').eq('user_id', user.id),
     sb.from('goals').select('done_at').eq('user_id', user.id),
     sb.from('goal_steps').select('*', { count: 'exact', head: true }).eq('user_id', user.id).eq('done', true),
+    sb.from('study_sessions').select('date_key, minutes').eq('user_id', user.id),
+    sb.from('tasks').select('*', { count: 'exact', head: true }).eq('user_id', user.id).eq('done', true).like('notes', 'study:%'),
   ]);
   const plannedDays = (wsc.data || []).filter(r => r.plan_id).length;
   const goals = gl.data || [];
@@ -255,6 +267,11 @@ export async function loadAchievementStats({ user, habits, transactions, profile
     goalsCount: goals.length,
     goalsDone: goals.filter(g => g.done_at).length,
     goalStepsDone: gs.count || 0,
+    studySessions: (st.data || []).length,
+    studyMinutes: (st.data || []).reduce((a, x) => a + x.minutes, 0),
+    studyStreakBest: studyStreaks(st.data || [], todayKey()).best,
+    studyDays30: daysStudied(st.data || [], todayKey()),
+    reviewsDone: reviewsDone || 0,
   };
 }
 
