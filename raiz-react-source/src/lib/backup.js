@@ -12,6 +12,7 @@ const TABLES = [
   ['Subtarefas', 'subtasks', 'user_id'],
   ['Finanças', 'transactions', 'user_id'],
   ['Contas fixas', 'fixed_bills', 'user_id'],
+  ['Cartões de crédito', 'credit_cards', 'user_id'],
   ['Diário', 'journal_entries', 'user_id'],
   ['Hábitos para largar', 'quit_habits', 'user_id'],
   ['Registros dos hábitos para largar', 'quit_events', 'user_id'],
