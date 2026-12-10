@@ -72,3 +72,6 @@ Formato: `### DD/MM HH:MM · Quem · ramo`, depois o que foi feito, os arquivos 
 
 ### 09/12 · Claude · treino-novas-figuras-2
 - 13 figuras novas na main (PRs #17 a #19): supino fechado, desenvolvimento com barra, remada alta, face pull, rosca inclinada, pullover, agachamento no Smith, afundo com halteres, hiperextensão, abdominal na polia, abdominal oblíquo, glúteo na máquina e mergulho refeito. 79 exercícios.
+
+### 09/12 · Claude · treino-figuras-corrigidas-1
+- PR #21 na main: agachamento livre, levantamento terra, mergulho no banco e rosca martelo com o vermelho em um só músculo. Dicas do crucifixo inverso na máquina corrigidas (PR #20). Histórico de cargas de scott e remada aberta: não havia séries com nome antigo.
