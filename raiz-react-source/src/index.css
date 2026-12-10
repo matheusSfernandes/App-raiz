@@ -1645,4 +1645,5 @@ a.setting-row { text-decoration: none; color: inherit; }
 .study-grid input[type=date] { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; min-height: 44px; }
 .study-grid input[type=date]:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 @media (max-width: 520px) { .study-grid { grid-template-columns: 1fr; } }
-@media (min-width: 700px) { .study-grid input[type=date], 
+@media (min-width: 700px) { .study-grid input[type=date] { font-size: 14px; } }
+.study-grid .time-input { margin-bottom: 0; }
