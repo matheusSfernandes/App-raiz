@@ -550,11 +550,6 @@ export default function FinancasView({ startNew = false }) {
       <div className="fin-proj">
         <div className="fin-proj-top"><span>Projetado até o fim do mês</span><b className={proj.projected < 0 ? 'neg' : ''}>{brl(proj.projected)}</b></div>
         <div className="fin-proj-sub">A pagar {brl(proj.toPay)}{proj.invoices > 0 && <> (faturas {brl(proj.invoices)})</>} · A receber {brl(proj.toReceive)}</div>
-        <details className="fin-proj-how">
-          <summary>Como é calculado</summary>
-          <p><strong>Saldo atual</strong>: tudo que já entrou e saiu da conta até hoje. Compra no cartão só sai quando você paga a fatura.</p>
-          <p><strong>Projetado</strong>: saldo atual, mais o que ainda vai entrar, menos o que ainda vai sair até o último dia do mês (contas fixas pendentes, lançamentos com data futura e faturas que vencem no mês, inclusive as vencidas). É uma conta com o que está registrado: o que você não lançou não entra.</p>
-        </details>
       </div>
 
       <div className="day-nav" style={{ marginTop: 16 }}>
