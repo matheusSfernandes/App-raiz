@@ -37,6 +37,7 @@ Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABOR
 ## Em andamento
 | Quem | Ramo | Arquivos | Desde |
 |---|---|---|---|
+| Kafka | kafka/api-raiz | supabase/functions/raiz-api/index.ts, docs/API.md, sql/2026-12-10-raiz-api.sql | 10/12 |
 
 ## Diário
 Formato: `### DD/MM · Quem · ramo`, 2 a 3 linhas.
