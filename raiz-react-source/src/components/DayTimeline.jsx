@@ -7,7 +7,8 @@ import { useAppData } from '../context/AppDataContext';
 import { timeToMin } from '../lib/validate';
 import { CheckIcon, FlagIcon, ChevronIcon, CalendarIcon, DumbbellIcon } from './ui/Icons';
 import { burstConfetti, playSuccessSound } from '../lib/effects';
-import { todayKey } from '../lib/helpers';
+import { todayKey, todayHabits } from '../lib/helpers';
+import { isNumeric } from '../lib/habits';
 import { loadEvents, eventsForDay, CAL_EVENT } from '../lib/calendar';
 
 const HOUR_PX = 44;
@@ -19,7 +20,7 @@ function readOpen() { try { return localStorage.getItem(OPEN_KEY) !== '0'; } cat
 const fmt = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}h${String(m % 60).padStart(2, '0')}`;
 
 export default function DayTimeline({ onNavigate, workout = null }) {
-  const { tasks, toggleTask, user } = useAppData();
+  const { tasks, toggleTask, toggleHabit, habits, user } = useAppData();
   const [events, setEvents] = useState([]);
   const dayKey = todayKey();
   const [now, setNow] = useState(nowMin);
@@ -48,8 +49,17 @@ export default function DayTimeline({ onNavigate, workout = null }) {
   }, [user, dayKey]);
   const { allDay, timed: timedEvents } = useMemo(() => eventsForDay(events, dayKey), [events, dayKey]);
 
-  const { timed, untimed, firstHour, lastHour } = useMemo(() => {
-    const timedList = [], untimedList = [];
+  // hábitos de hoje: com horário entram na faixa; sem horário, na lista ao lado
+  const habitsToday = useMemo(() => todayHabits(habits || []), [habits]);
+  const habitDone = h => (isNumeric(h) ? Number(h.progress_today || 0) >= Number(h.target) : h.last_done === dayKey);
+
+  const { timed, untimed, untimedHabits, firstHour, lastHour } = useMemo(() => {
+    const timedList = [], untimedList = [], untimedHabitList = [];
+    habitsToday.forEach(h => {
+      const s = timeToMin(h.time);
+      if (s === null) { untimedHabitList.push(h); return; }
+      timedList.push({ habit: h, s, e: s + 30 });
+    });
     tasks.forEach(t => {
       const s = timeToMin(t.start_time);
       if (s === null) { untimedList.push(t); return; }
@@ -75,9 +85,11 @@ export default function DayTimeline({ onNavigate, workout = null }) {
     });
     if (group.length) flush();
     untimedList.sort((a, b) => (a.done - b.done) || (b.flagged - a.flagged));
+    untimedHabitList.sort((a, b) => (habitDone(a) - habitDone(b)));
     // a faixa sempre mostra as 24 horas do dia
-    return { timed: timedList, untimed: untimedList, firstHour: 0, lastHour: 24 };
-  }, [tasks, timedEvents, workout]);
+    return { timed: timedList, untimed: untimedList, untimedHabits: untimedHabitList, firstHour: 0, lastHour: 24 };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tasks, timedEvents, workout, habitsToday]);
 
   // começa mostrando a hora atual (uma hora antes dela)
   useEffect(() => {
@@ -93,18 +105,26 @@ export default function DayTimeline({ onNavigate, workout = null }) {
     if (done) { burstConfetti(rect.x, rect.y); playSuccessSound(); }
   }
 
+  async function toggleHab(h, evt) {
+    const rect = evt.currentTarget.getBoundingClientRect();
+    const done = await toggleHabit(h.id);
+    if (done) { burstConfetti(rect.x, rect.y); playSuccessSound(); }
+  }
+  const habitMeta = h => (isNumeric(h) ? `${Number(h.progress_today || 0)}/${Number(h.target)}${h.unit ? ` ${h.unit}` : ''}` : '');
+
   const hours = [];
   for (let h = firstHour; h < lastHour; h++) hours.push(h);
   const top = (m) => (m / 60 - firstHour) * HOUR_PX + PAD;
   const showNow = now >= firstHour * 60 && now < lastHour * 60;
 
   // Resumo mostrado com o cartão recolhido: feitas e a próxima com horário
-  const doneCount = tasks.filter(t => t.done).length;
-  const next = timed.find(i => (i.event || (i.workout ? !i.workout.done : !i.task.done)) && i.e > now);
-  const nextTitle = next ? (next.workout ? `Treino ${next.workout.name}` : (next.event || next.task).title) : '';
-  const nextStart = next ? (next.event ? next.start : next.workout ? next.workout.start : next.task.start_time) : '';
+  const doneCount = tasks.filter(t => t.done).length + habitsToday.filter(habitDone).length;
+  const totalCount = tasks.length + habitsToday.length;
+  const next = timed.find(i => (i.event || (i.workout ? !i.workout.done : i.habit ? !habitDone(i.habit) : !i.task.done)) && i.e > now);
+  const nextTitle = next ? (next.workout ? `Treino ${next.workout.name}` : (next.event || next.habit || next.task).title || next.habit?.name) : '';
+  const nextStart = next ? (next.event ? next.start : next.workout ? next.workout.start : next.habit ? next.habit.time : next.task.start_time) : '';
   const nextLabel = next ? ` · ${next.s <= now ? 'agora' : `às ${nextStart}`}: ${nextTitle}` : '';
-  const summary = (!tasks.length ? 'nenhuma tarefa hoje' : `${doneCount} de ${tasks.length} feitas`) + nextLabel;
+  const summary = (!totalCount ? 'nada para hoje' : `${doneCount} de ${totalCount} feitas`) + nextLabel;
 
   return (
     <div className={`day-tl-card ${open ? '' : 'closed'}`}>
@@ -130,7 +150,18 @@ export default function DayTimeline({ onNavigate, workout = null }) {
             {hours.map(h => (
               <div key={h} className="day-tl-hour" style={{ top: (h - firstHour) * HOUR_PX + PAD }}><span>{h}h</span></div>
             ))}
-            {timed.map(({ task, event, workout: w, s, e, lane, lanes, start, end }) => w ? (
+            {timed.map(({ task, event, habit, workout: w, s, e, lane, lanes, start, end }) => habit ? (
+              <div key={`h-${habit.id}`} className={`day-tl-block habit ${habitDone(habit) ? 'done' : ''}`}
+                style={{ top: top(s) + 1, height: Math.max(24, top(e) - top(s) - 2), left: `calc(42px + (100% - 46px) * ${lane / lanes})`, width: `calc((100% - 46px) / ${lanes} - 3px)` }}>
+                {isNumeric(habit)
+                  ? <button type="button" className="day-tl-habnum" aria-label="Abrir Hábitos" onClick={() => onNavigate?.('habitos')}>{habitMeta(habit)}</button>
+                  : <button className={`check small ${habitDone(habit) ? 'checked' : ''}`} aria-label={habitDone(habit) ? 'Desmarcar hábito' : 'Concluir hábito'} onClick={ev => toggleHab(habit, ev)}><CheckIcon /></button>}
+                <div className="day-tl-text">
+                  <div className="day-tl-title">{habit.name}</div>
+                  {top(e) - top(s) >= 38 && <div className="day-tl-time">{habit.time} · hábito</div>}
+                </div>
+              </div>
+            ) : w ? (
               <button type="button" key="workout" className={`day-tl-block workout ${w.done ? 'done' : ''}`}
                 onClick={() => onNavigate?.('treino')} aria-label={`Treino ${w.name}, ${w.start} a ${w.end}${w.done ? ', feito' : ''}. Abrir Treino`}
                 style={{ '--pc': w.color, top: top(s) + 1, height: Math.max(24, top(e) - top(s) - 2), left: `calc(42px + (100% - 46px) * ${lane / lanes})`, width: `calc((100% - 46px) / ${lanes} - 3px)` }}>
@@ -172,7 +203,15 @@ export default function DayTimeline({ onNavigate, workout = null }) {
               <span className="day-tl-item-title">Treino: {workout.name}{workout.planned ? '' : ' (extra)'}</span>
             </button>
           )}
-          {untimed.length === 0 ? (workout && workout.s === null ? null : 
+          {untimedHabits.map(h => (
+            <div key={h.id} className={`day-tl-item habit ${habitDone(h) ? 'done' : ''}`}>
+              {isNumeric(h)
+                ? <button type="button" className="day-tl-habnum" aria-label="Abrir Hábitos" onClick={() => onNavigate?.('habitos')}>{habitMeta(h)}</button>
+                : <button className={`check small ${habitDone(h) ? 'checked' : ''}`} aria-label={habitDone(h) ? 'Desmarcar hábito' : 'Concluir hábito'} onClick={ev => toggleHab(h, ev)}><CheckIcon /></button>}
+              <span className="day-tl-item-title">{h.name} <span className="day-tl-tag">hábito</span></span>
+            </div>
+          ))}
+          {untimed.length === 0 ? (workout && workout.s === null || untimedHabits.length ? null : 
             <div className="day-tl-empty">{tasks.length ? 'Todas as tarefas de hoje têm horário.' : 'Nenhuma tarefa para hoje. Puxe da Semana ou das Listas.'}</div>
           ) : untimed.map(t => (
             <div key={t.id} className={`day-tl-item ${t.done ? 'done' : ''}`}>

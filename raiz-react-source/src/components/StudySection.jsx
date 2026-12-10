@@ -3,7 +3,8 @@ import { useAppData } from '../context/AppDataContext';
 import { sb } from '../lib/supabaseClient';
 import { todayKey, formatKeyBR } from '../lib/helpers';
 import { TrashIcon, PencilIcon } from './ui/Icons';
-import { REVIEW_DAYS, SUBJECT_COLORS, STUDY_LIMITS, addDays, fmtMin, weekMinutes, parseReview, studyStreaks, daysStudied, weeklyBySubject } from '../lib/study';
+import TimeInput from './ui/TimeInput';
+import { REVIEW_DAYS, addMinutes, registerStudyPlan, SUBJECT_COLORS, STUDY_LIMITS, addDays, fmtMin, weekMinutes, parseReview, studyStreaks, daysStudied, weeklyBySubject } from '../lib/study';
 
 const MINUTES = [15, 25, 45, 60, 90, 120];
 const PAGE = 6;
@@ -15,18 +16,21 @@ export function useStudyData() {
   const [subjects, setSubjects] = useState([]);
   const [sessions, setSessions] = useState(null);
   const [reviews, setReviews] = useState([]);
+  const [plans, setPlans] = useState([]);
   const reload = useCallback(async () => {
     const [a, b, c] = await Promise.all([
       sb.from('study_subjects').select('*').eq('user_id', user.id).order('created_at'),
       sb.from('study_sessions').select('*').eq('user_id', user.id).order('date_key', { ascending: false }).order('created_at', { ascending: false }).limit(400),
-      sb.from('tasks').select('id,title,notes,done,date_key').eq('user_id', user.id).like('notes', 'study:%').order('date_key').limit(900),
+      sb.from('tasks').select('id,title,notes,done,date_key').eq('user_id', user.id).or('notes.like.study:%,notes.like.plan:%').order('date_key').limit(900),
     ]);
     setSubjects(a.data || []);
     setSessions(b.data || []);
-    setReviews(c.data || []);
+    const all = c.data || [];
+    setReviews(all.filter(t => t.notes.startsWith('study:')));
+    setPlans(all.filter(t => t.notes.startsWith('plan:')));
   }, [user]);
   useEffect(() => { reload(); }, [reload]);
-  return { subjects, sessions, reviews, reload };
+  return { subjects, sessions, reviews, plans, reload };
 }
 
 const colorOf = (subjects, id) => subjects.find(s => s.id === id)?.color || '#8E918A';
@@ -163,14 +167,110 @@ function RegisterForm({ subjects, reload }) {
   );
 }
 
+
+// ---------- Agendar estudo: vira tarefa e aparece no Seu dia e na Rotina ----------
+
+function PlanForm({ subjects, reload }) {
+  const { user, showToast, refreshTasks } = useAppData();
+  const [subjectId, setSubjectId] = useState('');
+  const [other, setOther] = useState('');
+  const [date, setDate] = useState(todayKey());
+  const [time, setTime] = useState('');
+  const [minutes, setMinutes] = useState(45);
+  const [saving, setSaving] = useState(false);
+  const useFree = subjects.length === 0 || subjectId === '__other';
+  const chosen = subjects.find(s => s.id === subjectId);
+  async function save() {
+    const name = useFree ? other.trim() : chosen?.name;
+    if (!name) { showToast(useFree ? 'Diga o que vai estudar.' : 'Escolha a matéria.'); return; }
+    if (!date || date < todayKey()) { showToast('Escolha uma data de hoje em diante.'); return; }
+    setSaving(true);
+    try {
+      const { error } = await sb.from('tasks').insert({
+        user_id: user.id, done: false, title: `Estudar: ${name}`, category: 'Estudos', date_key: date,
+        start_time: time || '', end_time: time ? addMinutes(time, minutes) : '', notes: `plan:${useFree ? '_' : chosen.id}:${minutes}`,
+      });
+      if (error) throw error;
+      setOther(''); setTime('');
+      showToast(`Estudo agendado para ${formatKeyBR(date)}${time ? ` às ${time}` : ''}. Ele aparece no Seu dia.`);
+      await reload();
+      refreshTasks();
+    } catch { showToast('Não consegui agendar. Tente de novo.'); }
+    setSaving(false);
+  }
+  return (
+    <div className="study-form">
+      <div className="rev-head" style={{ marginBottom: 0 }}>Agendar estudo</div>
+      {subjects.length > 0 && (
+        <select value={subjectId} onChange={e => setSubjectId(e.target.value)} aria-label="Matéria">
+          <option value="">Escolha a matéria…</option>
+          {subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+          <option value="__other">Outra (sem matéria cadastrada)</option>
+        </select>
+      )}
+      {useFree && <input type="text" maxLength={80} placeholder="O que vai estudar?" value={other} onChange={e => setOther(e.target.value)} />}
+      <div className="two">
+        <input type="date" min={todayKey()} value={date} onChange={e => setDate(e.target.value)} aria-label="Data" />
+        <TimeInput value={time} onChange={setTime} label="Horário (opcional)" emptyLabel="Sem horário" />
+      </div>
+      <div className="study-min" role="radiogroup" aria-label="Duração prevista">
+        {MINUTES.map(m => (
+          <button type="button" key={m} role="radio" aria-checked={minutes === m} className={minutes === m ? 'on' : ''} onClick={() => setMinutes(m)}>{m} min</button>
+        ))}
+      </div>
+      <button type="button" className="btn" disabled={saving} onClick={save}>Agendar estudo</button>
+      <div className="study-hint">Com horário, o estudo aparece na faixa do Seu dia; sem horário, na lista “Sem horário”. Ao concluir (no Seu dia, na Rotina ou aqui), o app registra a sessão e cria as revisões de 1, 7 e 30 dias.</div>
+    </div>
+  );
+}
+
+function PlansCard({ plans, reload }) {
+  const { user, showToast, refreshTasks } = useAppData();
+  const [shown, setShown] = useState(5);
+  const open = plans.filter(p => !p.done).sort((a, b) => a.date_key.localeCompare(b.date_key) || (a.start_time || '').localeCompare(b.start_time || ''));
+  if (!open.length) return null;
+  async function done(p) {
+    await sb.from('tasks').update({ done: true }).eq('id', p.id);
+    try { await registerStudyPlan(user.id, p); showToast('Estudo registrado. Criei as revisões de 1, 7 e 30 dias.'); } catch { showToast('Marquei como feito, mas não consegui registrar o estudo.'); }
+    await reload();
+    refreshTasks();
+  }
+  async function remove(p) {
+    if (!confirm('Apagar este estudo agendado?')) return;
+    await sb.from('tasks').delete().eq('id', p.id);
+    await reload();
+    refreshTasks();
+  }
+  const today = todayKey();
+  return (
+    <div className="fin-card rev-card">
+      <div className="rev-head">Estudos agendados <span className="count">{open.length}</span></div>
+      {open.slice(0, shown).map(p => (
+        <div className="rev-item" key={p.id}>
+          <button type="button" className="check" aria-label="Concluir e registrar estudo" onClick={() => done(p)} />
+          <div className="rev-main" style={{ flex: 1 }}>
+            <div className="tx-desc">{p.title.replace(/^Estudar:\s*/, '')}</div>
+            <div className="tx-date">{p.date_key === today ? 'Hoje' : p.date_key < today ? `Atrasado, era ${formatKeyBR(p.date_key)}` : formatKeyBR(p.date_key)}{p.start_time ? ` às ${p.start_time}` : ' · sem horário'} · {p.notes.split(':')[2]} min</div>
+          </div>
+          <button className="del-btn" aria-label="Apagar estudo agendado" onClick={() => remove(p)}><TrashIcon /></button>
+        </div>
+      ))}
+      {open.length > shown && <button type="button" className="link-btn" onClick={() => setShown(n => n + 5)}>Ver mais ({open.length - shown})</button>}
+    </div>
+  );
+}
+
 export function StudyToday({ data }) {
-  const { subjects, sessions, reviews, reload } = data;
+  const { subjects, sessions, reviews, plans, reload } = data;
   if (!sessions) return <div className="loading-state" style={{ padding: 30 }}><div className="spinner" /></div>;
   return (
     <>
       <WeekSummary sessions={sessions} />
       <ReviewsCard reviews={reviews} sessions={sessions} reload={reload} />
+      <PlansCard plans={plans} reload={reload} />
       <RegisterForm subjects={subjects} reload={reload} />
+      <div style={{ height: 12 }} />
+      <PlanForm subjects={subjects} reload={reload} />
     </>
   );
 }

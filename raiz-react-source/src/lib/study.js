@@ -1,5 +1,6 @@
 // Estudos: matérias, minutos e revisões (1, 7 e 30 dias)
-import { dateToKey } from './helpers';
+import { dateToKey, todayKey } from './helpers';
+import { sb } from './supabaseClient';
 import { weekStartKey } from './habits';
 
 export const REVIEW_DAYS = [1, 7, 30];
@@ -65,4 +66,32 @@ export function weeklyBySubject(sessions, today, n = 6) {
     });
     return { weekStart: ws, bySubject, total };
   });
+}
+
+// Marcadores internos nas notas das tarefas (revisões e estudos agendados): não aparecem para a pessoa
+const MARKER = /^(study|plan|planned):/;
+export const isStudyMarker = notes => MARKER.test(notes || '');
+export const cleanNotes = notes => (isStudyMarker(notes) ? '' : notes || '');
+
+export function addMinutes(hhmm, min) {
+  const [h, m] = hhmm.split(':').map(Number);
+  const t = Math.min(23 * 60 + 59, h * 60 + m + min);
+  return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+}
+
+// Estudo agendado ('plan:<matéria>:<minutos>') concluído: vira sessão e cria as revisões de 1, 7 e 30 dias
+export async function registerStudyPlan(userId, task) {
+  const m = /^plan:([^:]*):(\d+)$/.exec(task.notes || '');
+  if (!m) return false;
+  const name = task.title.replace(/^Estudar:\s*/, '');
+  const today = todayKey();
+  const { data: ses, error } = await sb.from('study_sessions').insert({
+    user_id: userId, subject: name, subject_id: m[1] === '_' ? null : m[1], minutes: Number(m[2]), date_key: today,
+  }).select().single();
+  if (error) throw error;
+  await sb.from('tasks').update({ notes: `planned:${ses.id}` }).eq('id', task.id);
+  const rows = REVIEW_DAYS.map(n => ({ user_id: userId, done: false, title: `Revisar: ${name}`, category: 'Estudos', date_key: addDays(today, n), notes: `study:${ses.id}:${n}` }));
+  const { error: e2 } = await sb.from('tasks').insert(rows);
+  if (e2) throw e2;
+  return true;
 }

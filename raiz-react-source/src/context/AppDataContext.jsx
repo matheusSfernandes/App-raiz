@@ -1,3 +1,4 @@
+import { registerStudyPlan } from '../lib/study';
 import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { sb } from '../lib/supabaseClient';
 import { isOnline } from '../lib/offline';
@@ -265,6 +266,11 @@ export function AppDataProvider({ user, children }) {
     const willBeDone = !task.done;
     await sb.from('tasks').update({ done: willBeDone }).eq('id', task.id);
     setTasks(list => list.map(t => (t.id === task.id ? { ...t, done: willBeDone } : t)));
+    if (willBeDone && /^plan:/.test(task.notes || '')) {
+      try {
+        if (await registerStudyPlan(user.id, task)) { showToast('Estudo registrado. Criei as revisões de 1, 7 e 30 dias.'); await after(refreshTasks); return willBeDone; }
+      } catch { showToast('Marquei como feito, mas não consegui registrar o estudo.'); }
+    }
     await after();
     return willBeDone;
   };
