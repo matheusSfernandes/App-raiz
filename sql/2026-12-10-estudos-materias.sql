@@ -14,3 +14,6 @@ alter table public.study_subjects enable row level security;
 create policy study_subjects_own on public.study_subjects for all to authenticated
   using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 alter table public.study_sessions add column if not exists subject_id uuid references public.study_subjects(id) on delete set null;
+
+-- Anotação curta na sessão (o que viu, dúvidas), mostrada na revisão. Aplicado em 10/12/2026.
+alter table public.study_sessions add column if not exists note text check (note is null or char_length(note) <= 500);

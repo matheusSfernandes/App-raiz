@@ -3,7 +3,7 @@ import { useAppData } from '../context/AppDataContext';
 import { sb } from '../lib/supabaseClient';
 import { todayKey, formatKeyBR } from '../lib/helpers';
 import { TrashIcon, PencilIcon } from './ui/Icons';
-import { REVIEW_DAYS, SUBJECT_COLORS, STUDY_LIMITS, addDays, fmtMin, weekMinutes, parseReview } from '../lib/study';
+import { REVIEW_DAYS, SUBJECT_COLORS, STUDY_LIMITS, addDays, fmtMin, weekMinutes, parseReview, studyStreaks, daysStudied, weeklyBySubject } from '../lib/study';
 
 const MINUTES = [15, 25, 45, 60, 90, 120];
 const PAGE = 6;
@@ -37,10 +37,17 @@ function WeekSummary({ sessions }) {
   const today = todayKey();
   const cur = weekMinutes(sessions, today), prev = weekMinutes(sessions, addDays(today, -7));
   const diff = cur - prev;
+  const { current: streak, best } = studyStreaks(sessions, today);
+  const d30 = daysStudied(sessions, today);
   return (
     <div className="study-week">
       <div className="study-week-l">Esta semana</div>
       <div className="study-week-v">{fmtMin(cur)}</div>
+      <div className="study-week-chips">
+        <span className="study-chip">{streak > 0 ? `🔥 ${streak} ${streak === 1 ? 'dia seguido' : 'dias seguidos'}` : 'Sem sequência hoje'}</span>
+        <span className="study-chip">{d30} de 30 dias estudados</span>
+        {best > streak && <span className="study-chip">Recorde: {best} dias</span>}
+      </div>
       <div className="study-week-s">{prev === 0 && cur === 0 ? 'Nada registrado ainda.' : prev === 0 ? 'Semana passada: sem registro.' : `${diff >= 0 ? '+' : '−'}${fmtMin(Math.abs(diff))} vs semana passada (${fmtMin(prev)})`}</div>
     </div>
   );
@@ -55,6 +62,12 @@ function ReviewItem({ r, sessionById, onDone }) {
       <div className="rev-main">
         <div className="tx-desc">{r.title.replace(/^Revisar:\s*/, '')}</div>
         <div className="tx-date">Revisão de {info ? dayLabel(info.days) : ''}{ses ? ` · estudado em ${formatKeyBR(ses.date_key)}` : ''}{r.date_key < todayKey() ? ` · era para ${formatKeyBR(r.date_key)}` : ''}</div>
+        {ses?.note && (
+          <details className="rev-note">
+            <summary>Tente lembrar antes. Toque para ver o que você anotou</summary>
+            <p>{ses.note}</p>
+          </details>
+        )}
       </div>
     </div>
   );
@@ -96,6 +109,7 @@ function RegisterForm({ subjects, reload }) {
   const active = subjects;
   const [subjectId, setSubjectId] = useState('');
   const [other, setOther] = useState('');
+  const [note, setNote] = useState('');
   const [minutes, setMinutes] = useState(25);
   const [saving, setSaving] = useState(false);
   const useFree = active.length === 0 || subjectId === '__other';
@@ -107,12 +121,13 @@ function RegisterForm({ subjects, reload }) {
     setSaving(true);
     try {
       const today = todayKey();
-      const { data: ses, error } = await sb.from('study_sessions').insert({ user_id: user.id, subject: name, subject_id: useFree ? null : chosen.id, minutes, date_key: today }).select().single();
+      const { data: ses, error } = await sb.from('study_sessions').insert({ user_id: user.id, subject: name, subject_id: useFree ? null : chosen.id, minutes, date_key: today, note: note.trim() || null }).select().single();
       if (error) throw error;
       const rows = REVIEW_DAYS.map(n => ({ user_id: user.id, done: false, title: `Revisar: ${name}`, category: 'Estudos', date_key: addDays(today, n), notes: `study:${ses.id}:${n}` }));
       const { error: e2 } = await sb.from('tasks').insert(rows);
       if (e2) throw e2;
       setOther('');
+      setNote('');
       showToast('Estudo registrado. Criei as revisões de 1, 7 e 30 dias.');
       await reload();
       refreshTasks();
@@ -141,6 +156,7 @@ function RegisterForm({ subjects, reload }) {
           <button type="button" key={m} role="radio" aria-checked={minutes === m} className={minutes === m ? 'on' : ''} onClick={() => setMinutes(m)}>{m} min</button>
         ))}
       </div>
+      <textarea className="study-note" maxLength={500} rows={3} placeholder="Anotação curta (opcional): o que você viu, o que ficou em dúvida. Ela aparece na hora da revisão." value={note} onChange={e => setNote(e.target.value)} />
       <button type="button" className="btn" disabled={saving} onClick={save}>Registrar estudo</button>
       <div className="study-hint">Ao registrar, o app cria três tarefas de revisão, para 1, 7 e 30 dias depois. Revisar em intervalos ajuda a lembrar por mais tempo (Cepeda e colegas, 2006). Os intervalos fixos são uma escolha do app.</div>
     </div>
@@ -198,6 +214,35 @@ function SubjectForm({ subject, onCancel, reload }) {
   );
 }
 
+
+function WeeksChart({ subjects, sessions }) {
+  const weeks = weeklyBySubject(sessions, todayKey());
+  const max = Math.max(60, ...weeks.map(w => w.total));
+  const ids = [...subjects.map(s => s.id), '_none'];
+  const color = id => (id === '_none' ? '#8E918A' : subjects.find(s => s.id === id)?.color || '#8E918A');
+  const nameOf = id => (id === '_none' ? 'Sem matéria' : subjects.find(s => s.id === id)?.name || 'Matéria apagada');
+  if (weeks.every(w => w.total === 0)) return null;
+  const used = ids.filter(id => weeks.some(w => w.bySubject[id]));
+  return (
+    <div className="fin-card" style={{ marginTop: 14, padding: '12px 16px' }}>
+      <div className="rev-head">Horas por semana</div>
+      <div className="wchart" role="img" aria-label="Horas estudadas nas últimas 6 semanas, por matéria">
+        {weeks.map(w => (
+          <div className="wchart-col" key={w.weekStart}>
+            <div className="wchart-total">{w.total ? fmtMin(w.total) : ''}</div>
+            <div className="wchart-bar" style={{ height: `${(w.total / max) * 100}%` }}>
+              {ids.filter(id => w.bySubject[id]).map(id => <div key={id} style={{ flex: w.bySubject[id], background: color(id) }} title={`${nameOf(id)}: ${fmtMin(w.bySubject[id])}`} />)}
+            </div>
+            <div className="wchart-lbl">{formatKeyBR(w.weekStart).slice(0, 5)}</div>
+          </div>
+        ))}
+      </div>
+      <div className="wchart-legend">{used.map(id => <span key={id}><i style={{ background: color(id) }} />{nameOf(id)}</span>)}</div>
+      <div className="tx-date" style={{ marginTop: 6 }}>Cada coluna é uma semana (de domingo a sábado), com a data do domingo embaixo.</div>
+    </div>
+  );
+}
+
 export function StudySubjects({ data }) {
   const { subjects, sessions, reload } = data;
   const { showToast } = useAppData();
@@ -218,6 +263,7 @@ export function StudySubjects({ data }) {
           ? <div className="empty">Limite de {STUDY_LIMITS.subjects} matérias.</div>
           : <button className="add-toggle" onClick={() => setEditing('new')}>+ Nova matéria</button>}
       {subjects.length === 0 && !editing && <div className="empty">Cadastre suas matérias para escolher na hora de registrar e acompanhar a meta semanal de horas.</div>}
+      <WeeksChart subjects={subjects} sessions={sessions} />
       {subjects.map(s => {
         const wk = weekMinutes(sessions, today, s.id);
         const total = sessions.filter(x => x.subject_id === s.id).reduce((a, x) => a + x.minutes, 0);
@@ -280,6 +326,7 @@ export function StudyHistory({ data }) {
                   <span className="study-subj"><span className="subj-dot sm" style={{ background: colorOf(subjects, s.subject_id) }} />{s.subject}</span>
                   <span className="study-meta">{formatKeyBR(s.date_key)} · {s.minutes} min <button className="del-btn" aria-label="Apagar sessão" onClick={() => remove(s)}><TrashIcon /></button></span>
                 </div>
+                {s.note && <div className="study-note-show">{s.note}</div>}
                 <div className="study-revs">
                   {REVIEW_DAYS.map(n => {
                     const r = mine.find(x => (x.notes || '').endsWith(`:${n}`));

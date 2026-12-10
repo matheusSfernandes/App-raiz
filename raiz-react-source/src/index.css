@@ -1615,3 +1615,21 @@ a.setting-row { text-decoration: none; color: inherit; }
 .subj-bar { height: 7px; background: var(--surface-2); border-radius: 6px; overflow: hidden; }
 .subj-bar > div { height: 100%; border-radius: 6px; }
 .study-meta .del-btn { vertical-align: middle; }
+
+/* Estudos: sequência, anotação, gráfico */
+.study-week-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+.study-chip { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 20px; background: var(--accent-soft); color: var(--accent); }
+.study-note { padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; resize: vertical; min-width: 0; }
+.study-note:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.study-note-show { font-size: 13px; color: var(--ink-soft); margin-top: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.rev-note { margin-top: 6px; font-size: 12.5px; }
+.rev-note summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.rev-note p { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
+.wchart { display: flex; gap: 8px; height: 150px; align-items: flex-end; margin-top: 4px; padding-top: 18px; }
+.wchart-col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; min-width: 0; }
+.wchart-total { font-size: 10.5px; color: var(--ink-soft); white-space: nowrap; height: 14px; }
+.wchart-bar { width: 100%; max-width: 34px; display: flex; flex-direction: column-reverse; border-radius: 6px 6px 0 0; overflow: hidden; min-height: 0; }
+.wchart-lbl { font-size: 11px; color: var(--ink-soft); margin-top: 4px; }
+.wchart-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; font-size: 12px; color: var(--ink-soft); }
+.wchart-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+@media (min-width: 700px) { .study-note { font-size: 14px; } }
