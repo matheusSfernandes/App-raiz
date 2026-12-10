@@ -1638,3 +1638,11 @@ a.setting-row { text-decoration: none; color: inherit; }
 .day-tl-block.habit { border-left-color: var(--accent); background: var(--accent-soft); }
 .day-tl-tag { font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 20px; background: var(--accent-soft); color: var(--accent); margin-left: 4px; vertical-align: 1px; }
 .day-tl-habnum { border: 1px solid var(--accent); background: var(--surface); color: var(--accent); font-size: 11px; font-weight: 700; border-radius: 20px; padding: 1px 7px; cursor: pointer; white-space: nowrap; }
+
+/* Estudos: formulário de agendar */
+.study-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.study-grid > label { display: flex; flex-direction: column; min-width: 0; }
+.study-grid input[type=date] { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; min-height: 44px; }
+.study-grid input[type=date]:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+@media (max-width: 520px) { .study-grid { grid-template-columns: 1fr; } }
+@media (min-width: 700px) { .study-grid input[type=date], 

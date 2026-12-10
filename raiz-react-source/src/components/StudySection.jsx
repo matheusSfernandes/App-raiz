@@ -209,10 +209,11 @@ function PlanForm({ subjects, reload }) {
         </select>
       )}
       {useFree && <input type="text" maxLength={80} placeholder="O que vai estudar?" value={other} onChange={e => setOther(e.target.value)} />}
-      <div className="two">
-        <input type="date" min={todayKey()} value={date} onChange={e => setDate(e.target.value)} aria-label="Data" />
-        <TimeInput value={time} onChange={setTime} label="Horário (opcional)" emptyLabel="Sem horário" />
+      <div className="study-grid">
+        <label><span className="sleep-lbl">Data</span><input type="date" min={todayKey()} value={date} onChange={e => setDate(e.target.value)} /></label>
+        <label><span className="sleep-lbl">Horário (opcional)</span><TimeInput value={time} onChange={setTime} label="Horário (opcional)" emptyLabel="Sem horário" /></label>
       </div>
+      <div className="sleep-lbl" style={{ marginBottom: -4 }}>Duração prevista</div>
       <div className="study-min" role="radiogroup" aria-label="Duração prevista">
         {MINUTES.map(m => (
           <button type="button" key={m} role="radio" aria-checked={minutes === m} className={minutes === m ? 'on' : ''} onClick={() => setMinutes(m)}>{m} min</button>
