@@ -78,3 +78,6 @@ Formato: `### DD/MM HH:MM · Quem · ramo`, depois o que foi feito, os arquivos 
 
 ### 09/12 · Claude · treino-figuras-corrigidas-2
 - PR #23 na main: figuras corrigidas de abdutora, agachamento sumô, remada baixa aberta, leg press, cadeira flexora e mergulho nas paralelas. Lote B (detalhes) e levantamento terra de costas ficam pendentes, sem urgência.
+
+### 09/12 · Claude · evolua-2-diario-gratidao
+- Diário ganhou 3 coisas boas, plano se X, então Y e sono (dormi/acordei, média de 7 noites, regularidade), com botão e cartões novos. SQL em `sql/2026-12-09-diario-*.sql`. Lista do diário no Histórico com Ver mais. Dados de exemplo na conta de teste matheusnoem.
