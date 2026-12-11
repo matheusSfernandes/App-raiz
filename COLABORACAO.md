@@ -8,7 +8,8 @@ Matheus usa mais de uma IA no mesmo repositório. Uma não lê a memória da out
 3. **Escrever só quando um lote entra na main:** uma entrada de 2 ou 3 linhas no Diário, mais a atualização do "Estado atual". Passos intermediários não entram.
 4. **O Diário guarda só as 4 entradas mais novas.** Ao acrescentar uma nova, mover a mais velha para o arquivo morto, em lote, sem pressa.
 5. O detalhe de cada etapa fica no README da pasta da etapa em `registro/`, que só se lê quando necessário.
-6. **Ao encerrar uma sessão** (por cansaço, limite de créditos ou fim do dia), mesmo sem lote pronto: atualizar "Estado atual" e o bloco "Retomada" abaixo, para outra IA continuar. Se houver trabalho no meio, ele fica commitado no ramo; ramo não terminado entra em "Em andamento".
+6. **Economia de tokens (Matheus pediu em 11/12):** fazer só o que foi pedido. Não rodar verificação, conferência ou teste extra que Matheus não pediu e que não seja necessário; se ele disser que já conferiu, não conferir de novo. Se ele pedir, fazer. Dúvida pequena: decidir e seguir, sem pergunta. Não reler arquivos já lidos, não listar o repositório inteiro, ler só o trecho que a tarefa precisa. Resposta final curta.
+7. **Ao encerrar uma sessão** (por cansaço, limite de créditos ou fim do dia), mesmo sem lote pronto: atualizar "Estado atual" e o bloco "Retomada" abaixo, para outra IA continuar. Se houver trabalho no meio, ele fica commitado no ramo; ramo não terminado entra em "Em andamento".
 
 ## Regras de trabalho
 - **Ninguém trabalha direto na main.** Cada um usa o próprio ramo: Claude `<assunto>`; ChatGPT `chatgpt/<assunto>`; outra IA `<nome-da-ia>/<assunto>`.
@@ -17,7 +18,7 @@ Matheus usa mais de uma IA no mesmo repositório. Uma não lê a memória da out
 - **Divisão padrão:**
   - ChatGPT (e outras IAs): gerar figuras e, quando Matheus pedir, código no próprio ramo. O conector do ChatGPT não sobe imagem: Matheus baixa a figura e anexa no chat do Claude, que guarda em `registro/etapa-9-treino-biblioteca/figuras-chatgpt/` (WebP ou PNG, nome do arquivo = exercício sem acento).
   - Claude: conferir figuras, colocar no app (exercises.js, gerar-figuras-chatgpt.py, sw.js), código em geral, prévias e PRs.
-  - Supabase: só Claude aplica mudanças, com o SQL guardado em `sql/`. As outras IAs só leem.
+  - Supabase e outras ferramentas (Cloudflare, GitHub, etc.): **qualquer IA pode mexer, desde que Matheus autorize de forma clara naquele pedido** (regra de 11/12). Sem autorização explícita, só leitura. Quem mexer guarda o SQL em `sql/` (quando houver) e registra no Diário o que foi feito (o quê, onde, resultado), para as outras IAs continuarem. Nunca escrever chave, senha ou token em arquivo ou commit.
 - **Dados fictícios para ver o resultado:** ao entregar uma tela nova, Claude coloca dados de exemplo na conta de teste `matheusnoem@gmail.com` (id 74e1d03f-08c5-46b1-bcc3-1d99542b814d) e não precisa apagar depois. Nunca na conta principal.
 - **Sem rolagem infinita:** toda lista nova mostra um limite (ex.: 7 itens) e um botão "Ver mais" ou paginação. Matheus pediu em 09/12.
 
@@ -33,7 +34,7 @@ Matheus usa mais de uma IA no mesmo repositório. Uma não lê a memória da out
 Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABORACAO.md no repositório matheusSfernandes/App-raiz, siga o Estado atual e a seção Retomada. Não trabalhe na main."*
 - **Próximo passo:** corrigir, se Matheus quiser, as figuras do Lote B acima (conferir uma a uma, ramo próprio, prévia). Senão, Matheus decide o próximo assunto (checklist do Raiz; Etapa 7, preparar para vender).
 - **API do Raiz (Kafka):** no ar, falta só o teste ponta a ponta com a chave (health, criar tarefa de teste, concluir, listar o dia, conferir no app e apagar a tarefa pelo app). O ambiente do Claude não alcança o host do Supabase, então o teste precisa rodar em outro lugar. Nova chave para outro agente só quando Matheus pedir.
-- **Quem não tem o Claude:** pode gerar figuras e conferir pelo prompt acima; mudanças no banco (Supabase) só o Claude aplica.
+- **Quem não tem o Claude:** pode gerar figuras e conferir pelo prompt acima; mudanças no banco (Supabase) qualquer IA aplica se Matheus autorizar, e registra no Diário.
 - **Regras de Matheus:** figuras em traço preto sobre fundo branco, mesma pessoa, só o músculo principal em vermelho #D64541; no portal da ABS nunca alterar nada; sem travessões nos textos.
 
 ## Em andamento

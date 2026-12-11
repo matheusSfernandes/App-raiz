@@ -168,8 +168,8 @@ reagendar é mudar o `date_key`.
 ## Passo a passo do Claude (Supabase)
 
 Nada desta seção é aplicado por quem escreveu este PR. É o que falta para
-a API funcionar, pela regra do `COLABORACAO.md` de que só o Claude aplica
-mudanças no Supabase.
+a API funcionar, pela regra do `COLABORACAO.md`: qualquer IA aplica mudanças no
+Supabase, desde que Matheus autorize.
 
 1. Aplicar `sql/2026-12-10-raiz-api.sql` no Supabase. Ele cria a tabela
    `public.api_keys` (id, label único, key_hash único, scope, user_id,
