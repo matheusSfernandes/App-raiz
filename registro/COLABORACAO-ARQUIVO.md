@@ -4,6 +4,9 @@ Histórico completo do diário de trabalho conjunto, guardado só para consulta.
 
 Formato: `### DD/MM HH:MM · Quem · ramo`, depois o que foi feito, os arquivos e o que fica para o outro.
 
+### 09/12 · Claude · evolua-2-diario-gratidao
+- Diário ganhou 3 coisas boas, plano se X, então Y e sono (dormi/acordei, média de 7 noites, regularidade), com botão e cartões novos. SQL em `sql/2026-12-09-diario-*.sql`. Lista do diário no Histórico com Ver mais. Dados de exemplo na conta de teste matheusnoem.
+
 ### 09/12 12:50 · Claude · treino-variacoes-5
 - Lote 4 aprovado por Matheus e juntado na main. As 23 variações estão no app (62 exercícios na biblioteca).
 - **Próximo:** Matheus vai mandar a lista de exercícios que queria desde o início (ex.: tríceps francês na polia, tríceps testa na polia). Comparar com a biblioteca e gerar o prompt das figuras que faltam. Ver o fim de VARIACOES-PENDENTES.md.

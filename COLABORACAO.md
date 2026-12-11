@@ -21,38 +21,38 @@ Matheus usa mais de uma IA no mesmo repositório. Uma não lê a memória da out
 - **Dados fictícios para ver o resultado:** ao entregar uma tela nova, Claude coloca dados de exemplo na conta de teste `matheusnoem@gmail.com` (id 74e1d03f-08c5-46b1-bcc3-1d99542b814d) e não precisa apagar depois. Nunca na conta principal.
 - **Sem rolagem infinita:** toda lista nova mostra um limite (ex.: 7 itens) e um botão "Ver mais" ou paginação. Matheus pediu em 09/12.
 
-## Estado atual (10/12/2026)
+## Estado atual (11/12/2026)
 - **Treino, biblioteca:** 79 exercícios no app, todos com figura. Listas de 07/12 e 09/12 concluídas (inclui mergulho nas paralelas refeito).
 - **ABCDE (09/12):** o modelo e a conta principal de Matheus (matheus9130) usam as variações que ele faz: francês e testa na polia (A e E), rosca scott na máquina (B e E), remada baixa aberta (B). A conta matheusnoem@gmail.com não foi alterada.
 - **Revisão de figuras (09/12):** os 6 do Lote A foram corrigidos e estão na main (mergulho nas paralelas, abdutora, agachamento sumô, leg press, cadeira flexora, remada baixa aberta). Faltam, como detalhe e sem urgência, os do Lote B em `registro/etapa-9-treino-biblioteca/PROMPT-CORRECAO-VERMELHO.md`: búlgaro, afundo, stiff, tríceps coice, crucifixo inverso com halteres e supino inclinado (opcionais: supino inclinado com halteres e fly inclinado). Levantamento terra: a da main tem o vermelho certo mas roupa estranha; pedir de costas, com regata e bermuda. Mergulho nas paralelas: na miniatura o vermelho pode parecer ombro.
 - **Ideias do Evolua Já (análise em `claude/analise-evolua-ja.md` no projeto do Claude):** na main: 1 (sequência com folga: já existia), 2 (diário com 3 coisas boas e plano se X, então Y), 3 (sono no Diário), 4 (hábitos para largar, seção na página de Hábitos), 5 (evolução por áreas em Conquistas, abaixo do cartão de nível), 6 (lembrete gentil às 21h, só se nada foi registrado; chave no Perfil; função `send-reminders` versão 5 publicada) e 7 (estudos com revisão em 1, 7 e 30 dias; o menu Foco passou a se chamar Estudos). O diário também lembra se os detalhes ficaram abertos ou fechados (neste aparelho). 8 (finanças: cartão com fatura, parcelado e saldo atual e projetado, aba Cartões) também está na main. Falta só a 9, lazer como área e conquista: **Matheus adiou para o futuro** (10/12), sem implementar. Estudos (10/12): tela com abas Hoje, Cronômetro, Matérias e Histórico; matérias com meta semanal; anotação na sessão; sequência de dias; gráfico por semana; área e 8 conquistas de Estudos; estudo agendado com data e hora opcional aparece no Seu dia, junto com os hábitos de hoje. Ideias de estudo ainda não feitas: prova ou entrega com data e contagem regressiva; flashcards com repetição espaçada.
 - **Ideias guardadas:** cardio e antebraço abaixo. Cardio e antebraço (rosca de punho, rosca inversa) ainda não existem na biblioteca.
-- **API do Raiz (10/12, Kafka, PR #36 aberta, não mergeada):** v1 só tarefas e Seu dia, para Kafka e outros agentes que Matheus quiser no futuro. Endpoints GET /v1/health, /v1/day, /v1/tasks, POST /v1/tasks e PATCH /v1/tasks/:id, em `supabase/functions/raiz-api/index.ts`; contrato em `docs/API.md`; tabela `public.api_keys` em `sql/2026-12-10-raiz-api.sql`, uma chave por agente, hash SHA-256, revogação individual. Nada aplicado no Supabase, nenhuma chave gerada.
+- **API do Raiz (Kafka, PR #36 na main; no ar desde 11/12):** v1 só tarefas e Seu dia, para Kafka e outros agentes que Matheus quiser no futuro. Endpoints GET /v1/health, /v1/day, /v1/tasks, POST /v1/tasks e PATCH /v1/tasks/:id, em `supabase/functions/raiz-api/index.ts`; contrato em `docs/API.md`; tabela `public.api_keys` em `sql/2026-12-10-raiz-api.sql`, uma chave por agente, hash SHA-256, revogação individual. **Aplicado em 11/12:** tabela criada, função `raiz-api` publicada (sem verificação de JWT, a função valida a própria chave), chave `kafka` (escopo tasks, conta principal) gerada e entregue ao Matheus uma única vez. Nenhuma outra chave existe. O teste ponta a ponta com a chave ainda falta (ver Retomada).
 
 ## Retomada (para qualquer IA continuar)
 Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABORACAO.md no repositório matheusSfernandes/App-raiz, siga o Estado atual e a seção Retomada. Não trabalhe na main."*
 - **Próximo passo:** corrigir, se Matheus quiser, as figuras do Lote B acima (conferir uma a uma, ramo próprio, prévia). Senão, Matheus decide o próximo assunto (checklist do Raiz; Etapa 7, preparar para vender).
-- **API do Raiz (Kafka, PR #36):** aguardando aprovação de Matheus. Depois da aprovação, Claude aplica `sql/2026-12-10-raiz-api.sql`, gera a chave kafka, mostra o valor uma única vez ao Matheus para guardar no Secure Vault, faz deploy da função e testa ponta a ponta.
+- **API do Raiz (Kafka):** no ar, falta só o teste ponta a ponta com a chave (health, criar tarefa de teste, concluir, listar o dia, conferir no app e apagar a tarefa pelo app). O ambiente do Claude não alcança o host do Supabase, então o teste precisa rodar em outro lugar (comandos em `docs/API.md`). Nova chave para outro agente só quando Matheus pedir.
 - **Quem não tem o Claude:** pode gerar figuras e conferir pelo prompt acima; mudanças no banco (Supabase) só o Claude aplica.
 - **Regras de Matheus:** figuras em traço preto sobre fundo branco, mesma pessoa, só o músculo principal em vermelho #D64541; no portal da ABS nunca alterar nada; sem travessões nos textos.
 
 ## Em andamento
 | Quem | Ramo | Arquivos | Desde |
 |---|---|---|---|
-| Kafka | kafka/api-raiz | supabase/functions/raiz-api/index.ts, docs/API.md, sql/2026-12-10-raiz-api.sql | 10/12 |
 
 ## Diário
 Formato: `### DD/MM · Quem · ramo`, 2 a 3 linhas.
 
+### 11/12 · Claude · api-raiz (deploy)
+- SQL `sql/2026-12-10-raiz-api.sql` aplicado (tabela `public.api_keys`, RLS sem política). Chave `kafka`, escopo tasks, conta principal: só o hash SHA-256 foi gravado; o valor foi mostrado uma única vez ao Matheus. Função `raiz-api` publicada (versão 1, ACTIVE, verify_jwt desligado). Ajuste no roteador: ignora o prefixo `/raiz-api` do caminho e procura `/v1`.
+- **Falta:** teste ponta a ponta com a chave. O ambiente do Claude não alcança o host do Supabase, então ainda não foi feito. Matheus roda os comandos de `docs/API.md` (ou libera o host) e apaga a tarefa de teste pelo app.
+
 ### 10/12 · Kafka · kafka/api-raiz
 - PR #36 aberta, não mergeada: API v1 só tarefas e Seu dia (GET /v1/health, /v1/day, /v1/tasks, POST /v1/tasks, PATCH /v1/tasks/:id). Chave por agente em `public.api_keys`, hash SHA-256, revogação individual. Arquivos: `supabase/functions/raiz-api/index.ts`, `docs/API.md`, `sql/2026-12-10-raiz-api.sql` (não aplicado).
-- **Para o Claude:** depois que Matheus aprovar a PR, aplicar o SQL, gerar a chave kafka, mostrar o valor uma única vez ao Matheus para guardar no Secure Vault, fazer deploy da função e testar ponta a ponta. Nada aplicado no Supabase, nenhuma chave gerada.
+- PR aprovada e mergeada na main (merge feaab0a). Aplicação no Supabase registrada na entrada de 11/12 abaixo.
 
 ### 09/12 · Claude · evolua-4 a evolua-7
 - PRs #28 a #31 na main: hábitos para largar, evolução por áreas, lembrete das 21h e estudos com revisão. SQL em `sql/2026-12-09-*.sql`; dados de exemplo na conta de teste matheusnoem. Menu Foco renomeado para Estudos.
 
 ### 10/12 · Claude · evolua-8-financas e estudos-completo
 - PRs #33 e #34 na main: Finanças com cartão, fatura, parcelas e saldo projetado (`sql/2026-12-10-financas-cartao-parcelado.sql`); Estudos com abas, matérias, anotação, sequência, gráfico, conquistas e Seu dia com hábitos e estudos agendados (`sql/2026-12-10-estudos-materias.sql`). Notas internas `study:`/`plan:`/`planned:` das tarefas ficam escondidas na Rotina. Dados de exemplo na conta matheusnoem.
-
-### 09/12 · Claude · evolua-2-diario-gratidao
-- Diário ganhou 3 coisas boas, plano se X, então Y e sono (dormi/acordei, média de 7 noites, regularidade), com botão e cartões novos. SQL em `sql/2026-12-09-diario-*.sql`. Lista do diário no Histórico com Ver mais. Dados de exemplo na conta de teste matheusnoem.

@@ -376,9 +376,12 @@ async function handlePatchTask(key: ApiKey, req: Request, id: string) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   const url = new URL(req.url);
-  const parts = url.pathname.replace(/\/+$/, "").split("/").filter(Boolean);
+  const segs = url.pathname.replace(/\/+$/, "").split("/").filter(Boolean);
+  // No Supabase o caminho chega com o nome da funcao na frente (/raiz-api/v1/...): ignora o que vem antes de v1.
+  const at = segs.indexOf("v1");
+  const parts = at === -1 ? [] : segs.slice(at);
   // Rotas: /v1/health, /v1/day, /v1/tasks, /v1/tasks/:id
-  if (parts.length < 2 || parts[0] !== "v1") return fail(404, "Rota nao encontrada. Use /v1/health, /v1/day ou /v1/tasks.");
+  if (parts.length < 2) return fail(404, "Rota nao encontrada. Use /v1/health, /v1/day ou /v1/tasks.");
 
   const auth = await authenticate(req);
   if (auth instanceof Response) return auth;
