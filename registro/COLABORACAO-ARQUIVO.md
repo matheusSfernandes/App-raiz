@@ -75,3 +75,6 @@ Formato: `### DD/MM HH:MM · Quem · ramo`, depois o que foi feito, os arquivos 
 
 ### 09/12 · Claude · treino-figuras-corrigidas-1
 - PR #21 na main: agachamento livre, levantamento terra, mergulho no banco e rosca martelo com o vermelho em um só músculo. Dicas do crucifixo inverso na máquina corrigidas (PR #20). Histórico de cargas de scott e remada aberta: não havia séries com nome antigo.
+
+### 09/12 · Claude · treino-figuras-corrigidas-2
+- PR #23 na main: figuras corrigidas de abdutora, agachamento sumô, remada baixa aberta, leg press, cadeira flexora e mergulho nas paralelas. Lote B (detalhes) e levantamento terra de costas ficam pendentes, sem urgência.
