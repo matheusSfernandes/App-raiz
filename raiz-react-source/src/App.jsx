@@ -84,7 +84,7 @@ function AppShell() {
     <div className="shell">
       <Sidebar open={drawerOpen} onClose={() => setDrawerOpen(false)} view={view} onNavigate={navigate} />
       <div className="main">
-        <div className="top">
+        <div className={isHome ? 'top top-home' : 'top'}>
           <div className="top-row">
             <button className="hamburger-btn" onClick={() => setDrawerOpen(true)} aria-label="Menu"><HamburgerIcon /></button>
             <button className="logout-btn" onClick={() => sb.auth.signOut()}>Sair</button>

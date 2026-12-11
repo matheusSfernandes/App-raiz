@@ -132,7 +132,7 @@ export default function InicioView({ onNavigate }) {
   }, [habitsToday, tasks, today]);
 
   return (
-    <div className="view active">
+    <div className="view active inicio-muse">
       <WelcomeGuide onNavigate={onNavigate} />
       <GoalCard profile={profile} />
       <TodayCard habits={habits} tasks={tasks} workout={workout} />

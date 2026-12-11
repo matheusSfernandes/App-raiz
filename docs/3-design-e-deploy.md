@@ -191,3 +191,11 @@ De tempos em tempos, conferir os avisos (advisors) do painel. O aviso de proteç
 - **Ideias em espera:** IA para reescrever e classificar notas por importância (Claude API e Cloudflare Workers).
 - **Limpezas possíveis:** apagar a tabela `reminders` e o `netlify.toml`, padronizar `workout_sessions.date_key` como data (parte 1, seção 10).
 - **Repositório público:** como o app será vendido, o recomendado é deixar o repositório App-raiz privado (GitHub, Settings, Change visibility). Não afeta o deploy nem o GitHub Actions.
+
+## 11. Piloto visual Muse na Início (11/12/2026)
+
+- Motivo: Matheus achava o app com cara de IA e gosta do visual do Muse/Meta: formas, cores e experiência.
+- Escopo: só a tela Início. Nada muda nas outras telas; os tokens novos ficam prontos para aplicar depois.
+- O que mudou: um só tom de destaque, mais suave que o verde-musgo (#3E7A5C no claro, #8FBFA3 no escuro); cantos maiores (20 px nos cartões, 24 px no cartão do dia); cartões sem sombra, só borda suave; mais espaço entre as seções; títulos de seção menores, em maiúsculas e em tom suave; cartão da meta sem a barra lateral de destaque; cabeçalho da Início mais calmo.
+- Como foi feito: os tokens novos vivem só dentro da classe `.inicio-muse` (raiz da InicioView) e `.top-home` (cabeçalho quando a tela é a Início), em `src/index.css`, no fim do arquivo. Nada de função, dado ou texto de conteúdo mudou.
+- Próximo passo: Matheus aprova ou pede ajuste na prévia; se aprovar, aplicar os mesmos tokens nas outras telas, uma por vez.

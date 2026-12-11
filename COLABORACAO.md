@@ -30,20 +30,27 @@ Matheus usa mais de uma IA no mesmo repositório. Uma não lê a memória da out
 - **Ideias guardadas:** cardio e antebraço abaixo. Cardio e antebraço (rosca de punho, rosca inversa) ainda não existem na biblioteca.
 - **API do Raiz v1 (11/12, Kafka, PR #36 mergeada):** v1 só tarefas e Seu dia, para Kafka e outros agentes que Matheus quiser no futuro. Endpoints GET /v1/health, /v1/day, /v1/tasks, POST /v1/tasks e PATCH /v1/tasks/:id, em `supabase/functions/raiz-api/index.ts`; contrato em `docs/API.md`; tabela `public.api_keys` em `sql/2026-12-10-raiz-api.sql`, uma chave por agente, hash SHA-256, revogação individual. SQL aplicado e função publicada pelo Claude; chave kafka gerada, a primeira foi exposta no chat e revogada, uma nova foi gerada e guardada no Secure Vault; teste ponta a ponta do Kafka OK (health, dia, criar e concluir tarefa).
 - **API do Raiz v2 (11/12, Kafka, PR #38 mergeada; no ar, função versão 3):** Seu dia completo (tarefas, hábitos, estudos, treino com exercícios, compromissos e metas com data) e novos endpoints GET /v1/habits, POST /v1/habits/:id/done, POST /v1/habits/:id/progress, GET /v1/goals e GET /v1/study, no mesmo `supabase/functions/raiz-api/index.ts`; contrato em `docs/API.md`. Sequência de hábito recalculada dentro da função, com a mesma regra do front-end. Sem mudança de banco na v2 e sem chave nova: a chave kafka continua valendo.
+- **Visual Muse na Início (11/12, Kafka, PR aberta, não mergeada):** piloto só na tela Início, destaque mais suave, cantos 20 px, cartões sem sombra, mais espaço, títulos de seção em maiúsculas. Nada de função ou dado mudou.
 
 ## Retomada (para qualquer IA continuar)
 Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABORACAO.md no repositório matheusSfernandes/App-raiz, siga o Estado atual e a seção Retomada. Não trabalhe na main."*
 - **Próximo passo:** corrigir, se Matheus quiser, as figuras do Lote B acima (conferir uma a uma, ramo próprio, prévia). Senão, Matheus decide o próximo assunto (checklist do Raiz; Etapa 7, preparar para vender).
 - **API do Raiz v2:** no ar. Falta só o teste ponta a ponta com a chave (dia, hábitos, progresso, metas, estudos, criar e concluir tarefa), por quem alcançar o host do Supabase; depois apagar a tarefa de teste e desmarcar o hábito de teste pelo app.
+- **Visual Muse na Início (Kafka):** aguardando aprovação de Matheus na prévia. Depois da aprovação, merge e aplicar os mesmos tokens nas outras telas, uma por vez.
 - **Quem não tem o Claude:** pode gerar figuras e conferir pelo prompt acima; mudanças no banco (Supabase) qualquer IA aplica se Matheus autorizar, e registra no Diário.
 - **Regras de Matheus:** figuras em traço preto sobre fundo branco, mesma pessoa, só o músculo principal em vermelho #D64541; no portal da ABS nunca alterar nada; sem travessões nos textos.
 
 ## Em andamento
 | Quem | Ramo | Arquivos | Desde |
 |---|---|---|---|
+| Kafka | kafka/visual-muse-inicio | raiz-react-source/src/index.css, raiz-react-source/src/components/views/InicioView.jsx, raiz-react-source/src/App.jsx, docs/3-design-e-deploy.md | 11/12 |
 
 ## Diário
 Formato: `### DD/MM · Quem · ramo`, 2 a 3 linhas.
+
+### 11/12 · Kafka · kafka/visual-muse-inicio
+- PR aberta, não mergeada: piloto visual Muse só na Início (destaque mais suave, cantos 20 px, cartões sem sombra, mais espaço, títulos de seção em maiúsculas). Arquivos: `raiz-react-source/src/index.css`, `raiz-react-source/src/components/views/InicioView.jsx`, `raiz-react-source/src/App.jsx`, `docs/3-design-e-deploy.md`.
+- **Para o Matheus:** ver a prévia e aprovar ou pedir ajuste. Nada de função ou dado mudou, só o visual da Início.
 
 ### 11/12 · Claude · api-raiz (v2 no ar)
 - Função `raiz-api` v2 publicada (versão 3 no Supabase, sem SQL novo, sem chave nova). Antes do deploy, juntei à v2 as correções que ela não tinha: roteador sem o prefixo `/raiz-api` e `horizon` nunca nulo no POST e no PATCH. Rótulo de chave passou a ser único só entre ativas (`sql/2026-12-10-raiz-api.sql`). Qualquer IA pode mexer no Supabase com autorização do Matheus (regras acima).
@@ -56,5 +63,3 @@ Formato: `### DD/MM · Quem · ramo`, 2 a 3 linhas.
 ### 10/12 · Kafka · kafka/api-raiz
 - PR #36 aberta, não mergeada: API v1 só tarefas e Seu dia (GET /v1/health, /v1/day, /v1/tasks, POST /v1/tasks, PATCH /v1/tasks/:id). Chave por agente em `public.api_keys`, hash SHA-256, revogação individual. Arquivos: `supabase/functions/raiz-api/index.ts`, `docs/API.md`, `sql/2026-12-10-raiz-api.sql` (não aplicado).
 
-### 09/12 · Claude · evolua-4 a evolua-7
-- PRs #28 a #31 na main: hábitos para largar, evolução por áreas, lembrete das 21h e estudos com revisão. SQL em `sql/2026-12-09-*.sql`; dados de exemplo na conta de teste matheusnoem. Menu Foco renomeado para Estudos.
