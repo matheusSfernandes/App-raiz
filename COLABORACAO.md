@@ -32,7 +32,7 @@ Matheus usa mais de uma IA no mesmo repositório. Uma não lê a memória da out
 ## Retomada (para qualquer IA continuar)
 Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABORACAO.md no repositório matheusSfernandes/App-raiz, siga o Estado atual e a seção Retomada. Não trabalhe na main."*
 - **Próximo passo:** corrigir, se Matheus quiser, as figuras do Lote B acima (conferir uma a uma, ramo próprio, prévia). Senão, Matheus decide o próximo assunto (checklist do Raiz; Etapa 7, preparar para vender).
-- **API do Raiz (Kafka):** no ar, falta só o teste ponta a ponta com a chave (health, criar tarefa de teste, concluir, listar o dia, conferir no app e apagar a tarefa pelo app). O ambiente do Claude não alcança o host do Supabase, então o teste precisa rodar em outro lugar (comandos em `docs/API.md`). Nova chave para outro agente só quando Matheus pedir.
+- **API do Raiz (Kafka):** no ar, falta só o teste ponta a ponta com a chave (health, criar tarefa de teste, concluir, listar o dia, conferir no app e apagar a tarefa pelo app). O ambiente do Claude não alcança o host do Supabase, então o teste precisa rodar em outro lugar. Nova chave para outro agente só quando Matheus pedir.
 - **Quem não tem o Claude:** pode gerar figuras e conferir pelo prompt acima; mudanças no banco (Supabase) só o Claude aplica.
 - **Regras de Matheus:** figuras em traço preto sobre fundo branco, mesma pessoa, só o músculo principal em vermelho #D64541; no portal da ABS nunca alterar nada; sem travessões nos textos.
 
@@ -45,7 +45,7 @@ Formato: `### DD/MM · Quem · ramo`, 2 a 3 linhas.
 
 ### 11/12 · Claude · api-raiz (deploy)
 - SQL `sql/2026-12-10-raiz-api.sql` aplicado (tabela `public.api_keys`, RLS sem política). Chave `kafka`, escopo tasks, conta principal: só o hash SHA-256 foi gravado; o valor foi mostrado uma única vez ao Matheus. Função `raiz-api` publicada (versão 1, ACTIVE, verify_jwt desligado). Ajuste no roteador: ignora o prefixo `/raiz-api` do caminho e procura `/v1`.
-- **Falta:** teste ponta a ponta com a chave. O ambiente do Claude não alcança o host do Supabase, então ainda não foi feito. Matheus roda os comandos de `docs/API.md` (ou libera o host) e apaga a tarefa de teste pelo app.
+- **Falta:** teste ponta a ponta com a chave. O ambiente do Claude não alcança o host do Supabase, então ainda não foi feito. Matheus roda os comandos de teste (ou libera o host) e apaga a tarefa de teste pelo app.
 
 ### 10/12 · Kafka · kafka/api-raiz
 - PR #36 aberta, não mergeada: API v1 só tarefas e Seu dia (GET /v1/health, /v1/day, /v1/tasks, POST /v1/tasks, PATCH /v1/tasks/:id). Chave por agente em `public.api_keys`, hash SHA-256, revogação individual. Arquivos: `supabase/functions/raiz-api/index.ts`, `docs/API.md`, `sql/2026-12-10-raiz-api.sql` (não aplicado).
