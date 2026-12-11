@@ -4,6 +4,9 @@ Histórico completo do diário de trabalho conjunto, guardado só para consulta.
 
 Formato: `### DD/MM HH:MM · Quem · ramo`, depois o que foi feito, os arquivos e o que fica para o outro.
 
+### 10/12 · Claude · evolua-8-financas e estudos-completo
+- PRs #33 e #34 na main: Finanças com cartão, fatura, parcelas e saldo projetado (`sql/2026-12-10-financas-cartao-parcelado.sql`); Estudos com abas, matérias, anotação, sequência, gráfico, conquistas e Seu dia com hábitos e estudos agendados (`sql/2026-12-10-estudos-materias.sql`). Notas internas `study:`/`plan:`/`planned:` das tarefas ficam escondidas na Rotina. Dados de exemplo na conta matheusnoem.
+
 ### 09/12 · Claude · evolua-2-diario-gratidao
 - Diário ganhou 3 coisas boas, plano se X, então Y e sono (dormi/acordei, média de 7 noites, regularidade), com botão e cartões novos. SQL em `sql/2026-12-09-diario-*.sql`. Lista do diário no Histórico com Ver mais. Dados de exemplo na conta de teste matheusnoem.
 

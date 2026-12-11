@@ -303,7 +303,7 @@ async function handleCreateTask(key: ApiKey, req: Request) {
   const { data, error } = await sb.from("tasks").insert({
     user_id: key.user_id, title, notes, category, date_key: dateKey,
     start_time: startTime, end_time: endTime, priority, flagged,
-    horizon: dateKey === null ? horizon : null, done: false,
+    horizon: dateKey === null ? (horizon ?? "entrada") : "entrada", done: false,
   }).select(TASK_FIELDS).single();
   if (error || !data) {
     console.error("raiz-api create", error);
@@ -349,7 +349,7 @@ async function handlePatchTask(key: ApiKey, req: Request, id: string) {
     if (patch.date_key !== null && (typeof patch.date_key !== "string" || !isRealDate(patch.date_key))) {
       return fail(400, "date_key precisa ser AAAA-MM-DD ou null (sem data).");
     }
-    if (patch.date_key === null && patch.horizon === undefined) patch.horizon = null;
+    if (patch.date_key === null && patch.horizon === undefined) patch.horizon = "entrada";
   }
   if (patch.start_time !== undefined) {
     const v = cleanTime(patch.start_time);
