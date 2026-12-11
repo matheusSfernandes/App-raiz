@@ -34,3 +34,9 @@ alter table public.api_keys enable row level security;
 --
 -- Voltar atras (desfazer a revogacao):
 -- update public.api_keys set revoked_at = null where label = 'kafka';
+
+-- 11/12: o rotulo deixou de ser unico entre todas as linhas. Uma chave revogada
+-- mantem o rotulo, e uma nova chave do mesmo agente pode reusa-lo. So uma chave
+-- ativa por rotulo (aplicado pelo Claude).
+alter table public.api_keys drop constraint if exists api_keys_label_key;
+create unique index if not exists api_keys_label_active_uniq on public.api_keys (label) where revoked_at is null;

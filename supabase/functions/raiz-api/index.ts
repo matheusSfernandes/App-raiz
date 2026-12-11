@@ -766,7 +766,7 @@ async function handleCreateTask(key: ApiKey, req: Request) {
   const { data, error } = await sb.from("tasks").insert({
     user_id: key.user_id, title, notes, category, date_key: dateKey,
     start_time: startTime, end_time: endTime, priority, flagged,
-    horizon: dateKey === null ? horizon : null, done: false,
+    horizon: dateKey === null ? (horizon ?? "entrada") : "entrada", done: false,
   }).select(TASK_FIELDS).single();
   if (error || !data) {
     console.error("raiz-api create", error);
@@ -812,7 +812,7 @@ async function handlePatchTask(key: ApiKey, req: Request, id: string) {
     if (patch.date_key !== null && (typeof patch.date_key !== "string" || !isRealDate(patch.date_key))) {
       return fail(400, "date_key precisa ser AAAA-MM-DD ou null (sem data).");
     }
-    if (patch.date_key === null && patch.horizon === undefined) patch.horizon = null;
+    if (patch.date_key === null && patch.horizon === undefined) patch.horizon = "entrada";
   }
   if (patch.start_time !== undefined) {
     const v = cleanTime(patch.start_time);
@@ -839,11 +839,14 @@ async function handlePatchTask(key: ApiKey, req: Request, id: string) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   const url = new URL(req.url);
-  const parts = url.pathname.replace(/\/+$/, "").split("/").filter(Boolean);
+  const segs = url.pathname.replace(/\/+$/, "").split("/").filter(Boolean);
+  // No Supabase o caminho chega com o nome da funcao na frente (/raiz-api/v1/...): ignora o que vem antes de v1.
+  const at = segs.indexOf("v1");
+  const parts = at === -1 ? [] : segs.slice(at);
   // Rotas v2: /v1/health, /v1/day, /v1/tasks, /v1/tasks/:id,
   // /v1/habits, /v1/habits/:id/done, /v1/habits/:id/progress,
   // /v1/goals, /v1/study
-  if (parts.length < 2 || parts[0] !== "v1") {
+  if (parts.length < 2) {
     return fail(404, "Rota nao encontrada. Use /v1/health, /v1/day, /v1/tasks, /v1/habits, /v1/goals ou /v1/study.");
   }
 

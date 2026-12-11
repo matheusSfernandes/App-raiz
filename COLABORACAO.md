@@ -8,7 +8,8 @@ Matheus usa mais de uma IA no mesmo repositório. Uma não lê a memória da out
 3. **Escrever só quando um lote entra na main:** uma entrada de 2 ou 3 linhas no Diário, mais a atualização do "Estado atual". Passos intermediários não entram.
 4. **O Diário guarda só as 4 entradas mais novas.** Ao acrescentar uma nova, mover a mais velha para o arquivo morto, em lote, sem pressa.
 5. O detalhe de cada etapa fica no README da pasta da etapa em `registro/`, que só se lê quando necessário.
-6. **Ao encerrar uma sessão** (por cansaço, limite de créditos ou fim do dia), mesmo sem lote pronto: atualizar "Estado atual" e o bloco "Retomada" abaixo, para outra IA continuar. Se houver trabalho no meio, ele fica commitado no ramo; ramo não terminado entra em "Em andamento".
+6. **Economia de tokens (Matheus pediu em 11/12):** fazer só o que foi pedido. Não rodar verificação, conferência ou teste extra que Matheus não pediu e que não seja necessário; se ele disser que já conferiu, não conferir de novo. Se ele pedir, fazer. Dúvida pequena: decidir e seguir, sem pergunta. Não reler arquivos já lidos, não listar o repositório inteiro, ler só o trecho que a tarefa precisa. Resposta final curta.
+7. **Ao encerrar uma sessão** (por cansaço, limite de créditos ou fim do dia), mesmo sem lote pronto: atualizar "Estado atual" e o bloco "Retomada" abaixo, para outra IA continuar. Se houver trabalho no meio, ele fica commitado no ramo; ramo não terminado entra em "Em andamento".
 
 ## Regras de trabalho
 - **Ninguém trabalha direto na main.** Cada um usa o próprio ramo: Claude `<assunto>`; ChatGPT `chatgpt/<assunto>`; outra IA `<nome-da-ia>/<assunto>`.
@@ -17,7 +18,7 @@ Matheus usa mais de uma IA no mesmo repositório. Uma não lê a memória da out
 - **Divisão padrão:**
   - ChatGPT (e outras IAs): gerar figuras e, quando Matheus pedir, código no próprio ramo. O conector do ChatGPT não sobe imagem: Matheus baixa a figura e anexa no chat do Claude, que guarda em `registro/etapa-9-treino-biblioteca/figuras-chatgpt/` (WebP ou PNG, nome do arquivo = exercício sem acento).
   - Claude: conferir figuras, colocar no app (exercises.js, gerar-figuras-chatgpt.py, sw.js), código em geral, prévias e PRs.
-  - Supabase: só Claude aplica mudanças, com o SQL guardado em `sql/`. As outras IAs só leem.
+  - Supabase e outras ferramentas (Cloudflare, GitHub, etc.): **qualquer IA pode mexer, desde que Matheus autorize de forma clara naquele pedido** (regra de 11/12). Sem autorização explícita, só leitura. Quem mexer guarda o SQL em `sql/` (quando houver) e registra no Diário o que foi feito (o quê, onde, resultado), para as outras IAs continuarem. Nunca escrever chave, senha ou token em arquivo ou commit.
 - **Dados fictícios para ver o resultado:** ao entregar uma tela nova, Claude coloca dados de exemplo na conta de teste `matheusnoem@gmail.com` (id 74e1d03f-08c5-46b1-bcc3-1d99542b814d) e não precisa apagar depois. Nunca na conta principal.
 - **Sem rolagem infinita:** toda lista nova mostra um limite (ex.: 7 itens) e um botão "Ver mais" ou paginação. Matheus pediu em 09/12.
 
@@ -28,33 +29,32 @@ Matheus usa mais de uma IA no mesmo repositório. Uma não lê a memória da out
 - **Ideias do Evolua Já (análise em `claude/analise-evolua-ja.md` no projeto do Claude):** na main: 1 (sequência com folga: já existia), 2 (diário com 3 coisas boas e plano se X, então Y), 3 (sono no Diário), 4 (hábitos para largar, seção na página de Hábitos), 5 (evolução por áreas em Conquistas, abaixo do cartão de nível), 6 (lembrete gentil às 21h, só se nada foi registrado; chave no Perfil; função `send-reminders` versão 5 publicada) e 7 (estudos com revisão em 1, 7 e 30 dias; o menu Foco passou a se chamar Estudos). O diário também lembra se os detalhes ficaram abertos ou fechados (neste aparelho). 8 (finanças: cartão com fatura, parcelado e saldo atual e projetado, aba Cartões) também está na main. Falta só a 9, lazer como área e conquista: **Matheus adiou para o futuro** (10/12), sem implementar. Estudos (10/12): tela com abas Hoje, Cronômetro, Matérias e Histórico; matérias com meta semanal; anotação na sessão; sequência de dias; gráfico por semana; área e 8 conquistas de Estudos; estudo agendado com data e hora opcional aparece no Seu dia, junto com os hábitos de hoje. Ideias de estudo ainda não feitas: prova ou entrega com data e contagem regressiva; flashcards com repetição espaçada.
 - **Ideias guardadas:** cardio e antebraço abaixo. Cardio e antebraço (rosca de punho, rosca inversa) ainda não existem na biblioteca.
 - **API do Raiz v1 (11/12, Kafka, PR #36 mergeada):** v1 só tarefas e Seu dia, para Kafka e outros agentes que Matheus quiser no futuro. Endpoints GET /v1/health, /v1/day, /v1/tasks, POST /v1/tasks e PATCH /v1/tasks/:id, em `supabase/functions/raiz-api/index.ts`; contrato em `docs/API.md`; tabela `public.api_keys` em `sql/2026-12-10-raiz-api.sql`, uma chave por agente, hash SHA-256, revogação individual. SQL aplicado e função publicada pelo Claude; chave kafka gerada, a primeira foi exposta no chat e revogada, uma nova foi gerada e guardada no Secure Vault; teste ponta a ponta do Kafka OK (health, dia, criar e concluir tarefa).
-- **API do Raiz v2 (11/12, Kafka, PR aberta, não mergeada):** Seu dia completo (tarefas, hábitos, estudos, treino com exercícios, compromissos e metas com data) e novos endpoints GET /v1/habits, POST /v1/habits/:id/done, POST /v1/habits/:id/progress, GET /v1/goals e GET /v1/study, no mesmo `supabase/functions/raiz-api/index.ts`; contrato em `docs/API.md`. Sequência de hábito recalculada dentro da função, com a mesma regra do front-end. Sem mudança de banco na v2 e sem chave nova: a chave kafka continua valendo.
+- **API do Raiz v2 (11/12, Kafka, PR #38 mergeada; no ar, função versão 3):** Seu dia completo (tarefas, hábitos, estudos, treino com exercícios, compromissos e metas com data) e novos endpoints GET /v1/habits, POST /v1/habits/:id/done, POST /v1/habits/:id/progress, GET /v1/goals e GET /v1/study, no mesmo `supabase/functions/raiz-api/index.ts`; contrato em `docs/API.md`. Sequência de hábito recalculada dentro da função, com a mesma regra do front-end. Sem mudança de banco na v2 e sem chave nova: a chave kafka continua valendo.
 
 ## Retomada (para qualquer IA continuar)
 Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABORACAO.md no repositório matheusSfernandes/App-raiz, siga o Estado atual e a seção Retomada. Não trabalhe na main."*
 - **Próximo passo:** corrigir, se Matheus quiser, as figuras do Lote B acima (conferir uma a uma, ramo próprio, prévia). Senão, Matheus decide o próximo assunto (checklist do Raiz; Etapa 7, preparar para vender).
-- **API do Raiz v2 (Kafka):** aguardando aprovação de Matheus. Depois da aprovação, Claude faz só o deploy da função (`supabase functions deploy raiz-api`, sem SQL novo e sem chave nova) e testa ponta a ponta: dia, hábitos, progresso, metas, estudos, criar e concluir tarefa.
-- **Quem não tem o Claude:** pode gerar figuras e conferir pelo prompt acima; mudanças no banco (Supabase) só o Claude aplica.
+- **API do Raiz v2:** no ar. Falta só o teste ponta a ponta com a chave (dia, hábitos, progresso, metas, estudos, criar e concluir tarefa), por quem alcançar o host do Supabase; depois apagar a tarefa de teste e desmarcar o hábito de teste pelo app.
+- **Quem não tem o Claude:** pode gerar figuras e conferir pelo prompt acima; mudanças no banco (Supabase) qualquer IA aplica se Matheus autorizar, e registra no Diário.
 - **Regras de Matheus:** figuras em traço preto sobre fundo branco, mesma pessoa, só o músculo principal em vermelho #D64541; no portal da ABS nunca alterar nada; sem travessões nos textos.
 
 ## Em andamento
 | Quem | Ramo | Arquivos | Desde |
 |---|---|---|---|
-| Kafka | kafka/api-raiz-v2 | supabase/functions/raiz-api/index.ts, docs/API.md | 11/12 |
 
 ## Diário
 Formato: `### DD/MM · Quem · ramo`, 2 a 3 linhas.
 
+### 11/12 · Claude · api-raiz (v2 no ar)
+- Função `raiz-api` v2 publicada (versão 3 no Supabase, sem SQL novo, sem chave nova). Antes do deploy, juntei à v2 as correções que ela não tinha: roteador sem o prefixo `/raiz-api` e `horizon` nunca nulo no POST e no PATCH. Rótulo de chave passou a ser único só entre ativas (`sql/2026-12-10-raiz-api.sql`). Qualquer IA pode mexer no Supabase com autorização do Matheus (regras acima).
+- **Falta:** teste ponta a ponta da v2 com a chave kafka. O ambiente do Claude não alcança o host do Supabase.
+
 ### 11/12 · Kafka · kafka/api-raiz-v2
 - PR aberta, não mergeada: API v2 com Seu dia completo (tarefas, hábitos, estudos, treino com exercícios, compromissos e metas com data). Novos endpoints GET /v1/habits, POST /v1/habits/:id/done, POST /v1/habits/:id/progress, GET /v1/goals e GET /v1/study. Sequência de hábito recalculada na função, sem mudança de banco. Arquivos: `supabase/functions/raiz-api/index.ts`, `docs/API.md`.
-- **Para o Claude:** depois que Matheus aprovar a PR, só fazer deploy da função e testar ponta a ponta. Sem SQL novo e sem chave nova: a chave kafka continua valendo.
+- PR #38 aprovada e mergeada (merge 2539516). Deploy registrado na entrada de 11/12 do Claude.
 
 ### 10/12 · Kafka · kafka/api-raiz
 - PR #36 aberta, não mergeada: API v1 só tarefas e Seu dia (GET /v1/health, /v1/day, /v1/tasks, POST /v1/tasks, PATCH /v1/tasks/:id). Chave por agente em `public.api_keys`, hash SHA-256, revogação individual. Arquivos: `supabase/functions/raiz-api/index.ts`, `docs/API.md`, `sql/2026-12-10-raiz-api.sql` (não aplicado).
-- **Para o Claude:** depois que Matheus aprovar a PR, aplicar o SQL, gerar a chave kafka, mostrar o valor uma única vez ao Matheus para guardar no Secure Vault, fazer deploy da função e testar ponta a ponta. Nada aplicado no Supabase, nenhuma chave gerada.
 
 ### 09/12 · Claude · evolua-4 a evolua-7
 - PRs #28 a #31 na main: hábitos para largar, evolução por áreas, lembrete das 21h e estudos com revisão. SQL em `sql/2026-12-09-*.sql`; dados de exemplo na conta de teste matheusnoem. Menu Foco renomeado para Estudos.
-
-### 10/12 · Claude · evolua-8-financas e estudos-completo
-- PRs #33 e #34 na main: Finanças com cartão, fatura, parcelas e saldo projetado (`sql/2026-12-10-financas-cartao-parcelado.sql`); Estudos com abas, matérias, anotação, sequência, gráfico, conquistas e Seu dia com hábitos e estudos agendados (`sql/2026-12-10-estudos-materias.sql`). Notas internas `study:`/`plan:`/`planned:` das tarefas ficam escondidas na Rotina. Dados de exemplo na conta matheusnoem.

@@ -4,6 +4,9 @@ Histórico completo do diário de trabalho conjunto, guardado só para consulta.
 
 Formato: `### DD/MM HH:MM · Quem · ramo`, depois o que foi feito, os arquivos e o que fica para o outro.
 
+### 10/12 · Claude · evolua-8-financas e estudos-completo
+- PRs #33 e #34 na main: Finanças com cartão, fatura, parcelas e saldo projetado (`sql/2026-12-10-financas-cartao-parcelado.sql`); Estudos com abas, matérias, anotação, sequência, gráfico, conquistas e Seu dia com hábitos e estudos agendados (`sql/2026-12-10-estudos-materias.sql`). Notas internas `study:`/`plan:`/`planned:` das tarefas ficam escondidas na Rotina. Dados de exemplo na conta matheusnoem.
+
 ### 09/12 12:50 · Claude · treino-variacoes-5
 - Lote 4 aprovado por Matheus e juntado na main. As 23 variações estão no app (62 exercícios na biblioteca).
 - **Próximo:** Matheus vai mandar a lista de exercícios que queria desde o início (ex.: tríceps francês na polia, tríceps testa na polia). Comparar com a biblioteca e gerar o prompt das figuras que faltam. Ver o fim de VARIACOES-PENDENTES.md.
