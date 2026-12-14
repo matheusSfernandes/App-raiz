@@ -38,7 +38,7 @@ export default function AreasCard() {
               <span className="area-name"><span className="area-dot" style={{ background: a.color }} />{a.label}</span>
               <span className="area-val">{a.inUse ? `${a.days} de 30 dias · ${a.pct}%` : 'sem uso'}</span>
             </div>
-            <div className="area-track"><div className="area-fill" style={{ width: `${a.pct}%`, background: a.color }} /></div>
+            <div className="area-track"><div className="area-fill" style={{ width: `${a.pct}%` }} /></div>
           </div>
         ))}
       </div>

@@ -30,6 +30,30 @@ function GoalCard({ profile }) {
 
 // Porcentagem do dia: média das partes que existem hoje (hábitos, tarefas e treino programado).
 // Dia de descanso não tem a parte do treino.
+
+// Elemento de assinatura do Raiz: um broto que cresce com o progresso do dia.
+// Usa só a porcentagem que o cartão já calcula, sem dado novo.
+function Sprout({ pct }) {
+  const stemH = 6 + pct * 34;
+  const leaf = Math.max(0, Math.min(1, pct * 1.6));
+  const leaf2 = Math.max(0, Math.min(1, (pct - 0.45) * 1.8));
+  const topY = 52 - stemH;
+  return (
+    <svg className="sprout" width="44" height="60" viewBox="0 0 44 60" role="img"
+      aria-label={pct >= 1 ? 'Broto crescido: dia completo' : pct > 0 ? 'Broto crescendo com o dia' : 'Semente plantada para hoje'}>
+      <path d="M6 54 Q22 49 38 54" fill="none" stroke="var(--ink-faint)" strokeWidth="2" strokeLinecap="round" />
+      {pct <= 0
+        ? <ellipse cx="22" cy="51" rx="4" ry="3" fill="var(--accent)" />
+        : <>
+            <path d={`M22 53 Q${22 - pct * 3} ${53 - stemH / 2} 22 ${topY}`} fill="none" stroke="var(--accent)" strokeWidth="2.5" strokeLinecap="round" />
+            <path d={`M22 ${topY + 4} Q${22 - 13 * leaf} ${topY - 2} ${22 - 14 * leaf} ${topY - 11 * leaf} Q${22 - 3 * leaf} ${topY - 9} 22 ${topY + 4}`} fill="var(--accent)" opacity={leaf} />
+            <path d={`M22 ${topY + 2} Q${22 + 13 * leaf2} ${topY - 4} ${22 + 14 * leaf2} ${topY - 13 * leaf2} Q${22 + 3 * leaf2} ${topY - 11} 22 ${topY + 2}`} fill="var(--accent)" opacity={leaf2} />
+            {pct >= 1 && <circle cx="22" cy={topY - 4} r="3.5" fill="var(--warn)" />}
+          </>}
+    </svg>
+  );
+}
+
 function TodayCard({ habits, tasks, workout, maxStreak, balance }) {
   const today = todayKey();
   const habitsToday = todayHabits(habits);
@@ -55,6 +79,7 @@ function TodayCard({ habits, tasks, workout, maxStreak, balance }) {
           <text className="ring-pct" x={c} y={c + 6} textAnchor="middle" fontSize="18">{Math.round(overallPct * 100)}%</text>
         </svg>
       </div>
+      <Sprout pct={overallPct} />
       <div className="today-lines">
         <div>
           <div className="today-line-top"><span>Hábitos</span><span>{habitsDone}/{habitsToday.length}</span></div>
@@ -67,7 +92,7 @@ function TodayCard({ habits, tasks, workout, maxStreak, balance }) {
         {hasWorkout && (
           <div>
             <div className="today-line-top"><span>Treino</span><span>{workout.done ? 1 : 0}/1</span></div>
-            <div className="mini-track"><div className="mini-fill" style={{ width: `${workoutPct * 100}%`, background: workout.color }} /></div>
+            <div className="mini-track"><div className="mini-fill" style={{ width: `${workoutPct * 100}%` }} /></div>
           </div>
         )}
         <div className="today-extra">
@@ -97,7 +122,7 @@ function GoalsHome({ onNavigate }) {
           return (
             <button key={g.id} className="goals-home-row" onClick={() => onNavigate?.('metas')}>
               <div className="goals-home-top"><span>{g.title}</span><span>{total ? `${done}/${total}` : g.metric ? `${pct}%` : ''}{dl ? `${total || g.metric ? ' · ' : ''}${dl.text}` : ''}</span></div>
-              <div className="mini-track"><div className="mini-fill" style={{ width: `${pct}%`, background: AREA_COLORS[g.category] || 'var(--accent)' }} /></div>
+              <div className="mini-track"><div className="mini-fill" style={{ width: `${pct}%` }} /></div>
             </button>
           );
         })}
@@ -147,7 +172,7 @@ export default function InicioView({ onNavigate }) {
       <div className="section-title">Áreas da vida</div>
       {Object.keys(byArea).length === 0 ? (
         <div className="empty">
-          Adicione hábitos ou tarefas com categorias para ver seu progresso por área.
+          Nada por aqui ainda. Comece com um hábito pequeno ou uma tarefa de hoje.
           <div className="empty-actions">
             <button className="btn ghost" onClick={() => onNavigate?.('habitos', 'novo')}>Criar hábito</button>
             <button className="btn ghost" onClick={() => onNavigate?.('rotina', 'novo')}>Criar tarefa</button>
@@ -160,7 +185,7 @@ export default function InicioView({ onNavigate }) {
           return (
             <div className="area-row" key={cat}>
               <div className="area-top"><span className="area-name"><span className="area-dot" style={{ background: color }} />{cat}</span><span className="area-pct">{info.done}/{info.total} · {pct}%</span></div>
-              <div className="area-bar-track"><div className="area-bar-fill" style={{ width: `${pct}%`, background: color }} /></div>
+              <div className="area-bar-track"><div className="area-bar-fill" style={{ width: `${pct}%` }} /></div>
             </div>
           );
         })
@@ -206,7 +231,7 @@ function WeeklySummaryCard() {
     return () => { cancelled = true; };
   }, [habits, user]);
 
-  if (!state || state.thisWeek === null) return <div className="empty">Ainda sem dados suficientes essa semana.</div>;
+  if (!state || state.thisWeek === null) return <div className="empty">A semana ainda está no começo. Registre um hábito ou uma tarefa e o resumo aparece aqui.</div>;
   const delta = state.lastWeek !== null ? state.thisWeek - state.lastWeek : null;
   const cls = delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat';
   const arrow = delta > 0 ? '↑' : delta < 0 ? '↓' : '=';

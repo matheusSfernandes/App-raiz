@@ -93,7 +93,7 @@ function AppShell() {
           {isHome ? (
             <>
               <h1 className="greeting">{greet}{nameSuffix}</h1>
-              <div className="quote">"{profile.quote || 'Você não precisa ser perfeito, só precisa ser persistente.'}"</div>
+              <div className="quote">"{profile.quote || 'Um dia de cada vez, a raiz cresce.'}"</div>
             </>
           ) : (
             <h1 className="greeting view-title">{viewLabel}</h1>

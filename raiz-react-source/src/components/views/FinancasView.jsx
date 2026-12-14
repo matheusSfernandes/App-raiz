@@ -200,7 +200,7 @@ function BudgetCard({ month }) {
 function CategoryChart({ month, onPick }) {
   const { transactions } = useAppData();
   const rows = spendingByCategory(transactions, month);
-  if (!rows.length) return <div className="empty">Nenhum gasto neste mês.</div>;
+  if (!rows.length) return <div className="empty">Nenhum gasto neste mês. Quando registrar, ele aparece aqui.</div>;
   const max = rows[0].value;
   return (
     <div className="fin-card">
@@ -334,7 +334,7 @@ function BillsTab({ month }) {
       <p className="fin-hint">Cadastre o que se repete todo mês. Ao marcar como paga, a conta vira uma movimentação do mês.</p>
       {editing ? <BillForm bill={editing === 'new' ? null : editing} onCancel={() => setEditing(null)} />
         : <button className="add-toggle" onClick={() => setEditing('new')}>+ Nova conta fixa</button>}
-      {list.length === 0 && !editing && <div className="empty" style={{ marginTop: 12 }}>Nenhuma conta fixa para este mês.</div>}
+      {list.length === 0 && !editing && <div className="empty" style={{ marginTop: 12 }}>Nenhuma conta fixa neste mês. Adicione as que se repetem, como aluguel e internet.</div>}
       {outs.length > 0 && <>
         <div className="section-title">A pagar <span className="section-sub">{brl(totalOut)}/mês</span></div>
         <div className="fin-card">{outs.map(b => <BillRow key={b.id} bill={b} month={month} onEdit={setEditing} />)}</div>
@@ -365,7 +365,7 @@ function TxList({ month, catFilter, setCatFilter }) {
         <div className="filter-pill">Categoria: <strong>{catFilter}</strong><button onClick={() => setCatFilter(null)} aria-label="Limpar filtro">×</button></div>
       )}
       {list.length === 0 ? (
-        <div className="empty">Nenhuma movimentação {catFilter ? 'nessa categoria' : 'neste mês'}.</div>
+        <div className="empty">Nada {catFilter ? 'nessa categoria' : 'neste mês'} ainda. Registre a primeira movimentação acima.</div>
       ) : (
         <div className="tx-list">{list.slice(0, shown).map(t => editing === t.id ? (
           <div key={t.id} style={{ padding: '10px 0' }}><TxForm tx={t} onCancel={() => setEditing(null)} /></div>
@@ -523,7 +523,7 @@ function CardsTab() {
       {editing
         ? <CardForm key={editing === 'new' ? 'new' : editing.id} card={editing === 'new' ? null : editing} onCancel={() => setEditing(null)} />
         : <button className="add-toggle" onClick={() => setEditing('new')}>+ Novo cartão</button>}
-      {active.length === 0 && !editing && <div className="empty">Cadastre um cartão para acompanhar a fatura. Ao registrar um gasto, escolha “Cartão” em “Pago com”: ele entra na fatura e só sai do saldo quando você paga a fatura.</div>}
+      {active.length === 0 && !editing && <div className="empty">Nenhum cartão ainda. Cadastre um para acompanhar a fatura: o gasto no cartão só sai do saldo quando você paga a fatura.</div>}
       {active.map(c => <CardBlock key={c.id} card={c} onEdit={setEditing} />)}
     </>
   );

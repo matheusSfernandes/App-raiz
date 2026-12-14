@@ -363,7 +363,7 @@ export function StudySubjects({ data }) {
         : subjects.length >= STUDY_LIMITS.subjects
           ? <div className="empty">Limite de {STUDY_LIMITS.subjects} matérias.</div>
           : <button className="add-toggle" onClick={() => setEditing('new')}>+ Nova matéria</button>}
-      {subjects.length === 0 && !editing && <div className="empty">Cadastre suas matérias para escolher na hora de registrar e acompanhar a meta semanal de horas.</div>}
+      {subjects.length === 0 && !editing && <div className="empty">Nenhuma matéria ainda. Cadastre a primeira para registrar suas sessões e acompanhar a meta da semana.</div>}
       <WeeksChart subjects={subjects} sessions={sessions} />
       {subjects.map(s => {
         const wk = weekMinutes(sessions, today, s.id);
@@ -379,7 +379,7 @@ export function StudySubjects({ data }) {
             </div>
             {s.weekly_goal_min ? (
               <>
-                <div className="subj-bar"><div style={{ width: `${pct}%`, background: s.color }} /></div>
+                <div className="subj-bar"><div style={{ width: `${pct}%` }} /></div>
                 <div className="tx-date">{fmtMin(wk)} de {fmtMin(s.weekly_goal_min)} esta semana{wk >= s.weekly_goal_min ? ' · meta batida' : ''}</div>
               </>
             ) : <div className="tx-date">{fmtMin(wk)} esta semana · sem meta definida</div>}
@@ -416,7 +416,7 @@ export function StudyHistory({ data }) {
           {subjects.map(s => <button type="button" key={s.id} className={`list-chip ${filter === s.id ? 'on' : ''}`} onClick={() => { setFilter(s.id); setShown(PAGE); }}>{s.name}</button>)}
         </div>
       )}
-      {list.length === 0 ? <div className="empty">Nenhum estudo registrado {filter === 'all' ? 'ainda' : 'nessa matéria'}.</div> : (
+      {list.length === 0 ? <div className="empty">Nenhuma sessão {filter === 'all' ? 'ainda. A primeira pode ser curta, de 25 minutos.' : 'nessa matéria ainda.'}</div> : (
         <>
           <div className="study-total">{list.length} {list.length === 1 ? 'sessão' : 'sessões'} · {fmtMin(total)} no total</div>
           {list.slice(0, shown).map(s => {

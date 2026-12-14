@@ -212,7 +212,7 @@ export default function DayTimeline({ onNavigate, workout = null }) {
             </div>
           ))}
           {untimed.length === 0 ? (workout && workout.s === null || untimedHabits.length ? null : 
-            <div className="day-tl-empty">{tasks.length ? 'Todas as tarefas de hoje têm horário.' : 'Nenhuma tarefa para hoje. Puxe da Semana ou das Listas.'}</div>
+            <div className="day-tl-empty">{tasks.length ? 'Todas as tarefas de hoje têm horário.' : 'Hoje está livre por enquanto. Puxe uma tarefa da Semana ou das Listas.'}</div>
           ) : untimed.map(t => (
             <div key={t.id} className={`day-tl-item ${t.done ? 'done' : ''}`}>
               <button className={`check small ${t.done ? 'checked' : ''}`} aria-label={t.done ? 'Desmarcar' : 'Concluir'} onClick={ev => toggle(t, ev)}><CheckIcon /></button>

@@ -375,7 +375,7 @@ export default function HabitosView({ startNew = false }) {
       {!formOpen && <button className="add-toggle" onClick={openNew}>+ Novo hábito</button>}
       {formOpen && <HabitForm key={editing?.id || 'new'} editing={editing} onCancel={closeForm} />}
       {habits.length === 0 ? (
-        <div className="empty">Nenhum hábito ainda. Crie o primeiro acima.</div>
+        <div className="empty">Nenhum hábito ainda. Comece com um bem pequeno, que caiba em qualquer dia.</div>
       ) : (
         <>
           {habits.map(h => <HabitRow key={h.id} habit={h} onEdit={openEdit} onOpen={x => setOpenId(x.id)} />)}
