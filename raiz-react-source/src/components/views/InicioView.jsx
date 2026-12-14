@@ -30,7 +30,7 @@ function GoalCard({ profile }) {
 
 // Porcentagem do dia: média das partes que existem hoje (hábitos, tarefas e treino programado).
 // Dia de descanso não tem a parte do treino.
-function TodayCard({ habits, tasks, workout }) {
+function TodayCard({ habits, tasks, workout, maxStreak, balance }) {
   const today = todayKey();
   const habitsToday = todayHabits(habits);
   const habitsDone = habitsToday.filter(h => h.last_done === today).length;
@@ -70,6 +70,10 @@ function TodayCard({ habits, tasks, workout }) {
             <div className="mini-track"><div className="mini-fill" style={{ width: `${workoutPct * 100}%`, background: workout.color }} /></div>
           </div>
         )}
+        <div className="today-extra">
+          <span>Maior sequência <strong>{maxStreak} {maxStreak === 1 ? 'dia' : 'dias'}</strong></span>
+          {(() => { const m = moneyFit(balance, { compactFrom: 1e6, noCents: true }); return <span>Saldo <strong className={m.cls} title={m.full}>{m.text}</strong></span>; })()}
+        </div>
       </div>
     </div>
   );
@@ -109,8 +113,6 @@ export default function InicioView({ onNavigate }) {
   const workout = useMemo(() => workoutForDay(workoutData, today), [workoutData, today]);
 
   const habitsToday = useMemo(() => todayHabits(habits), [habits]);
-  const habitsDone = habitsToday.filter(h => h.last_done === today).length;
-  const tasksDone = tasks.filter(t => t.done).length;
   const maxStreak = habits.reduce((m, h) => Math.max(m, h.streak), 0);
   const balance = cashBalance(transactions, today);
 
@@ -135,14 +137,8 @@ export default function InicioView({ onNavigate }) {
     <div className="view active">
       <WelcomeGuide onNavigate={onNavigate} />
       <GoalCard profile={profile} />
-      <TodayCard habits={habits} tasks={tasks} workout={workout} />
+      <TodayCard habits={habits} tasks={tasks} workout={workout} maxStreak={maxStreak} balance={balance} />
       <DayTimeline onNavigate={onNavigate} workout={workout} />
-      <div className="stat-grid">
-        <div className="stat-card"><div className="k">{habitsDone}/{habitsToday.length}</div><div className="l">Hábitos hoje</div></div>
-        <div className="stat-card"><div className="k">{tasksDone}/{tasks.length}</div><div className="l">Tarefas hoje</div></div>
-        <div className="stat-card"><div className="k">{maxStreak} {maxStreak === 1 ? 'dia' : 'dias'}</div><div className="l">Maior sequência</div></div>
-        <div className="stat-card">{(() => { const m = moneyFit(balance, { compactFrom: 1e6, noCents: true }); return <div className={`k ${m.cls}`} title={m.full}>{m.text}</div>; })()}<div className="l">Saldo</div></div>
-      </div>
 
       <JournalCard />
 

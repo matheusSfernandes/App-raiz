@@ -7,7 +7,7 @@
   --surface-2: #EFEFEB;
   --ink: #1B1C1A;
   --ink-soft: #6A6C66;
-  --ink-faint: #A2A49E;
+  --ink-faint: #6B6D67;
   --line: #E4E4DF;
   --accent: #2F6B4F;
   --accent-hover: #275A43;
@@ -15,8 +15,8 @@
   --accent-ink: #FFFFFF;
   --danger: #C0452F;
   --danger-soft: rgba(192,69,47,0.10);
-  --warn: #B07A1C;
-  --warn-soft: rgba(176,122,28,0.12);
+  --warn: #8F6215;
+  --warn-soft: rgba(143,98,21,0.12);
   --info: #3A6EA5;
   --heat-0: #E9E9E4;
   --heat-1: #D6E4DB;
@@ -37,7 +37,7 @@
     --surface-2: #222523;
     --ink: #ECECE8;
     --ink-soft: #A3A69F;
-    --ink-faint: #6C6F69;
+    --ink-faint: #96998F;
     --line: #2A2D2B;
     --accent: #6BAE88;
     --accent-hover: #7DBE99;
@@ -64,7 +64,7 @@
   --surface-2: #222523;
   --ink: #ECECE8;
   --ink-soft: #A3A69F;
-  --ink-faint: #6C6F69;
+  --ink-faint: #96998F;
   --line: #2A2D2B;
   --accent: #6BAE88;
   --accent-hover: #7DBE99;
@@ -176,6 +176,8 @@ button { font-family: inherit; }
 .today-line-top span:last-child { font-weight: 600; font-variant-numeric: tabular-nums; }
 .mini-track { height: 5px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
 .mini-fill { height: 100%; border-radius: 4px; background: var(--accent); transition: width .4s ease; }
+.today-extra { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--ink-soft); border-top: 1px solid var(--line); padding-top: 10px; }
+.today-extra strong { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 
 .stat-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; margin-top: 12px; }
 .stat-card {
