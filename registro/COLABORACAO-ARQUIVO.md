@@ -1,8 +1,11 @@
-# Arquivo morto do COLABORACAO.md (até 09/12/2026)
+# Arquivo morto do COLABORACAO.md (até 14/12/2026)
 
 Histórico completo do diário de trabalho conjunto, guardado só para consulta. **Ninguém precisa ler este arquivo no começo da sessão.** Abrir apenas se for investigar algo específico do passado.
 
 Formato: `### DD/MM HH:MM · Quem · ramo`, depois o que foi feito, os arquivos e o que fica para o outro.
+
+### 09/12 · Claude · evolua-4 a evolua-7
+- PRs #28 a #31 na main: hábitos para largar, evolução por áreas, lembrete das 21h e estudos com revisão. SQL em `sql/2026-12-09-*.sql`; dados de exemplo na conta de teste matheusnoem. Menu Foco renomeado para Estudos.
 
 ### 10/12 · Claude · evolua-8-financas e estudos-completo
 - PRs #33 e #34 na main: Finanças com cartão, fatura, parcelas e saldo projetado (`sql/2026-12-10-financas-cartao-parcelado.sql`); Estudos com abas, matérias, anotação, sequência, gráfico, conquistas e Seu dia com hábitos e estudos agendados (`sql/2026-12-10-estudos-materias.sql`). Notas internas `study:`/`plan:`/`planned:` das tarefas ficam escondidas na Rotina. Dados de exemplo na conta matheusnoem.
