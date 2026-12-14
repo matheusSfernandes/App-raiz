@@ -83,7 +83,7 @@ function AppShell() {
   return (
     <div className="shell">
       <Sidebar open={drawerOpen} onClose={() => setDrawerOpen(false)} view={view} onNavigate={navigate} />
-      <div className="main">
+      <div className="main" data-view={view}>
         <div className="top">
           <div className="top-row">
             <button className="hamburger-btn" onClick={() => setDrawerOpen(true)} aria-label="Menu"><HamburgerIcon /></button>
