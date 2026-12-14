@@ -1183,7 +1183,7 @@ function IndexCard({ sessions, sets, plans }) {
           <circle className="ring-fill" cx="56" cy="56" r={r} fill="none" strokeWidth="9" strokeLinecap="round"
             strokeDasharray={circ} strokeDashoffset={circ * (1 - v / 100)} transform="rotate(-90 56 56)" />
           <text className="ring-pct" x="56" y="60" textAnchor="middle" fontSize="28">{idx.value === null ? '–' : idx.value}</text>
-          <text x="56" y="78" textAnchor="middle" fontSize="11" className="idx-of">de 100</text>
+          <text x="56" y="78" textAnchor="middle" fontSize="12" className="idx-of">de 100</text>
         </svg>
         <div className="idx-hero-text">
           {idx.value !== null && <span className="idx-pill">{idx.level.name}</span>}
@@ -1345,7 +1345,7 @@ function HistoryTab({ sessions, sets, plans, plannedDays, onChanged }) {
     onChanged();
   }
 
-  if (!sessions.length) return <div className="empty">Nenhum treino concluído ainda.</div>;
+  if (!sessions.length) return <div className="empty">Nenhum treino concluído ainda. O primeiro é o que conta.</div>;
 
   const best = points.length ? Math.max(...points.map(p => p.value)) : null;
   return (

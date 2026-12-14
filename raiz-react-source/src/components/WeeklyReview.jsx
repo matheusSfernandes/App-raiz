@@ -77,7 +77,7 @@ export default function WeeklyReview() {
     </div>
   );
 
-  if (isFuture) return <>{nav}<div className="empty">Essa semana ainda não começou.</div></>;
+  if (isFuture) return <>{nav}<div className="empty">Essa semana ainda não começou. Volte quando ela chegar.</div></>;
   if (!data) return <>{nav}<div className="loading-state" style={{ padding: 40 }}><div className="spinner" /></div></>;
 
   const hab = habitSummary(habits, data.logs, start, lastKey);

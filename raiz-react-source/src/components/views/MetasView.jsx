@@ -163,7 +163,7 @@ function GoalCard({ goal, open, onToggleOpen, onChanged, onEdit, board }) {
           <span className="goal-title">{goal.title}</span>
           <span className="goal-pct">{pct}%</span>
         </div>
-        <div className="mini-track"><div className="mini-fill" style={{ width: `${pct}%`, background: finished ? 'var(--accent)' : color }} /></div>
+        <div className="mini-track"><div className="mini-fill" style={{ width: `${pct}%`, background: 'var(--accent)' }} /></div>
         <div className="goal-meta">
           <span className="area-dot" style={{ background: color }} />{goal.category}
           <span>· {goal.metric ? (autoText || 'meta de treino') : total ? `${done} de ${total} etapas` : 'sem etapas'}</span>
@@ -271,7 +271,7 @@ export default function MetasView() {
       ) : (
         <>
           {active.length === 0 && !formOpen && (
-            <div className="empty">Uma meta grande fica mais fácil em etapas pequenas. Crie a primeira e divida em passos.</div>
+            <div className="empty">Nenhuma meta ainda. Escolha uma coisa de cada vez e divida em passos pequenos.</div>
           )}
           {active.map(g => card(g))}
 
