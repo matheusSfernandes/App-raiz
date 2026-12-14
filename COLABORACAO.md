@@ -41,7 +41,7 @@ Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABOR
 ## Em andamento
 | Quem | Ramo | Arquivos | Desde |
 |---|---|---|---|
-| Kafka | kafka/visual-geral-apple | raiz-react-source/src/index.css, raiz-react-source/src/App.jsx, componentes e views (Inicio, Areas, Study, Metas, Habitos, Rotina, Financas, Historico, Treino, DayTimeline, WeeklyReview), COLABORACAO.md | 14/12 |
+| Kafka | kafka/visual-geral-apple | raiz-react-source/src/index.css, raiz-react-source/src/App.jsx, componentes e views (Inicio, Areas, Study, Metas, Habitos, Rotina, Financas, Historico, Treino, DayTimeline, WeeklyReview, QuitSection), COLABORACAO.md | 14/12 |
 
 ## Diário
 Formato: `### DD/MM · Quem · ramo`, 2 a 3 linhas.

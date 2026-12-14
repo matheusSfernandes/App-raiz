@@ -117,7 +117,7 @@ function QuitCard({ habit, events, reload }) {
 
       <div className="quit-remove">
         {removing ? (
-          <>Remover "{habit.name}" e o histórico? <button type="button" className="link-btn" onClick={remove}>Sim</button> · <button type="button" className="link-btn" onClick={() => setRemoving(false)}>Não</button></>
+          <>Remover "{habit.name}" e o histórico? <button type="button" className="link-btn" onClick={remove}>Sim</button><button type="button" className="link-btn neutral" onClick={() => setRemoving(false)}>Não</button></>
         ) : <button type="button" className="link-btn" onClick={() => setRemoving(true)}>Remover</button>}
       </div>
     </div>

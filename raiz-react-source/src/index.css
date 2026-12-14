@@ -1659,7 +1659,7 @@ a.setting-row { text-decoration: none; color: inherit; }
   border-radius: 0; box-shadow: none; margin-bottom: 0; padding-left: 2px; padding-right: 2px;
 }
 .goal-col .goal-item { border-bottom: 1px solid var(--line); }
-.goals-home, .week-summary-card, .journal-card, .day-tl-card, .areas-card,
+.goals-home, .week-summary-card, .journal-card, .areas-card,
 .fin-card, .tx-list, .wk-list, .study-week, .card-block, .fin-proj,
 .budget-card, .rev-card, .quit-card, .wg-card, .goal-card, .subj-card, .wk-summary {
   background: transparent; border: none; border-bottom: 1px solid var(--line);
@@ -1685,5 +1685,26 @@ a.setting-row { text-decoration: none; color: inherit; }
 .sprout { flex-shrink: 0; align-self: center; }
 .today-card { gap: 14px; }
 @media (prefers-reduced-motion: no-preference) {
-  .sprout path, .sprout ellipse, .sprout circle { transition: opacity .4s ease; }
+  .sprout path { transition: opacity .4s ease; }
+}
+/* Seu dia volta a ser cartão com fundo de superfície, como antes do item 3:
+   na lista sem fundo os horários ficavam flutuando. Só esta seção. */
+.day-tl-card {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 14px 16px;
+}
+/* Botão destrutivo com cara de botão, não de link de texto:
+   buttons.md, Best practices; accessibility.md, alvo de toque de 44px. */
+.quit-remove .link-btn, .link-btn.danger, .link-btn.danger-link, .link-btn.danger-text {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0 16px; border-radius: var(--radius-sm);
+  border: 1px solid var(--danger); background: var(--danger-soft);
+  color: var(--danger); font-weight: 600; text-decoration: none;
+}
+.quit-remove .link-btn:active, .link-btn.danger:active,
+.link-btn.danger-link:active, .link-btn.danger-text:active { filter: brightness(0.96); }
+.quit-remove { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.quit-remove .link-btn.neutral {
+  border-color: var(--line); background: var(--surface); color: var(--ink-soft);
 }
