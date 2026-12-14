@@ -32,11 +32,13 @@ Matheus usa mais de uma IA no mesmo repositório. Uma não lê a memória da out
 - **Visual (14/12, Kafka, PRs #41 e #42 mergeadas):** revisão com a skill de terceiro apple-design-skill (dickwu, não oficial da Apple; guia em texto, instalar não é necessário para o Kafka aplicar), diagnóstico com itens 1 a 7 salvo no workspace do Kafka. PR #41 (merge 980a94e): contraste de texto acima de 4,5:1 e fim da grade de estatísticas repetida na Início. PR #42 (merge c70c1b8): itens 3 a 7 no app geral, lista com divisória nas seções secundárias, escala de letra curta com corpo maior, cor de área só no pontinho, textos vazios com voz própria e broto como elemento de assinatura. Decisões do Matheus, não desfazer: nada de arredondamento grande, cantos 14/10px, PR #40 (piloto estilo Muse) descartado e não aplicar; broto minimalista só de traço verde, sem flor e sem arte colorida infantil; botão destrutivo com cara de botão, não link de texto; seção "Seu dia" mantém fundo branco de cartão; fonte continua Inter por enquanto.
 - **API do Raiz v2 (11/12, Kafka, PR #38 mergeada; no ar, função versão 3):** Seu dia completo (tarefas, hábitos, estudos, treino com exercícios, compromissos e metas com data) e novos endpoints GET /v1/habits, POST /v1/habits/:id/done, POST /v1/habits/:id/progress, GET /v1/goals e GET /v1/study, no mesmo `supabase/functions/raiz-api/index.ts`; contrato em `docs/API.md`. Sequência de hábito recalculada dentro da função, com a mesma regra do front-end. Sem mudança de banco na v2 e sem chave nova: a chave kafka continua valendo.
 
-- **Refinamento visual, lote 1 (ChatGPT, ramo `chatgpt/refinamento-visual`, ainda fora da main):** CSS atualizado com paleta, contraste do calendário, botões, foco visível, tamanhos e espaçamentos. Prévia e testes visuais pendentes; não mergear sem aprovação.
+- **Refinamento visual, lote 1 (ChatGPT, ramo `chatgpt/refinamento-visual`, ainda fora da main):** CSS atualizado com paleta, contraste do calendário, botões, foco visível, tamanhos e espaçamentos. Lote 1 aprovado por Matheus. Não mergear sem aprovação.
+
+- **Refinamento visual, lote 2 (ChatGPT, mesmo ramo):** largura por módulo, grades semanais e quadro de metas adaptáveis, calendário limitado e gráfico de estudos ampliado. `src/App.jsx` recebe somente atributo data-view; estilos em `src/index.css`. Build e prévia não verificados.
 
 ## Retomada (para qualquer IA continuar)
 Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABORACAO.md no repositório matheusSfernandes/App-raiz, siga o Estado atual e a seção Retomada. Não trabalhe na main."*
-- **Refinamento visual:** validar a prévia do lote 1 em desktop e celular, temas claro e escuro. Sem alterações de dados ou lógica. Foco preso em modal, rótulos e layout por módulo ficam para lotes posteriores.
+- **Refinamento visual:** validar a prévia do lote 2 em desktop e celular, temas claro e escuro. Sem alterações de dados ou lógica. Foco preso em modal e rótulos ficam para lote 3.
 - **Próximo passo:** corrigir, se Matheus quiser, as figuras do Lote B acima (conferir uma a uma, ramo próprio, prévia). Senão, Matheus decide o próximo assunto (checklist do Raiz; Etapa 7, preparar para vender).
 - **API do Raiz v2:** no ar. Falta só o teste ponta a ponta com a chave (dia, hábitos, progresso, metas, estudos, criar e concluir tarefa), por quem alcançar o host do Supabase; depois apagar a tarefa de teste e desmarcar o hábito de teste pelo app.
 - **Quem não tem o Claude:** pode gerar figuras e conferir pelo prompt acima; mudanças no banco (Supabase) qualquer IA aplica se Matheus autorizar, e registra no Diário.
@@ -45,7 +47,6 @@ Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABOR
 ## Em andamento
 | Quem | Ramo | Arquivos | Desde |
 |---|---|---|---|
-| ChatGPT | chatgpt/refinamento-visual | raiz-react-source/src/index.css, raiz-react-source/src/App.jsx, COLABORACAO.md | 14/12/2026 |
 
 ## Diário
 Formato: `### DD/MM · Quem · ramo`, 2 a 3 linhas.
