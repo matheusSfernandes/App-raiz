@@ -11,7 +11,7 @@
   --line: #E4E4DF;
   --accent: #16803D;
   --accent-hover: #116530;
-  --accent-soft: #E8F5EB;
+  --accent-soft: #EDF8EF;
   --accent-ink: #FFFFFF;
   --danger: #C0452F;
   --danger-soft: rgba(192,69,47,0.10);
@@ -1727,9 +1727,11 @@ a.setting-row { text-decoration: none; color: inherit; }
 .btn { min-height: var(--touch-target); font-size: 15px; }
 .btn.ghost { border-color: var(--control-line); color: var(--ink); }
 .btn.danger-btn { color: var(--surface); }
+.quit-remove .link-btn, .link-btn.danger, .link-btn.danger-link, .link-btn.danger-text { color: var(--danger); }
+.quit-remove .link-btn.neutral { color: var(--ink-soft); }
 .add-toggle {
   min-height: var(--touch-target); border: 1px solid var(--accent);
-  background: var(--accent-soft); color: var(--accent); font-weight: 600;
+  background: var(--surface); color: var(--accent); font-weight: 600;
   border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4);
 }
 .add-toggle:hover { background: var(--accent); color: var(--accent-ink); }
