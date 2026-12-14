@@ -45,7 +45,7 @@ Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABOR
 ## Em andamento
 | Quem | Ramo | Arquivos | Desde |
 |---|---|---|---|
-| ChatGPT | chatgpt/refinamento-visual | raiz-react-source/src/index.css, COLABORACAO.md | 14/12/2026 |
+| ChatGPT | chatgpt/refinamento-visual | raiz-react-source/src/index.css, raiz-react-source/src/App.jsx, COLABORACAO.md | 14/12/2026 |
 
 ## Diário
 Formato: `### DD/MM · Quem · ramo`, 2 a 3 linhas.
