@@ -129,19 +129,23 @@ export default function HistoricoView({ initialTab }) {
     const key = dateToKey(date);
     const isFuture = key > todayK;
     const info = dayData[key];
+    const progress = isFuture ? 'dia futuro' : !info ? 'carregando' : info.total
+      ? `${info.done} de ${info.total} concluídos` : 'sem atividades';
     const classes = ['cal-day'];
     if (isFuture) classes.push('future');
     else classes.push(heatClass(info ? info.pct : null));
     if (key === todayK) classes.push('today');
     if (key === selectedKey) classes.push('selected');
     cells.push(
-      <div key={key} className={classes.join(' ')} onClick={() => !isFuture && selectDay(key)}>{d}</div>
+      <button key={key} type="button" className={classes.join(' ')} disabled={isFuture}
+        aria-current={key === todayK ? 'date' : undefined} aria-pressed={key === selectedKey}
+        aria-label={`${date.toLocaleDateString('pt-BR', { dateStyle: 'full' })}, ${progress}`}
+        onClick={() => selectDay(key)}>{d}</button>
     );
   }
 
   return (
     <div className="view active">
-      <div className="section-title">Histórico</div>
       <div className="segmented">
         <button className={`seg-btn ${tab === 'calendario' ? 'active' : ''}`} onClick={() => setTab('calendario')}>Calendário</button>
         <button className={`seg-btn ${tab === 'diario' ? 'active' : ''}`} onClick={() => setTab('diario')}>Diário</button>
@@ -150,9 +154,9 @@ export default function HistoricoView({ initialTab }) {
       {tab === 'revisao' && <WeeklyReview />}
       {tab !== 'revisao' && <>
       <div className="calendar-nav">
-        <button className="cal-arrow" onClick={() => setCalendarDate(d => new Date(d.getFullYear(), d.getMonth() - 1, 1))}>‹</button>
+        <button className="cal-arrow" aria-label="Mês anterior" onClick={() => setCalendarDate(d => new Date(d.getFullYear(), d.getMonth() - 1, 1))}>‹</button>
         <div className="cal-month">{monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1)}</div>
-        <button className="cal-arrow" onClick={() => setCalendarDate(d => new Date(d.getFullYear(), d.getMonth() + 1, 1))}>›</button>
+        <button className="cal-arrow" aria-label="Próximo mês" onClick={() => setCalendarDate(d => new Date(d.getFullYear(), d.getMonth() + 1, 1))}>›</button>
       </div>
       {tab === 'diario' ? <DiaryList calendarDate={calendarDate} onOpenDay={k => { setTab('calendario'); selectDay(k); }} /> : <>
       <div className="calendar-weekdays"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div>
@@ -169,16 +173,16 @@ export default function HistoricoView({ initialTab }) {
             {new Date(selectedKey + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}
           </div>
           <JournalCard dateKey={selectedKey} title="Humor e anotação do dia" />
-          <div className="notif-hint" style={{ marginTop: 4, marginBottom: 10 }}>Esqueceu de marcar? Toque no quadrado para registrar neste dia.</div>
           {(!dayDetail.habits.length && !dayDetail.tasks.length) ? (
             <div className="empty">Nada registrado nesse dia. Tudo bem, nem todo dia precisa de registro.</div>
           ) : (
             <>
+              <div className="notif-hint">Use o quadrado ao lado de cada atividade para marcar ou desmarcar a conclusão.</div>
               {dayDetail.habits.map(h => {
                 const done = dayDetail.loggedIds.includes(h.id);
                 return (
                   <div className={`row ${done ? 'done' : ''}`} key={h.id}>
-                    <button className={`check ${done ? 'checked' : ''}`} disabled={busy} aria-label={done ? 'Desmarcar' : 'Marcar como feito'}
+                    <button className={`check ${done ? 'checked' : ''}`} disabled={busy} aria-label={h.name} aria-pressed={done}
                       onClick={() => toggleDayHabit(h.id, !done)}><CheckIcon /></button>
                     <div className="row-body"><div className="title">{h.name}</div><div className="meta">Hábito{h.streak ? ` · sequência ${h.streak}` : ''}</div></div>
                   </div>
@@ -186,7 +190,7 @@ export default function HistoricoView({ initialTab }) {
               })}
               {dayDetail.tasks.map(t => (
                 <div className={`row ${t.done ? 'done' : ''}`} key={t.id}>
-                  <button className={`check ${t.done ? 'checked' : ''}`} disabled={busy} aria-label={t.done ? 'Desmarcar' : 'Marcar como feita'}
+                  <button className={`check ${t.done ? 'checked' : ''}`} disabled={busy} aria-label={t.title} aria-pressed={t.done}
                     onClick={() => toggleDayTask(t)}><CheckIcon /></button>
                   <div className="row-body"><div className="title">{t.title}</div><div className="meta">Tarefa</div></div>
                 </div>

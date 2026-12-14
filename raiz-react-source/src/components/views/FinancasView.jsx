@@ -62,28 +62,49 @@ function TxForm({ tx, defaultDate, onCancel }) {
 
   return (
     <div className="add-form open">
-      <input type="text" placeholder="Descrição" value={desc} onChange={e => setDesc(e.target.value)} />
+      <label className="field">
+        <span>Descrição</span>
+        <input type="text" value={desc} onChange={e => setDesc(e.target.value)} />
+      </label>
       <div className="two">
-        <input type="number" inputMode="decimal" placeholder="Valor (R$)" step="0.01" min="0" max={LIMITS.money} value={amount} onChange={e => setAmount(e.target.value)} />
-        <select value={type} onChange={e => { setType(e.target.value); setCategory(''); }}>
-          <option value="out">Saída</option>
-          <option value="in">Entrada</option>
-        </select>
+        <label className="field">
+          <span>Valor (R$)</span>
+          <input type="number" inputMode="decimal" step="0.01" min="0" max={LIMITS.money} value={amount} onChange={e => setAmount(e.target.value)} />
+        </label>
+        <label className="field">
+          <span>Tipo</span>
+          <select value={type} onChange={e => { setType(e.target.value); setCategory(''); }}>
+            <option value="out">Saída</option>
+            <option value="in">Entrada</option>
+          </select>
+        </label>
       </div>
       <div className="two">
-        <select value={category} onChange={e => setCategory(e.target.value)} aria-label="Categoria">
-          <option value="">Categoria…</option>
-          {catsFor(type).map(c => <option key={c} value={c}>{c}</option>)}
-        </select>
-        <input type="date" value={date} onChange={e => setDate(e.target.value)} aria-label="Data" />
+        <label className="field">
+          <span>Categoria</span>
+          <select value={category} onChange={e => setCategory(e.target.value)} aria-label="Categoria">
+            <option value="">Categoria…</option>
+            {catsFor(type).map(c => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </label>
+        <label className="field">
+          <span>Data</span>
+          <input type="date" value={date} onChange={e => setDate(e.target.value)} aria-label="Data" />
+        </label>
       </div>
       {type === 'out' && (
         <div className="two">
-          <select value={cardId} onChange={e => setCardId(e.target.value)} aria-label="Pago com">
-            <option value="">Pago na conta (Pix, débito, dinheiro)</option>
-            {myCards.map(c => <option key={c.id} value={c.id}>Cartão {c.name}</option>)}
-          </select>
-          {!tx && <input type="number" inputMode="numeric" min="1" max={CARD_LIMITS.maxInstallments} step="1" placeholder="Parcelas" value={inst} onChange={e => setInst(e.target.value)} aria-label="Número de parcelas" />}
+          <label className="field">
+            <span>Pago com</span>
+            <select value={cardId} onChange={e => setCardId(e.target.value)} aria-label="Pago com">
+              <option value="">Pago na conta (Pix, débito, dinheiro)</option>
+              {myCards.map(c => <option key={c.id} value={c.id}>Cartão {c.name}</option>)}
+            </select>
+          </label>
+          {!tx && <label className="field">
+            <span>Parcelas</span>
+            <input type="number" inputMode="numeric" min="1" max={CARD_LIMITS.maxInstallments} step="1" value={inst} onChange={e => setInst(e.target.value)} aria-label="Número de parcelas" />
+          </label>}
         </div>
       )}
       {!tx && type === 'out' && n > 1 && amt > 0 && (
@@ -129,20 +150,35 @@ function BillForm({ bill, onCancel }) {
 
   return (
     <div className="add-form open">
-      <input type="text" placeholder="Nome (ex: Aluguel, Internet, Salário)" value={desc} onChange={e => setDesc(e.target.value)} />
+      <label className="field">
+        <span>Nome</span>
+        <input type="text" placeholder="Ex.: Aluguel, Internet, Salário" value={desc} onChange={e => setDesc(e.target.value)} />
+      </label>
       <div className="two">
-        <input type="number" inputMode="decimal" placeholder="Valor (R$)" step="0.01" min="0" max={LIMITS.money} value={amount} onChange={e => setAmount(e.target.value)} />
-        <input type="number" inputMode="numeric" placeholder="Dia do mês" min="1" max="31" value={day} onChange={e => setDay(e.target.value)} />
+        <label className="field">
+          <span>Valor (R$)</span>
+          <input type="number" inputMode="decimal" step="0.01" min="0" max={LIMITS.money} value={amount} onChange={e => setAmount(e.target.value)} />
+        </label>
+        <label className="field">
+          <span>Dia do mês</span>
+          <input type="number" inputMode="numeric" min="1" max="31" value={day} onChange={e => setDay(e.target.value)} />
+        </label>
       </div>
       <div className="two">
-        <select value={type} onChange={e => { setType(e.target.value); setCategory(''); }}>
-          <option value="out">Conta a pagar</option>
-          <option value="in">Receita fixa</option>
-        </select>
-        <select value={category} onChange={e => setCategory(e.target.value)} aria-label="Categoria">
-          <option value="">Categoria…</option>
-          {catsFor(type).map(c => <option key={c} value={c}>{c}</option>)}
-        </select>
+        <label className="field">
+          <span>Tipo</span>
+          <select value={type} onChange={e => { setType(e.target.value); setCategory(''); }}>
+            <option value="out">Conta a pagar</option>
+            <option value="in">Receita fixa</option>
+          </select>
+        </label>
+        <label className="field">
+          <span>Categoria</span>
+          <select value={category} onChange={e => setCategory(e.target.value)} aria-label="Categoria">
+            <option value="">Categoria…</option>
+            {catsFor(type).map(c => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </label>
       </div>
       {hint && <div className="form-hint" role="alert">{hint}</div>}
       <div className="btn-row">
@@ -418,10 +454,19 @@ function CardForm({ card, onCancel }) {
   }
   return (
     <div className="add-form open">
-      <input type="text" maxLength={CARD_LIMITS.name} placeholder="Nome do cartão (ex: Nubank)" value={name} onChange={e => setName(e.target.value)} />
+      <label className="field">
+        <span>Nome do cartão</span>
+        <input type="text" maxLength={CARD_LIMITS.name} placeholder="Ex.: Nubank" value={name} onChange={e => setName(e.target.value)} />
+      </label>
       <div className="two">
-        <input type="number" inputMode="numeric" min="1" max="31" placeholder="Dia que fecha" value={closing} onChange={e => setClosing(e.target.value)} aria-label="Dia do fechamento" />
-        <input type="number" inputMode="numeric" min="1" max="31" placeholder="Dia que vence" value={due} onChange={e => setDue(e.target.value)} aria-label="Dia do vencimento" />
+        <label className="field">
+          <span>Dia de fechamento</span>
+          <input type="number" inputMode="numeric" min="1" max="31" value={closing} onChange={e => setClosing(e.target.value)} aria-label="Dia do fechamento" />
+        </label>
+        <label className="field">
+          <span>Dia de vencimento</span>
+          <input type="number" inputMode="numeric" min="1" max="31" value={due} onChange={e => setDue(e.target.value)} aria-label="Dia do vencimento" />
+        </label>
       </div>
       <div className="form-note">Compras feitas depois do dia de fechamento entram na fatura do mês seguinte.</div>
       {tried && missing && <div className="form-hint" role="alert">{missing}</div>}

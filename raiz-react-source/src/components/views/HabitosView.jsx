@@ -57,12 +57,18 @@ function HabitForm({ editing, onCancel }) {
 
   return (
     <div className="add-form open">
-      <input type="text" placeholder="Nome do hábito (ex: Beber água)" value={name} onChange={e => setName(e.target.value)} />
+      <label className="field">
+        <span>Nome do hábito</span>
+        <input type="text" placeholder="Ex.: Beber água" value={name} onChange={e => setName(e.target.value)} />
+      </label>
       <div className="form-label">Horário do lembrete</div>
       <TimeInput value={time} onChange={setTime} label="Horário do lembrete" />
-      <select value={category} onChange={e => setCategory(e.target.value)}>
-        {CATEGORIES.map(c => <option key={c}>{c}</option>)}
-      </select>
+      <label className="field">
+        <span>Área</span>
+        <select value={category} onChange={e => setCategory(e.target.value)}>
+          {CATEGORIES.map(c => <option key={c}>{c}</option>)}
+        </select>
+      </label>
 
       <div className="form-label">Como medir</div>
       <div className="segmented">
@@ -71,8 +77,14 @@ function HabitForm({ editing, onCancel }) {
       </div>
       {kind === 'amount' && (
         <div className="two">
-          <input type="number" inputMode="decimal" placeholder="Meta (ex: 2000)" min="0" max={LIMITS.habitTarget} value={target} onChange={e => setTarget(e.target.value)} />
-          <input type="text" placeholder="Unidade (ex: ml, páginas)" value={unit} onChange={e => setUnit(e.target.value)} />
+          <label className="field">
+            <span>Meta</span>
+            <input type="number" inputMode="decimal" placeholder="Ex.: 2000" min="0" max={LIMITS.habitTarget} value={target} onChange={e => setTarget(e.target.value)} />
+          </label>
+          <label className="field">
+            <span>Unidade</span>
+            <input type="text" placeholder="Ex.: ml, páginas" value={unit} onChange={e => setUnit(e.target.value)} />
+          </label>
         </div>
       )}
 
@@ -90,9 +102,12 @@ function HabitForm({ editing, onCancel }) {
       ) : (
         <>
         <div className="notif-hint" style={{ marginBottom: 6 }}>Aparece todo dia até você bater a meta da semana.</div>
-        <select value={weekly} onChange={e => setWeekly(e.target.value)}>
-          {[1, 2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n} {n === 1 ? 'vez' : 'vezes'} por semana</option>)}
-        </select>
+        <label className="field">
+          <span>Frequência semanal</span>
+          <select value={weekly} onChange={e => setWeekly(e.target.value)}>
+            {[1, 2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n} {n === 1 ? 'vez' : 'vezes'} por semana</option>)}
+          </select>
+        </label>
         </>
       )}
 
@@ -151,7 +166,10 @@ function ProgressPanel({ habit, onClose }) {
         <button key={s} disabled={busy} onClick={e => add(s, e)}>+{formatAmount(s, habit.unit)}</button>
       ))}
       <div className="progress-custom">
-        <input type="number" inputMode="decimal" placeholder="Outro valor" max={LIMITS.habitTarget} value={custom} onChange={e => setCustom(e.target.value)} />
+        <label className="field">
+          <span>Outro valor</span>
+          <input type="number" inputMode="decimal" max={LIMITS.habitTarget} value={custom} onChange={e => setCustom(e.target.value)} />
+        </label>
         <button disabled={busy} onClick={e => add(parseFloat(String(custom).replace(',', '.')), e)}>Somar</button>
         <button disabled={busy || !habit.progress_today} onClick={e => add(-Number(habit.progress_today), e)}>Zerar</button>
       </div>
@@ -189,12 +207,12 @@ function HabitRow({ habit, onEdit, onOpen }) {
       <div className={`row ${done ? 'done' : ''} ${!scheduledToday ? 'off' : ''}`}>
         {numeric ? (
           <button className={`amount-btn ${done ? 'full' : ''}`} disabled={!scheduledToday} onClick={handleToggle}
-            aria-label="Registrar quantidade" style={{ '--pct': `${pct * 360}deg` }}>
+            aria-label={`Registrar quantidade: ${habit.name}`} style={{ '--pct': `${pct * 360}deg` }}>
             {done ? <CheckIcon /> : '+'}
           </button>
         ) : (
           <button className={`check ${done ? 'checked' : ''}`} disabled={!scheduledToday}
-            aria-label={done ? 'Desmarcar' : 'Concluir'} onClick={handleToggle}><CheckIcon /></button>
+            aria-label={`Concluir hábito: ${habit.name}`} aria-pressed={done} onClick={handleToggle}><CheckIcon /></button>
         )}
         <button className="row-body row-link" onClick={() => onOpen(habit)}>
           <div className="title"><span className="category-tag">{habit.category || 'Geral'}</span>{habit.name}</div>
@@ -379,7 +397,7 @@ export default function HabitosView({ startNew = false }) {
       ) : (
         <>
           {habits.map(h => <HabitRow key={h.id} habit={h} onEdit={openEdit} onOpen={x => setOpenId(x.id)} />)}
-          <div className="notif-hint" style={{ marginTop: 6 }}>Toque no nome de um hábito para ver a evolução dele.</div>
+          <div className="notif-hint" style={{ marginTop: 6 }}>Selecione o nome de um hábito para ver a evolução dele.</div>
         </>
       )}
       <QuitSection />

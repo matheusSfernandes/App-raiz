@@ -26,7 +26,10 @@ function QuitForm({ onCancel, onSaved }) {
 
   return (
     <div className="quit-form">
-      <input type="text" maxLength={QUIT_LIMITS.name} placeholder="O que você quer largar? (ex.: refrigerante)" value={name} onChange={e => setName(e.target.value)} />
+      <label className="field">
+        <span>Hábito a largar</span>
+        <input type="text" maxLength={QUIT_LIMITS.name} placeholder="Ex.: refrigerante" value={name} onChange={e => setName(e.target.value)} />
+      </label>
       <div className="quit-modes" role="radiogroup" aria-label="Tipo">
         <button type="button" role="radio" aria-checked={mode === 'stop'} className={mode === 'stop' ? 'on' : ''} onClick={() => setMode('stop')}>Parar de vez</button>
         <button type="button" role="radio" aria-checked={mode === 'reduce'} className={mode === 'reduce' ? 'on' : ''} onClick={() => setMode('reduce')}>Reduzir</button>
@@ -105,7 +108,10 @@ function QuitCard({ habit, events, reload }) {
       ) : slipOpen ? (
         <div className="quit-slip">
           <div className="quit-slip-msg">Tudo bem, acontece. A contagem recomeça hoje e a sua maior marca fica guardada.</div>
-          <input type="text" maxLength={QUIT_LIMITS.note} placeholder="O que aconteceu? (opcional)" value={note} onChange={e => setNote(e.target.value)} />
+          <label className="field">
+            <span>O que aconteceu? (opcional)</span>
+            <input type="text" maxLength={QUIT_LIMITS.note} value={note} onChange={e => setNote(e.target.value)} />
+          </label>
           <div className="btn-row">
             <button type="button" className="btn ghost" onClick={() => setSlipOpen(false)}>Cancelar</button>
             <button type="button" className="btn" disabled={busy} onClick={registerSlip}>Registrar e recomeçar</button>

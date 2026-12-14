@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { findExercise, GROUP_FIG } from '../../lib/exercises';
 
 // Figuras dos exercícios (geradas no ChatGPT, 07/12/2026), em public/exercicios/:
@@ -20,24 +20,39 @@ export default function ExerciseFigure({ fig, size = 'p', className = '', label 
 
 // Ficha do exercício: figura grande, grupo, equipamento e dicas.
 // No celular: trava a tela de fundo, fecha no X, tocando fora ou arrastando para baixo.
-export function ExerciseSheet({ name, onClose }) {
+export function ExerciseSheet({ name, trigger, onClose }) {
   const ex = findExercise(name);
   const sheetRef = useRef(null);
   const drag = useRef(null);
   const [dy, setDy] = useState(0);
 
+  const close = useEffectEvent(onClose);
   useEffect(() => {
-    const onKey = e => { if (e.key === 'Escape') onClose(); };
+    const sheet = sheetRef.current;
+    const onKey = e => {
+      if (e.key === 'Escape') close();
+      if (e.key !== 'Tab') return;
+      // Os dois botões de fechar delimitam a navegação da ficha.
+      const buttons = sheet.querySelectorAll('button:enabled');
+      const first = buttons[0];
+      const last = buttons[buttons.length - 1];
+      if (!sheet.contains(document.activeElement) || document.activeElement === (e.shiftKey ? first : last)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      }
+    };
     window.addEventListener('keydown', onKey);
     const y = window.scrollY || window.pageYOffset || 0;
     const body = document.body;
     const wasLocked = body.classList.contains('drawer-locked');
     if (!wasLocked) { body.classList.add('drawer-locked'); body.style.top = `-${y}px`; }
+    sheet.querySelector('.sheet-close').focus({ preventScroll: true });
     return () => {
       window.removeEventListener('keydown', onKey);
       if (!wasLocked) { body.classList.remove('drawer-locked'); body.style.top = ''; window.scrollTo(0, y); }
+      trigger?.focus({ preventScroll: true });
     };
-  }, [onClose]);
+  }, [trigger]);
 
   function onTouchStart(e) {
     // Só arrasta para fechar quando a ficha está no topo da rolagem

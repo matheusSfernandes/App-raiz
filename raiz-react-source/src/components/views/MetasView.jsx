@@ -54,25 +54,39 @@ export function GoalForm({ editing, onCancel, onSaved, workoutOnly = false, exer
       {!workoutOnly && (
         <div className="segmented goal-kind">
           <button type="button" className={`seg-btn ${!isWorkout ? 'active' : ''}`} onClick={() => setKind('etapas')}>Por etapas</button>
-          <button type="button" className={`seg-btn ${isWorkout ? 'active' : ''}`} onClick={() => { setKind('treino'); if (!editing && category === 'Geral') setCategory('Saúde'); }}>Treino automática</button>
+          <button type="button" className={`seg-btn ${isWorkout ? 'active' : ''}`} onClick={() => { setKind('treino'); if (!editing && category === 'Geral') setCategory('Saúde'); }}>Meta automática de treino</button>
         </div>
       )}
       {isWorkout && <WorkoutGoalFields value={wg} onChange={setWg} exerciseNames={exerciseNames} />}
-      <input type="text" placeholder={isWorkout ? (autoTitle && !problem ? `Nome (opcional): ${autoTitle}` : 'Nome da meta (opcional)') : 'Qual é a meta?'} value={title} maxLength={120} onChange={e => setTitle(e.target.value)} />
-      <input type="text" placeholder="Por que ela importa (opcional)" value={notes} maxLength={200} onChange={e => setNotes(e.target.value)} />
-      <select value={category} onChange={e => setCategory(e.target.value)}>
-        {CATEGORIES.map(c => <option key={c} value={c}>{c === 'Geral' ? 'Área: Geral' : c}</option>)}
-      </select>
+      <label className="field">
+        <span>{isWorkout ? 'Nome da meta (opcional)' : 'Nome da meta'}</span>
+        <input type="text" placeholder={isWorkout ? (autoTitle && !problem ? `Nome (opcional): ${autoTitle}` : 'Nome da meta (opcional)') : 'Qual é a meta?'} value={title} maxLength={120} onChange={e => setTitle(e.target.value)} />
+      </label>
+      <label className="field">
+        <span>Motivação (opcional)</span>
+        <input type="text" placeholder="Por que ela importa (opcional)" value={notes} maxLength={200} onChange={e => setNotes(e.target.value)} />
+      </label>
+      <label className="field">
+        <span>Área</span>
+        <select value={category} onChange={e => setCategory(e.target.value)}>
+          {CATEGORIES.map(c => <option key={c} value={c}>{c === 'Geral' ? 'Área: Geral' : c}</option>)}
+        </select>
+      </label>
       <label className="flag-check">
         <input type="checkbox" checked={hasDate} onChange={e => setHasDate(e.target.checked)} />
         <span>Tem prazo</span>
       </label>
-      {hasDate && <div className="two"><input type="date" value={date} onChange={e => setDate(e.target.value)} /></div>}
+      {hasDate && <div className="two"><label className="field">
+        <span>Prazo</span>
+        <input type="date" value={date} onChange={e => setDate(e.target.value)} />
+      </label></div>}
       {!editing && !isWorkout && (
         <>
-          <div className="form-label">Etapas (uma por linha, pode deixar para depois)</div>
-          <textarea className="goal-steps-input" rows={4} placeholder={'Ex:\nPesquisar cursos\nFazer a matrícula\nConcluir o módulo 1'}
-            value={stepsText} onChange={e => setStepsText(e.target.value)} />
+          <label className="field">
+            <span>Etapas (uma por linha, opcional)</span>
+            <textarea className="goal-steps-input" rows={4} placeholder={'Ex:\nPesquisar cursos\nFazer a matrícula\nConcluir o módulo 1'}
+              value={stepsText} onChange={e => setStepsText(e.target.value)} />
+          </label>
         </>
       )}
       {tried && (problem || !finalTitle) && <div className="form-hint" role="alert">{problem || 'Dê um nome à meta.'}</div>}
@@ -185,8 +199,11 @@ function GoalCard({ goal, open, onToggleOpen, onChanged, onEdit, board }) {
             </div>
           ))}
           {!goal.metric && <div className="goal-add-step">
-            <input type="text" placeholder="Nova etapa" value={newStep} maxLength={120}
-              onChange={e => setNewStep(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') addStep(); }} />
+            <label className="field">
+              <span>Nova etapa</span>
+              <input type="text" value={newStep} maxLength={120}
+                onChange={e => setNewStep(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') addStep(); }} />
+            </label>
             <button className="btn" onClick={addStep} disabled={!newStep.trim()} aria-label="Adicionar etapa">{board ? '+' : 'Adicionar'}</button>
           </div>}
           {board && targets.length > 0 && (
@@ -243,7 +260,7 @@ export default function MetasView() {
 
   return (
     <div className="view active">
-      <div className="section-title">Metas <span className="count">{active.length} em aberto</span></div>
+      <div className="section-title"><span className="count">{active.length} {active.length === 1 ? 'meta' : 'metas'} em aberto</span></div>
 
       <div className="segmented">
         <button className={`seg-btn ${view === 'list' ? 'active' : ''}`} onClick={() => chooseView('list')}>Lista</button>

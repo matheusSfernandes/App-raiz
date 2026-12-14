@@ -59,7 +59,10 @@ export default function WorkoutGoalFields({ value, onChange, exerciseNames = [] 
       )}
       {value.metric === 'carga' && (
         <>
-          <input type="text" list="wg-exercises" placeholder="Exercício (ex: Supino reto)" aria-label="Exercício" value={value.exercise} onChange={e => set({ exercise: e.target.value })} />
+          <label className="field">
+            <span>Exercício</span>
+            <input type="text" list="wg-exercises" placeholder="Ex.: Supino reto" aria-label="Exercício" value={value.exercise} onChange={e => set({ exercise: e.target.value })} />
+          </label>
           <datalist id="wg-exercises">{names.map(n => <option key={n} value={n} />)}</datalist>
           <div className="wg-line">
             <span>Chegar a</span>

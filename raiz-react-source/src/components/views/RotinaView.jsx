@@ -83,34 +83,48 @@ function TaskForm({ editing, defaultDate, defaultHorizon, noDateMode, onCancel, 
 
   return (
     <div className="add-form open">
-      <input type="text" placeholder="Título" value={title} onChange={e => setTitle(e.target.value)} />
-      {!marker && <input type="text" placeholder="Notas (opcional)" value={notes} onChange={e => setNotes(e.target.value)} />}
+      <label className="field">
+        <span>Título</span>
+        <input type="text" value={title} onChange={e => setTitle(e.target.value)} />
+      </label>
+      {!marker && <label className="field">
+        <span>Notas (opcional)</span>
+        <input type="text" value={notes} onChange={e => setNotes(e.target.value)} />
+      </label>}
       <label className="flag-check">
         <input type="checkbox" checked={hasDate} onChange={e => setHasDate(e.target.checked)} />
         <span>Tem data definida</span>
       </label>
       {!hasDate && (
         <>
-          <div className="form-label">Lista</div>
-          <select value={horizon} onChange={e => setHorizon(e.target.value)}>
-            {HORIZONS.map(h => <option key={h.key} value={h.key}>{h.label}</option>)}
-          </select>
+          <label className="field">
+            <span>Lista</span>
+            <select value={horizon} onChange={e => setHorizon(e.target.value)}>
+              {HORIZONS.map(h => <option key={h.key} value={h.key}>{h.label}</option>)}
+            </select>
+          </label>
         </>
       )}
       {hasDate && (
         <>
-          <div className="two"><input type="date" value={date} onChange={e => setDate(e.target.value)} /></div>
+          <div className="two"><label className="field">
+            <span>Data</span>
+            <input type="date" value={date} onChange={e => setDate(e.target.value)} />
+          </label></div>
           <div className="form-label">Início</div>
           <TimeInput value={start} onChange={setStart} label="Início" />
           <div className="form-label">Fim (opcional)</div>
           <TimeInput value={end} onChange={setEnd} label="Fim" />
           {!editing && (
-            <select value={repeat} onChange={e => setRepeat(e.target.value)}>
-              <option value="none">Não repete</option>
-              <option value="daily">Repete todo dia</option>
-              <option value="weekly">Repete em dias da semana</option>
-              <option value="monthly">Repete todo mês (dia {Number((date || todayKey()).slice(8, 10))})</option>
-            </select>
+            <label className="field">
+              <span>Repetição</span>
+              <select value={repeat} onChange={e => setRepeat(e.target.value)}>
+                <option value="none">Não repete</option>
+                <option value="daily">Repete todo dia</option>
+                <option value="weekly">Repete em dias da semana</option>
+                <option value="monthly">Repete todo mês (dia {Number((date || todayKey()).slice(8, 10))})</option>
+              </select>
+            </label>
           )}
           {!editing && repeat === 'weekly' && (
             <div className="day-picker" role="group" aria-label="Dias da semana">
@@ -123,15 +137,21 @@ function TaskForm({ editing, defaultDate, defaultHorizon, noDateMode, onCancel, 
           )}
         </>
       )}
-      <select value={category} onChange={e => setCategory(e.target.value)}>
-        {CATEGORIES.map(c => <option key={c}>{c}</option>)}
-      </select>
-      <select value={priority} onChange={e => setPriority(e.target.value)}>
-        <option value="none">Sem prioridade</option>
-        <option value="alta">Prioridade alta</option>
-        <option value="media">Prioridade média</option>
-        <option value="baixa">Prioridade baixa</option>
-      </select>
+      <label className="field">
+        <span>Área</span>
+        <select value={category} onChange={e => setCategory(e.target.value)}>
+          {CATEGORIES.map(c => <option key={c}>{c}</option>)}
+        </select>
+      </label>
+      <label className="field">
+        <span>Prioridade</span>
+        <select value={priority} onChange={e => setPriority(e.target.value)}>
+          <option value="none">Sem prioridade</option>
+          <option value="alta">Prioridade alta</option>
+          <option value="media">Prioridade média</option>
+          <option value="baixa">Prioridade baixa</option>
+        </select>
+      </label>
       <label className="flag-check">
         <input type="checkbox" checked={flagged} onChange={e => setFlagged(e.target.checked)} />
         <span>Fixar esta tarefa</span>
@@ -175,15 +195,18 @@ function SubtaskPanel({ task, subs, onChanged }) {
       <div className="subtask-list">
         {subs.map(s => (
           <div key={s.id} className={`subtask-row ${s.done ? 'done' : ''}`}>
-            <button className={`check small ${s.done ? 'checked' : ''}`} onClick={() => toggle(s)}><CheckIcon /></button>
+            <button className={`check small ${s.done ? 'checked' : ''}`} aria-label={`Concluir subtarefa: ${s.title}`} aria-pressed={s.done} onClick={() => toggle(s)}><CheckIcon /></button>
             <span className="subtask-title">{s.title}</span>
             <button className="del-btn" aria-label="Apagar subtarefa" onClick={() => remove(s.id)}><TrashIcon /></button>
           </div>
         ))}
         <div className="subtask-add">
-          <input type="text" placeholder="+ Adicionar subtarefa" value={newTitle}
-            onChange={e => setNewTitle(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && handleAdd()} />
+          <label className="field">
+            <span>Nova subtarefa</span>
+            <input type="text" value={newTitle}
+              onChange={e => setNewTitle(e.target.value)}
+              onKeyDown={e => e.key === 'Enter' && handleAdd()} />
+          </label>
           <button type="button" className="subtask-save-btn" onClick={handleAdd} disabled={adding}>{adding ? 'Salvando…' : 'Salvar'}</button>
         </div>
       </div>
@@ -204,7 +227,10 @@ function MovePanel({ task, allowLists, onToDate, onToList, onCancel }) {
         ))}
       </div>
       <div className="reschedule-row">
-        <input type="date" value={date} onChange={e => setDate(e.target.value)} aria-label="Outra data" />
+        <label className="field">
+          <span>Outra data</span>
+          <input type="date" value={date} onChange={e => setDate(e.target.value)} aria-label="Outra data" />
+        </label>
         <button className="subtask-save-btn" onClick={() => onToDate(date)}>Mover</button>
         <button className="del-btn" aria-label="Cancelar" onClick={onCancel}>×</button>
       </div>
@@ -249,7 +275,7 @@ function TaskRow({ task, subs, rule, showReschedule, showListTag, onEdit, onChan
   return (
     <>
       <div className={`row ${task.done ? 'done' : ''}`}>
-        <button className={`check ${task.done ? 'checked' : ''}`} onClick={handleToggle}><CheckIcon /></button>
+        <button className={`check ${task.done ? 'checked' : ''}`} aria-label={`Concluir tarefa: ${task.title}`} aria-pressed={task.done} onClick={handleToggle}><CheckIcon /></button>
         <div className="row-body">
           <div className="title">
             {task.flagged && <span className="flag-mark"><FlagIcon /></span>}
@@ -481,12 +507,12 @@ export default function RotinaView({ startNew = false, onNavigate }) {
       <>
       {!noDateMode && (
         <div className="day-nav">
-          <button className="cal-arrow" onClick={() => changeDay(-1)}>‹</button>
+          <button className="cal-arrow" aria-label="Dia anterior" onClick={() => changeDay(-1)}>‹</button>
           <div className="day-nav-label">
             {formatDateLabel(viewedDate)}
             {!isToday && <button className="day-nav-today" onClick={goToday}>Hoje</button>}
           </div>
-          <button className="cal-arrow" onClick={() => changeDay(1)}>›</button>
+          <button className="cal-arrow" aria-label="Próximo dia" onClick={() => changeDay(1)}>›</button>
         </div>
       )}
 

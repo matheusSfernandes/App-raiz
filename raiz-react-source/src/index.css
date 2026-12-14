@@ -1791,3 +1791,26 @@ a.setting-row { text-decoration: none; color: inherit; }
   .main[data-view="metas"] .goal-board { display: flex; overflow-x: auto; }
   .main[data-view="metas"] .goal-col { flex: 0 0 260px; }
 }
+
+/* Lote 3: rótulos persistentes e controles acessíveis */
+.field { display: block; min-width: 0; }
+.field > span:first-child {
+  display: block; margin: 4px 0; font-size: 14px; font-weight: 500;
+  color: var(--ink-soft); line-height: 1.35;
+}
+.field > :is(input, select, textarea) { width: 100%; min-width: 0; }
+:is(.subtask-add, .goal-add-step, .reschedule-row, .progress-custom) > .field { flex: 1; }
+.subtask-add, .goal-add-step, .reschedule-row, .progress-custom, .pf-nums { align-items: end; }
+.pf-nums { flex-wrap: wrap; }
+.pf-nums > span:first-of-type { align-self: end; padding-bottom: 8px; }
+.goal-kind .seg-btn { white-space: normal; }
+.sheet-close, .info-btn, .pf-move, .sheet > .btn {
+  min-width: var(--touch-target); min-height: var(--touch-target);
+}
+.sheet-top { min-height: 52px; }
+button.cal-day { padding: 0; font-family: inherit; width: 100%; }
+button.cal-day:focus-visible, .field > :focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 1px;
+}
+.pf-row .pf-rest { flex-wrap: wrap; }
+.pf-row .rest-select { max-width: 100%; }
