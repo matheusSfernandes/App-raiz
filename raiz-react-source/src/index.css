@@ -1752,3 +1752,42 @@ a.setting-row { text-decoration: none; color: inherit; }
 @media (max-width: 420px) {
   .segmented .seg-btn { font-size: 12px; }
 }
+
+/* ============ Refinamento visual: layout e responsividade (lote 2) ============ */
+@media (min-width: 900px) {
+  .main { --module-width: 880px; container-type: inline-size; }
+  .main[data-view="inicio"] { --module-width: 1080px; }
+  .main[data-view="rotina"], .main[data-view="metas"] { --module-width: 1200px; }
+  .main[data-view="financas"] { --module-width: 1120px; }
+  .main[data-view="foco"] { --module-width: 1080px; }
+  .main[data-view="historico"] { --module-width: 960px; }
+  .main[data-view="perfil"] { --module-width: 760px; }
+  .main > .top, .main > .content {
+    width: 100%; max-width: var(--module-width);
+    padding-inline: clamp(24px, 3vw, 40px);
+  }
+  .main[data-view="inicio"] .today-card { gap: 24px; padding: 24px; }
+  .main[data-view="rotina"] .week-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 16px;
+  }
+  .main[data-view="metas"] .goal-board { gap: 16px; }
+  .main[data-view="metas"] .goal-col { min-width: 0; }
+  .main[data-view="metas"] .goal-col .goal-title { font-size: 15px; }
+  .main[data-view="financas"] .fin-stats { gap: 16px; }
+  .main[data-view="financas"] .fin-stat { padding: 16px 8px; }
+  .main[data-view="foco"] .wchart { height: 200px; gap: 12px; }
+  .main[data-view="foco"] .wchart-bar { max-width: 48px; }
+  .main[data-view="historico"] .calendar-grid { max-width: 620px; margin-inline: auto; gap: 8px; }
+  .main[data-view="historico"] .calendar-nav, .main[data-view="historico"] .calendar-legend { max-width: 620px; margin-inline: auto; }
+}
+/* A largura real do conteúdo depende também do menu lateral. */
+@container (min-width: 900px) {
+  .main[data-view="rotina"] .week-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@container (min-width: 1100px) {
+  .main[data-view="rotina"] .week-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@container (max-width: 720px) {
+  .main[data-view="metas"] .goal-board { display: flex; overflow-x: auto; }
+  .main[data-view="metas"] .goal-col { flex: 0 0 260px; }
+}
