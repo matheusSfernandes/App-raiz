@@ -3,7 +3,7 @@ import { useEffect, useState, useCallback, useMemo } from 'react';
 import { useAppData } from '../context/AppDataContext';
 import { sb } from '../lib/supabaseClient';
 import { todayKey, formatKeyBR } from '../lib/helpers';
-import { PlusIcon, TrashIcon, PencilIcon } from './ui/Icons';
+import { InlineIcon, FlameIcon, PlusIcon, TrashIcon, PencilIcon } from './ui/Icons';
 import TimeInput from './ui/TimeInput';
 import { REVIEW_DAYS, addMinutes, registerStudyPlan, SUBJECT_COLORS, STUDY_LIMITS, addDays, fmtMin, weekMinutes, parseReview, studyStreaks, daysStudied, weeklyBySubject } from '../lib/study';
 
@@ -49,7 +49,7 @@ function WeekSummary({ sessions }) {
       <div className="study-week-l">Esta semana</div>
       <div className="study-week-v">{fmtMin(cur)}</div>
       <div className="study-week-chips">
-        <span className="study-chip">{streak > 0 ? `🔥 ${streak} ${streak === 1 ? 'dia seguido' : 'dias seguidos'}` : 'Sem sequência hoje'}</span>
+        <span className="study-chip">{streak > 0 && <InlineIcon><FlameIcon /></InlineIcon>}{streak > 0 ? `${streak} ${streak === 1 ? 'dia seguido' : 'dias seguidos'}` : 'Sem sequência hoje'}</span>
         <span className="study-chip">{d30} de 30 dias estudados</span>
         {best > streak && <span className="study-chip">Recorde: {best} dias</span>}
       </div>

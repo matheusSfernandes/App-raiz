@@ -36,44 +36,39 @@ function GoalCard({ profile }) {
 // seguindo a arte aprovada pelo Matheus. Usa só a porcentagem que o cartão
 // já calcula, sem dado novo. Traço na cor do tema, funciona no claro e no escuro.
 function SproutLeaf({ x, y, dir = 1, size = 1 }) {
-  // Folha em contorno saindo do caule em (x, y), apontando para dir (-1 esquerda, 1 direita).
-  const tipX = x + dir * 15 * size;
-  const tipY = y - 9 * size;
   return (
-    <>
-      <path d={`M${x} ${y} C${x + dir * 2 * size} ${y - 8 * size}, ${x + dir * 8 * size} ${y - 11 * size}, ${tipX} ${tipY} C${x + dir * 10 * size} ${y - 1 * size}, ${x + dir * 4 * size} ${y + 1 * size}, ${x} ${y} Z`} />
-      <path d={`M${x + dir * 1.5 * size} ${y - 1.5 * size} C${x + dir * 6 * size} ${y - 4 * size}, ${x + dir * 10 * size} ${y - 6.5 * size}, ${tipX - dir * 2 * size} ${tipY + 1.5 * size}`} />
-    </>
+    <path transform={`translate(${x} ${y}) scale(${dir * size} ${size})`}
+      d="M0 0Q3 -10 17 -12Q13 -1 0 0Z" />
   );
 }
 
 function Sprout({ pct }) {
   const stage = pct >= 0.85 ? 4 : pct >= 0.5 ? 3 : pct >= 0.2 ? 2 : 1;
-  const topY = [44, 34, 22, 12][stage - 1];
+  const topY = [45, 38, 25, 17][stage - 1];
   return (
     <svg className="sprout" width="48" height="64" viewBox="0 0 48 64" role="img"
       fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
       aria-label={pct >= 1 ? 'Broto crescido: dia completo' : pct > 0 ? 'Broto crescendo com o dia' : 'Broto plantado para hoje'}>
       <path d="M7 59 Q24 54.5 41 59" />
-      <path d={`M24 58 Q${stage === 1 ? 23 : 21} ${(58 + topY) / 2} 24 ${topY}`} />
+      <path d={`M24 57 V ${topY}`} />
       {stage === 1 && <>
         <SproutLeaf x={24} y={47} dir={-1} size={0.75} />
         <SproutLeaf x={24} y={45} dir={1} size={0.85} />
       </>}
       {stage === 2 && <>
-        <SproutLeaf x={23} y={42} dir={-1} size={1.05} />
+        <SproutLeaf x={24} y={42} dir={-1} size={1.05} />
         <SproutLeaf x={24} y={38} dir={1} size={1.1} />
       </>}
       {stage === 3 && <>
-        <SproutLeaf x={23} y={44} dir={-1} size={1.05} />
+        <SproutLeaf x={24} y={44} dir={-1} size={1.05} />
         <SproutLeaf x={24} y={38} dir={1} size={1.05} />
-        <SproutLeaf x={23.5} y={30} dir={-1} size={1} />
+        <SproutLeaf x={24} y={30} dir={-1} size={1} />
         <SproutLeaf x={24} y={25} dir={1} size={1} />
       </>}
       {stage === 4 && <>
-        <SproutLeaf x={23} y={46} dir={-1} size={1.05} />
+        <SproutLeaf x={24} y={46} dir={-1} size={1.05} />
         <SproutLeaf x={24} y={40} dir={1} size={1.05} />
-        <SproutLeaf x={23.5} y={32} dir={-1} size={1} />
+        <SproutLeaf x={24} y={32} dir={-1} size={1} />
         <SproutLeaf x={24} y={26} dir={1} size={0.85} />
         <SproutLeaf x={24} y={17} dir={1} size={0.95} />
       </>}

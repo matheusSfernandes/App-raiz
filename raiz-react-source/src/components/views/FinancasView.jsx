@@ -7,7 +7,7 @@ import {
   monthTotals, monthSpending, spendingByCategory, billsForMonth, isInvoicePay,
 } from '../../lib/finance';
 import { invoicesOf, projection, splitInstallments, shiftDateKey, CARD_LIMITS } from '../../lib/cards';
-import { PlusIcon, TrashIcon, PencilIcon } from '../ui/Icons';
+import { InlineIcon, CardIcon, PlusIcon, TrashIcon, PencilIcon } from '../ui/Icons';
 import { LIMITS, toNum, moneyProblem } from '../../lib/validate';
 
 // Valor que se ajusta ao espaço (M3)
@@ -538,7 +538,7 @@ function CardBlock({ card, onEdit }) {
     <div className="card-block">
       <div className="card-head">
         <div style={{ minWidth: 0 }}>
-          <div className="card-name">💳 {card.name}</div>
+          <div className="card-name"><InlineIcon><CardIcon /></InlineIcon> {card.name}</div>
           <div className="tx-date">Fecha dia {card.closing_day} · vence dia {card.due_day}</div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>

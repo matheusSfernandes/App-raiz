@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useAppData } from '../../context/AppDataContext';
 import { sb } from '../../lib/supabaseClient';
 import { todayKey, formatKeyBR, dateToKey } from '../../lib/helpers';
-import { PlusIcon, CheckIcon, TrashIcon, PencilIcon } from '../ui/Icons';
+import { InlineIcon, NavIcon, PlusIcon, CheckIcon, TrashIcon, PencilIcon } from '../ui/Icons';
 import { LIMITS, toNum, maxMsg } from '../../lib/validate';
 import { burstConfetti, playSuccessSound, primeRestAudio, playRestDoneAlert } from '../../lib/effects';
 import TimeInput from '../ui/TimeInput';
@@ -1152,7 +1152,7 @@ function ConsistencyCard({ sessions, plannedDays }) {
     <div className="level-card" style={{ marginBottom: 18 }}>
       <div className="budget-top">
         <div className="budget-label">Consistência</div>
-        <div className="budget-values">{c.level.icon} {c.level.name}</div>
+        <div className="budget-values"><InlineIcon><NavIcon item={{ trophy: true }} /></InlineIcon> {c.level.name}</div>
       </div>
       <div className="cons-grid">
         <div><b>{c.current}</b><span>{c.current === 1 ? 'semana seguida' : 'semanas seguidas'}</span></div>
@@ -1228,7 +1228,7 @@ function IndexCard({ sessions, sets, plans }) {
       {idx.tip && (
         <div className="idx-focus">
           <div className="idx-focus-head">
-            <span className="idx-focus-icon" aria-hidden="true">🎯</span>
+            <span className="idx-focus-icon" aria-hidden="true"><NavIcon item={{ target: true }} /></span>
             <div><div className="idx-focus-label">Foco sugerido</div><div className="idx-focus-group">{idx.tip.group}</div></div>
           </div>
           {[

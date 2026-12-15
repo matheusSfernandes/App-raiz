@@ -40,7 +40,7 @@ export default function FocoView() {
     playSuccessSound();
     showToast(finishedMode === 'work' ? 'Foco concluído. Hora da pausa.' : 'Pausa concluída. Hora de focar.');
     if ('Notification' in window && Notification.permission === 'granted') {
-      new Notification('Raiz 🌱', { body: finishedMode === 'work' ? 'Sessão de foco concluída!' : 'Pausa concluída!', icon: 'icon.svg' });
+      new Notification('Raiz', { body: finishedMode === 'work' ? 'Sessão de foco concluída!' : 'Pausa concluída!', icon: 'icon.svg' });
     }
     const nextMode = finishedMode === 'work' ? 'break' : 'work';
     setMode(nextMode);

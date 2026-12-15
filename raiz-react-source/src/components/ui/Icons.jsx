@@ -84,6 +84,14 @@ export function LogoMark({ size = 26 }) {
 export function MoreIcon() {
   return (<svg {...S}><circle cx="5" cy="12" r="1.2" /><circle cx="12" cy="12" r="1.2" /><circle cx="19" cy="12" r="1.2" /></svg>);
 }
+export function InlineIcon({ children }) {
+  return <span className="inline-icon" aria-hidden="true">{children}</span>;
+}
+
+export function CardIcon() {
+  return <svg {...S}><rect x="2" y="5" width="20" height="14" rx="3" /><path d="M2 10h20M6 15h4" /></svg>;
+}
+
 export function LockIcon() {
   return (<svg {...S}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 018 0v4" /></svg>);
 }
