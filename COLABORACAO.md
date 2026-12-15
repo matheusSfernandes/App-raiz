@@ -36,10 +36,11 @@ Matheus usa mais de uma IA no mesmo repositório. Uma não lê a memória da out
 
 - **Refinamento visual, lote 2 (ChatGPT, mesmo ramo):** largura por módulo, grades semanais e quadro de metas adaptáveis, calendário limitado e gráfico de estudos ampliado. Aprovado por Matheus.
 - **Refinamento visual, lote 3 (ChatGPT, mesmo ramo):** rótulos, foco da ficha, calendário por teclado, botões e textos. Build OK, lint com os mesmos 3 avisos anteriores. Componentes testados no Chromium com dados simulados. Aguarda aprovação visual.
+- **Lote 3.1 (15/12, ChatGPT, chatgpt/refinamento-visual):** calendário alinhado, autenticação por teclado, rótulos, títulos, abas, seletores de cor e textos. Build OK, mesmos 3 avisos de lint. Chromium local com dados fictícios, 44 capturas antes e 44 depois. Alinhamento com desvio de 0 px em 320/390/768/1366/1440 nos dois temas. Prévia externa ainda sem confirmação.
 
 ## Retomada (para qualquer IA continuar)
 Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABORACAO.md no repositório matheusSfernandes/App-raiz, siga o Estado atual e a seção Retomada. Não trabalhe na main."*
-- **Refinamento visual:** aguardar aprovação visual do lote 3 por Matheus em celular e desktop, nos temas claro e escuro. Não iniciar o lote 4 nem integrar à main sem autorização.
+- **Refinamento visual:** aguardar aprovação visual do lote 3.1 por Matheus. Não iniciar 4A sem autorização explícita. Para 4B, avaliar a linha vermelha do horário atual que pode atravessar o texto das tarefas em Início > Seu dia. Não corrigida no 3.1. Sem merge na main.
 - **Próximo passo:** corrigir, se Matheus quiser, as figuras do Lote B acima (conferir uma a uma, ramo próprio, prévia). Senão, Matheus decide o próximo assunto (checklist do Raiz; Etapa 7, preparar para vender).
 - **API do Raiz v2:** no ar. Falta só o teste ponta a ponta com a chave (dia, hábitos, progresso, metas, estudos, criar e concluir tarefa), por quem alcançar o host do Supabase; depois apagar a tarefa de teste e desmarcar o hábito de teste pelo app.
 - **Quem não tem o Claude:** pode gerar figuras e conferir pelo prompt acima; mudanças no banco (Supabase) qualquer IA aplica se Matheus autorizar, e registra no Diário.
