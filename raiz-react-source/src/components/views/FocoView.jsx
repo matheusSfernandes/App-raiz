@@ -80,7 +80,6 @@ export default function FocoView() {
 
   return (
     <div className="view active">
-      <div className="section-title">Estudos</div>
       <div className="segmented">
         {[['hoje', 'Hoje'], ['cron', 'Cronômetro'], ['materias', 'Matérias'], ['hist', 'Histórico']].map(([id, label]) => (
           <button key={id} className={`seg-btn ${tab === id ? 'active' : ''}`} onClick={() => setTab(id)}>{label}</button>

@@ -16,7 +16,7 @@ export default function ConquistasView() {
 
   return (
     <div className="view active">
-      <div className="section-title">Conquistas <span className="count">{info ? info.unlockedCount : 0}/{ACHIEVEMENTS.length}</span></div>
+      <div className="section-title"><span className="count">{info ? info.unlockedCount : 0} de {ACHIEVEMENTS.length} desbloqueadas</span></div>
       {info && (
         <div className="level-card" style={{ marginBottom: 20 }}>
           <div className="level-top">

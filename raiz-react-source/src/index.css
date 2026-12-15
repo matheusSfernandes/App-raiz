@@ -821,7 +821,7 @@ button { font-family: inherit; }
 
 /* ============ Perfil ============ */
 .profile-field { margin-bottom: 12px; }
-.profile-field label { font-size: 14px; color: var(--ink-soft); font-weight: 500; }
+.profile-field label, .profile-caption { font-size: 14px; color: var(--ink-soft); font-weight: 500; }
 .profile-field input { margin: 5px 0 0; }
 .profile-value {
   margin-top: 4px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--surface);

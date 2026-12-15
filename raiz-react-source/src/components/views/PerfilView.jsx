@@ -133,29 +133,29 @@ export default function PerfilView({ onNavigate }) {
 
       {!isEditing ? (
         <>
-          <div className="profile-field"><label>Nome</label><div className="profile-value">{profile.name || 'Não definido'}</div></div>
-          <div className="profile-field"><label>Objetivo principal</label><div className="profile-value">{profile.goal || 'Não definido'}</div></div>
-          <div className="profile-field"><label>Frase favorita</label><div className="profile-value">{profile.quote || 'Não definida'}</div></div>
+          <div className="profile-field"><span className="profile-caption">Nome</span><div className="profile-value">{profile.name || 'Não definido'}</div></div>
+          <div className="profile-field"><span className="profile-caption">Objetivo principal</span><div className="profile-value">{profile.goal || 'Não definido'}</div></div>
+          <div className="profile-field"><span className="profile-caption">Frase favorita</span><div className="profile-value">{profile.quote || 'Não definida'}</div></div>
 
           <div className="section-title">Meta em destaque</div>
-          <div className="profile-field"><label>Nome da meta</label><div className="profile-value">{profile.goal_label || 'Não definida'}</div></div>
-          <div className="profile-field"><label>Data</label><div className="profile-value">{displayDate(profile.goal_date)}</div></div>
+          <div className="profile-field"><span className="profile-caption">Nome da meta</span><div className="profile-value">{profile.goal_label || 'Não definida'}</div></div>
+          <div className="profile-field"><span className="profile-caption">Data</span><div className="profile-value">{displayDate(profile.goal_date)}</div></div>
 
           <div className="section-title">Orçamento mensal</div>
-          <div className="profile-field"><label>Limite de gastos</label><div className="profile-value">{profile.budget_limit ? `R$ ${Number(profile.budget_limit).toFixed(2)}` : 'Não definido'}</div></div>
+          <div className="profile-field"><span className="profile-caption">Limite de gastos</span><div className="profile-value">{profile.budget_limit ? `R$ ${Number(profile.budget_limit).toFixed(2)}` : 'Não definido'}</div></div>
         </>
       ) : (
         <>
-          <div className="profile-field"><label>Nome</label><input type="text" value={draft.name} onChange={e => setField('name', e.target.value)} /></div>
-          <div className="profile-field"><label>Objetivo principal</label><input type="text" value={draft.goal} onChange={e => setField('goal', e.target.value)} placeholder="Ex: Saúde, Estudos, Finanças" /></div>
-          <div className="profile-field"><label>Frase favorita</label><input type="text" value={draft.quote} onChange={e => setField('quote', e.target.value)} placeholder="Sua motivação" /></div>
+          <div className="profile-field"><label htmlFor="profile-name">Nome</label><input id="profile-name" type="text" value={draft.name} onChange={e => setField('name', e.target.value)} /></div>
+          <div className="profile-field"><label htmlFor="profile-goal">Objetivo principal</label><input id="profile-goal" type="text" value={draft.goal} onChange={e => setField('goal', e.target.value)} placeholder="Ex: Saúde, Estudos, Finanças" /></div>
+          <div className="profile-field"><label htmlFor="profile-quote">Frase favorita</label><input id="profile-quote" type="text" value={draft.quote} onChange={e => setField('quote', e.target.value)} placeholder="Sua motivação" /></div>
 
           <div className="section-title">Meta em destaque</div>
-          <div className="profile-field"><label>Nome da meta</label><input type="text" value={draft.goalLabel} onChange={e => setField('goalLabel', e.target.value)} placeholder="Ex: Entrega do TCC" /></div>
-          <div className="profile-field"><label>Data</label><input type="date" value={draft.goalDate} onChange={e => setField('goalDate', e.target.value)} /></div>
+          <div className="profile-field"><label htmlFor="profile-goalLabel">Nome da meta</label><input id="profile-goalLabel" type="text" value={draft.goalLabel} onChange={e => setField('goalLabel', e.target.value)} placeholder="Ex: Entrega do TCC" /></div>
+          <div className="profile-field"><label htmlFor="profile-goalDate">Data</label><input id="profile-goalDate" type="date" value={draft.goalDate} onChange={e => setField('goalDate', e.target.value)} /></div>
 
           <div className="section-title">Orçamento mensal</div>
-          <div className="profile-field"><label>Limite de gastos (R$)</label><input type="number" value={draft.budgetLimit} onChange={e => setField('budgetLimit', e.target.value)} placeholder="Ex: 1500" /></div>
+          <div className="profile-field"><label htmlFor="profile-budgetLimit">Limite de gastos (R$)</label><input id="profile-budgetLimit" type="number" value={draft.budgetLimit} onChange={e => setField('budgetLimit', e.target.value)} placeholder="Ex: 1500" /></div>
 
           <div className="btn-row" style={{ marginTop: 16 }}>
             <button className="btn ghost" onClick={cancelEditing}>Cancelar</button>
@@ -173,7 +173,7 @@ export default function PerfilView({ onNavigate }) {
       <div className="notif-hint">Automático segue o tema do seu celular ou computador.</div>
 
       <div className="section-title">Preferências</div>
-      <button className="setting-row" onClick={togglePush} disabled={pushBusy}>
+      <button className="setting-row" role="switch" aria-checked={pushOn} onClick={togglePush} disabled={pushBusy}>
         <div><div className="setting-text">Lembretes no celular</div><div className="setting-sub">{
           support === 'ios-install' ? 'No iPhone, instale o app na Tela de Início para ativar'
           : support !== 'ok' ? 'Este navegador não recebe notificações'
@@ -186,14 +186,14 @@ export default function PerfilView({ onNavigate }) {
           ['notify_workouts', 'Treino', 'No horário do treino do dia, se você ainda não treinou'],
           ['notify_evening', 'Lembrete gentil da noite', 'Às 21h, só se você não registrou nada no dia (no máximo um por dia)'],
           ['notify_review', 'Revisão da semana', 'Domingo às 19h']].map(([field, label, sub]) => (
-          <button key={field} className="setting-row sub" onClick={() => toggleKind(field)}>
+          <button key={field} className="setting-row sub" role="switch" aria-checked={profile[field] !== false} onClick={() => toggleKind(field)}>
             <div><div className="setting-text">{label}</div><div className="setting-sub">{sub}</div></div>
             <span className={`switch ${profile[field] !== false ? 'on' : ''}`} />
           </button>
         ))}
         <button className="link-btn" style={{ margin: '2px 0 4px 2px' }} disabled={pushBusy} onClick={testPush}>Enviar lembrete de teste</button>
       </div>}
-      <button className="setting-row" onClick={toggleSound}>
+      <button className="setting-row" role="switch" aria-checked={soundEnabled} onClick={toggleSound}>
         <div><div className="setting-text">Som ao concluir</div><div className="setting-sub">Um toque curto ao marcar algo como feito</div></div>
         <span className={`switch ${soundEnabled ? 'on' : ''}`} />
       </button>

@@ -145,22 +145,32 @@ function RegisterForm({ subjects, reload }) {
     <div className="study-form">
       <div className="rev-head" style={{ marginBottom: 0 }}>Registrar estudo</div>
       {active.length > 0 && (
-        <select value={subjectId} onChange={e => setSubjectId(e.target.value)} aria-label="Matéria">
-          <option value="">Escolha a matéria…</option>
-          {active.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-          <option value="__other">Outra (sem matéria cadastrada)</option>
-        </select>
+        <label className="field">
+          <span>Matéria</span>
+          <select value={subjectId} onChange={e => setSubjectId(e.target.value)}>
+            <option value="">Escolha a matéria…</option>
+            {active.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+            <option value="__other">Outra (sem matéria cadastrada)</option>
+          </select>
+        </label>
       )}
       {useFree && (
-        <input type="text" maxLength={80} placeholder="O que você estudou? (ex.: Macroeconomia, capítulo 3)" value={other}
-          onChange={e => setOther(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') save(); }} />
+        <label className="field">
+          <span>O que você estudou?</span>
+          <input type="text" maxLength={80} placeholder="Ex.: Macroeconomia, capítulo 3" value={other}
+            onChange={e => setOther(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') save(); }} />
+        </label>
       )}
+      <div className="sleep-lbl">Duração</div>
       <div className="study-min" role="radiogroup" aria-label="Duração">
         {MINUTES.map(m => (
           <button type="button" key={m} role="radio" aria-checked={minutes === m} className={minutes === m ? 'on' : ''} onClick={() => setMinutes(m)}>{m} min</button>
         ))}
       </div>
-      <textarea className="study-note" maxLength={500} rows={3} placeholder="Anotação curta (opcional): o que você viu, o que ficou em dúvida. Ela aparece na hora da revisão." value={note} onChange={e => setNote(e.target.value)} />
+      <label className="field">
+        <span>Anotação curta (opcional)</span>
+        <textarea className="study-note" maxLength={500} rows={3} placeholder="Registre o que aprendeu e suas dúvidas para a revisão." value={note} onChange={e => setNote(e.target.value)} />
+      </label>
       <button type="button" className="btn" disabled={saving} onClick={save}>Registrar estudo</button>
       <div className="study-hint">Ao registrar, o app cria três tarefas de revisão, para 1, 7 e 30 dias depois. Revisar em intervalos ajuda a lembrar por mais tempo (Cepeda e colegas, 2006). Os intervalos fixos são uma escolha do app.</div>
     </div>
@@ -202,16 +212,22 @@ function PlanForm({ subjects, reload }) {
     <div className="study-form">
       <div className="rev-head" style={{ marginBottom: 0 }}>Agendar estudo</div>
       {subjects.length > 0 && (
-        <select value={subjectId} onChange={e => setSubjectId(e.target.value)} aria-label="Matéria">
-          <option value="">Escolha a matéria…</option>
-          {subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-          <option value="__other">Outra (sem matéria cadastrada)</option>
-        </select>
+        <label className="field">
+          <span>Matéria</span>
+          <select value={subjectId} onChange={e => setSubjectId(e.target.value)}>
+            <option value="">Escolha a matéria…</option>
+            {subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+            <option value="__other">Outra (sem matéria cadastrada)</option>
+          </select>
+        </label>
       )}
-      {useFree && <input type="text" maxLength={80} placeholder="O que vai estudar?" value={other} onChange={e => setOther(e.target.value)} />}
+      {useFree && <label className="field">
+        <span>O que vai estudar?</span>
+        <input type="text" maxLength={80} value={other} onChange={e => setOther(e.target.value)} />
+      </label>}
       <div className="study-grid">
         <label><span className="sleep-lbl">Data</span><input type="date" min={todayKey()} value={date} onChange={e => setDate(e.target.value)} /></label>
-        <label><span className="sleep-lbl">Horário (opcional)</span><TimeInput value={time} onChange={setTime} label="Horário (opcional)" emptyLabel="Sem horário" /></label>
+        <div><span className="sleep-lbl">Horário (opcional)</span><TimeInput value={time} onChange={setTime} label="Horário (opcional)" emptyLabel="Sem horário" /></div>
       </div>
       <div className="sleep-lbl" style={{ marginBottom: -4 }}>Duração prevista</div>
       <div className="study-min" role="radiogroup" aria-label="Duração prevista">
@@ -301,11 +317,18 @@ function SubjectForm({ subject, onCancel, reload }) {
   }
   return (
     <div className="add-form open">
-      <input type="text" maxLength={STUDY_LIMITS.name} placeholder="Nome da matéria (ex: Macroeconomia, TCC)" value={name} onChange={e => setName(e.target.value)} />
+      <label className="field">
+        <span>Nome da matéria</span>
+        <input type="text" maxLength={STUDY_LIMITS.name} placeholder="Ex.: Macroeconomia, TCC" value={name} onChange={e => setName(e.target.value)} />
+      </label>
+      <div className="form-label">Cor da matéria</div>
       <div className="subj-colors" role="radiogroup" aria-label="Cor">
         {SUBJECT_COLORS.map(c => <button type="button" key={c} role="radio" aria-checked={color === c} aria-label={`Cor ${c}`} className={color === c ? 'on' : ''} style={{ background: c }} onClick={() => setColor(c)} />)}
       </div>
-      <input type="number" inputMode="decimal" min="0.5" max={STUDY_LIMITS.goalHours} step="0.5" placeholder="Meta por semana, em horas (opcional)" value={goal} onChange={e => setGoal(e.target.value)} />
+      <label className="field">
+        <span>Meta semanal em horas (opcional)</span>
+        <input type="number" inputMode="decimal" min="0.5" max={STUDY_LIMITS.goalHours} step="0.5" value={goal} onChange={e => setGoal(e.target.value)} />
+      </label>
       {tried && bad && <div className="form-hint" role="alert">{bad}</div>}
       <div className="btn-row">
         <button className="btn ghost" onClick={onCancel}>Cancelar</button>
