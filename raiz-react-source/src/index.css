@@ -914,8 +914,18 @@ button { font-family: inherit; }
 .sidebar .tab span { font-size: 14px; font-weight: 500; }
 .sidebar .tab svg { width: 19px; height: 19px; }
 .sidebar .logout-btn { margin-top: auto; align-self: flex-start; margin-left: 8px; }
-.sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 1999; }
-.sidebar-backdrop.show { display: block; }
+#sidebar-dialog {
+  position: fixed; inset: 0; margin: 0; padding: 0; border: none; background: transparent;
+  color: var(--ink); width: 100%; height: 100%; max-width: none; max-height: none;
+}
+#sidebar-dialog::backdrop { background: rgba(0,0,0,0.35); }
+.sidebar-close {
+  display: grid; place-items: center; width: var(--touch-target); height: var(--touch-target);
+  margin-left: auto; background: transparent; color: var(--ink); border: none;
+  border-radius: var(--radius-sm); cursor: pointer;
+}
+.sidebar-close svg { width: 20px; height: 20px; }
+@starting-style { .sidebar.open { transform: translateX(-100%); } }
 
 .hamburger-btn {
   position: fixed; top: 22px; left: 20px; z-index: 1500;
@@ -1098,7 +1108,7 @@ h1.greeting { margin-bottom: 0; }
 /* ============ Menu fixo e recolhível no computador ============ */
 .sidebar-collapse { display: none; }
 @media (min-width: 900px) {
-  .hamburger-btn, .sidebar-backdrop, .sidebar-backdrop.show { display: none; }
+  .hamburger-btn { display: none; }
   .sidebar {
     position: sticky; top: 0; flex-shrink: 0; transform: none; box-shadow: none;
     width: 240px; max-width: none; transition: width .2s ease, padding .2s ease; overflow-x: hidden;
@@ -1777,6 +1787,8 @@ a.setting-row { text-decoration: none; color: inherit; }
 .seg-btn { font-size: 14px; }
 .link-btn { min-height: var(--touch-target); color: var(--accent); text-underline-offset: 3px; }
 .link-btn:not(.danger):not(.danger-link):not(.danger-text):hover { text-decoration: underline; }
+.add-form :is(input, select, textarea):where(:enabled:not(:focus)),
+:is(.profile-field, .cal-form, .reschedule-row) input:where(:enabled:not(:focus)),
 .auth-screen input, .study-form input, .study-form select, .study-note { border-color: var(--control-line); }
 :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--accent); outline-offset: 3px;
