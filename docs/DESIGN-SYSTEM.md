@@ -1,0 +1,260 @@
+# Raiz | Manual oficial de design
+
+**Referência obrigatória para criar, alterar e revisar interfaces.** Esta edição consolida as decisões aprovadas até o Lote 4C no ramo `chatgpt/refinamento-visual`. A referência visual é o código de `82199a7`. O registro do lote termina em `921ff98`.
+
+O Raiz ajuda a organizar o dia e acompanhar hábitos, tarefas e objetivos. A pessoa deve reconhecer onde está, entender o que mudou e encontrar a próxima ação sem pressão. A identidade é adulta, minimalista e autoral. O broto, a tipografia e o uso contido do verde dão unidade aos módulos.
+
+## Como aplicar o manual
+
+- **Obrigatório.** Preserve os padrões abaixo e as decisões de Matheus. Consulte a implementação antes de introduzir componentes. Toda revisão deve aplicar o checklist ao final.
+- **Recomendação.** Quando houver mais de uma composição compatível, prefira a que reduz passos, facilita o alcance no celular e mantém juntos os dados necessários à decisão.
+- **Exceção.** Registre a condição, a razão, o impacto e a validação. Uma exceção existente só vale naquele contexto. Qualquer proposta que altere ou contrarie o padrão exige aprovação explícita de Matheus antes da execução. Atualize o manual junto com a implementação aprovada.
+
+As [telas da Etapa 6](2-telas.md) e as seções visuais do [guia de design e deploy](3-design-e-deploy.md) são históricas. Para a interface atual, prevalece este manual. Se o código divergir, identifique a diferença na revisão e preserve o comportamento até uma decisão autorizada.
+
+### Origem das decisões
+
+| Lote | Decisão preservada |
+|---|---|
+| 1 | Paleta semântica, contraste, superfícies, espaçamento, foco e ações destrutivas distintas |
+| 2 | Limites por módulo, grades conforme o espaço disponível, calendário limitado e gráfico de estudos ampliado |
+| 3 | Rótulos persistentes, alvos de toque, calendário operável por teclado e foco na ficha de exercício |
+| 3.1 | Alinhamento de dias, autenticação por teclado, identificação de página e seleção, abas e opções de cor acessíveis |
+| 4A | Prioridade de ações, abas sublinhadas, seletores locais, indicadores, vazios e Perfil em modo de consulta |
+| 4B | Composição por dispositivo nos dez módulos, ergonomia e marcador de hora restrito à régua de Seu dia |
+| 4C | Selo aberto, níveis botânicos, folhas estreitas, SVG linear, mensagens contextuais e transições de estado |
+
+### Referências e limites
+
+Aplique as [Human Interface Guidelines da Apple](https://developer.apple.com/design/human-interface-guidelines/) como orientação de experiência. Consulte também [acessibilidade](https://developer.apple.com/design/human-interface-guidelines/accessibility), [layout](https://developer.apple.com/design/human-interface-guidelines/layout) e [tipografia](https://developer.apple.com/design/human-interface-guidelines/typography). A skill `apple-design-skill` de terceiros é material auxiliar independente, sem autoridade oficial da Apple.
+
+No Raiz, clareza significa nomear a ação e mostrar o resultado. Consistência significa manter navegação, rótulos e controles equivalentes entre módulos. Simplicidade significa revelar detalhes quando necessários. Hierarquia vem da ordem, espaço e peso tipográfico. Adapte esses princípios à web com Inter, elementos HTML semânticos, medidas em pixels CSS e suporte a toque e teclado. A referência de acessibilidade é a [WCAG 2.2 do W3C](https://www.w3.org/TR/WCAG22/), nível AA. A aprovação visual e os testes parciais não certificam conformidade integral com HIG ou WCAG.
+
+## Cor e temas
+
+Use as variáveis de [index.css](../raiz-react-source/src/index.css), incluindo os ajustes finais da cascata. [theme.js](../raiz-react-source/src/lib/theme.js) guarda `raiz_theme` no aparelho. Claro e Escuro definem `data-theme` como `light` e `dark`. Automático (`auto`) remove o atributo e acompanha `prefers-color-scheme`. A barra do navegador acompanha o fundo. Respeite a escolha mesmo quando contrariar o sistema.
+
+| Variável | Claro | Escuro | Função |
+|---|---|---|---|
+| `--bg` | #F6F6F3 | #111312 | Fundo geral |
+| `--surface` | #FFFFFF | #191B1A | Superfície destacada |
+| `--surface-2` | #EFEFEB | #222523 | Fundos secundários, trilhos e controles inativos |
+| `--ink` | #1B1C1A | #ECECE8 | Texto principal |
+| `--ink-soft` | #6A6C66 | #A3A69F | Texto auxiliar e selos bloqueados |
+| `--ink-faint` | #6B6D67 | #96998F | Metadados discretos e traços neutros |
+| `--line` | #E4E4DF | #2A2D2B | Divisórias decorativas |
+| `--control-line` | #858982 | #777E77 | Limite perceptível de campo ou controle |
+| `--brand` | #198754 | #53CF91 | Referência de marca |
+| `--growth` | #22C55E | #22C55E | Verde de crescimento reservado |
+| `--accent` | #16803D | #53CF91 | Ação prioritária, seleção, foco e progresso |
+| `--accent-hover` | #116530 | #76DDA7 | Sobrevoo e ênfase sobre fundos suaves |
+| `--accent-ink` | #FFFFFF | #0D1A13 | Conteúdo sobre o destaque sólido |
+| `--accent-soft` | #EDF8EF | #53CF91 a 14% | Fundo de seleção |
+| `--danger` | #C0452F | #E2715C | Erro, remoção e risco |
+| `--danger-soft` | #C0452F a 10% | #E2715C a 14% | Fundo de risco |
+| `--warn` | #8F6215 | #D8A84A | Atenção |
+| `--warn-soft` | #8F6215 a 12% | #D8A84A a 14% | Fundo de atenção |
+| `--info` | #3A6EA5 | #7FA8D6 | Informação |
+| `--heat-0` | #E9E9E4 | #232624 | Calendário, intensidade mínima |
+| `--heat-1` | #D6E4DB | #24382D | Intensidade 1 |
+| `--heat-2` | #A9C9B6 | #2F5240 | Intensidade 2 |
+| `--heat-3` | #A0D4AC | #38704E | Intensidade 3 |
+| `--heat-4` | #16803D | #53CF91 | Intensidade máxima, texto em `--accent-ink` |
+| `--heat-ink` | #1B1C1A | #ECECE8 | Texto nas intensidades 0 a 3 |
+
+Percentuais representam opacidade sobre o fundo real. Meça o contraste depois da composição. Não use os verdes de marca ou crescimento no lugar do par de ação e texto sem aprovação. Uma divisória sutil não pode ser a única indicação de um campo.
+
+### Paletas específicas
+
+Use cor de categoria em pontos, amostras e legendas acompanhados do nome. Mantenha as barras de área e matéria em verde de ação. Preserve o significado local de cada conjunto.
+
+| Contexto | Valores na implementação |
+|---|---|
+| Categorias em `lib/helpers.js` | Geral #8E918A, Trabalho #4F7CAC, Saúde #4E9A6E, Estudos #C08A2E, Finanças #3F8F8A, Alimentação #C46A45, Pessoal #8467B0, Lazer #B5656F |
+| Matérias em `lib/study.js` | Mesma paleta, na ordem Estudos, Trabalho, Saúde, Pessoal, Alimentação, Finanças, Lazer e Geral |
+| Evolução em `lib/areas.js` | Hábitos #2F6B4F, Tarefas #3E7CB1, Finanças #B8860B, Treino #C0562F, Diário #8A5FA8, Sono #4B5FA8, Metas #2E8B8B, Estudos #C08A2E |
+| Planos em `lib/planColors.js` | Musgo #3F7D5C, Terracota #C0674A, Mostarda #CFA030, Petróleo #3F7F96, Ameixa #9A5C8E, Pedra #8A8578 |
+| Índice de treino | Ótimo #3F7D5C, Bom #6E9A5E, Atenção #CFA030, Baixo #C0674A, Sem dado #8A8578. Rótulo em `--ink` sobre fundo da categoria a 14% |
+| Metadados de conquistas | Bronze #B07A4E, Prata #8A939E, Ouro #C49A2C, Diamante #3F8FA6, Lendário #8467B0. O selo aprovado usa traço monocromático e categoria escrita |
+
+O Diário conserva os cinco rostos SVG de giz de `MoodFace.jsx`. Em cada coluna abaixo a ordem é preenchimento, contorno, feições e texto. O fundo suave usa o preenchimento claro com a opacidade indicada nos dois temas.
+
+| Humor | Claro | Escuro | Fundo |
+|---|---|---|---|
+| 1 | #D06A5C / #A9483C / #8A3328 / #8A3328 | #DE8578 / #E9A196 / #3A1611 / #E9A196 | 12% |
+| 2 | #E0954F / #B8712E / #8F531D / #8F531D | #E8A96C / #F0BE8C / #3D2410 / #F0BE8C | 13% |
+| 3 | #DDBA4A / #B0912A / #7F6818 / #7F6818 | #E6C866 / #EED688 / #3A2F0B / #EED688 | 15% |
+| 4 | #8DB874 / #5F8F48 / #446B32 / #446B32 | #A3C98C / #BBD8A8 / #1F3317 / #BBD8A8 | 15% |
+| 5 | #4FA283 / #2F7A5E / #1F5A44 / #1F5A44 | #6DBC9C / #8FCEB4 / #0F2E22 / #8FCEB4 | 13% |
+
+## Tipografia e composição
+
+Inter com alternativas `system-ui, -apple-system, sans-serif`. Corpo de 16 px, entrelinha 1,45. Peso 400 para leitura, 500 para rótulos, 600 para ações e seções, 700 para títulos e destaques. Use algarismos tabulares em valores, progresso e tempo.
+
+| Uso | Referência |
+|---|---|
+| Saudação e título principal | 28 px, 700, entrelinha 1,15 e espaçamento de letras de -0,025 em |
+| Seção e nome do nível | 18 px, 600 |
+| Ação principal | 15 px, 600 |
+| Rótulos, seletores e mensagens vazias | 14 px. Rótulo persistente em 500 |
+| Legendas e metadados | 12 a 13 px, com contraste de texto normal |
+| Indicadores especiais | Total semanal de estudos em 28 px e relógio de foco em 42 unidades SVG |
+
+Use `--space-1/2/3/4/6/8` com 4, 8, 12, 16, 24 e 32 px, respectivamente. A seção reserva 24 px antes e 12 px depois. Use 14 px de raio em superfícies (`--radius`) e 10 px em controles (`--radius-sm`). Divisórias de 1 px organizam listas. Reserve círculos para símbolos e pílulas para indicadores compactos.
+
+A sombra padrão clara combina deslocamento vertical de 1 px e desfoque de 2 px com deslocamento de 4 px e desfoque de 16 px, ambos em #141412 a 4%. No escuro, `--shadow` é `none`. Use a sombra apenas para separar planos, sem empilhar efeitos. Ações, fichas e avisos sobrepostos devem continuar distinguíveis sem depender da sombra.
+
+## Símbolos e progressão
+
+Reutilize [Icons.jsx](../raiz-react-source/src/components/ui/Icons.jsx) e [ProgressSymbols.jsx](../raiz-react-source/src/components/ui/ProgressSymbols.jsx). Use SVG linear monocromático com `currentColor`, sem preenchimento, pontas e junções arredondadas. Na grade 24 × 24, o traço usual é 1,8 a 2 unidades. Preserve a leitura em 18 px nos ícones em linha, 19 px na lateral e 21 px na barra inferior. O tamanho do desenho é independente do alvo de toque. Evite duplicar caminhos. Decoração redundante fica oculta para tecnologias assistivas.
+
+### Broto Raiz
+
+A marca estática `LogoMark` identifica o aplicativo. O broto de [Início](../raiz-react-source/src/components/views/InicioView.jsx) acompanha o progresso do dia já calculado. O conceito A, **Folhas estreitas**, usa contorno de 2 unidades em `--accent`, sem flor. O espaço externo permanece em **48 × 64 px** em todos os estágios. Apenas a silhueta interna muda.
+
+| Progresso real | Silhueta |
+|---|---|
+| Abaixo de 20% | Duas folhas pequenas junto à base |
+| De 20% até antes de 50% | Duas folhas maiores e caule mais alto |
+| De 50% até antes de 85% | Quatro folhas em dois pares |
+| A partir de 85% | Cinco folhas e ápice mais alto |
+
+Compare a fração original antes de arredondar o percentual exibido. O quarto desenho começa em 85%. A descrição de dia completo é reservada a 100%. O anel e o valor numérico continuam legíveis ao lado do símbolo.
+
+### Conquistas e Perfil
+
+As 57 conquistas usam o conceito A, **Selo aberto**. Aro circular aberto na base em 44 × 44 px, motivo central em 22 px e marca inferior de categoria. Bronze usa um traço, Prata dois, Ouro três, Diamante um losango e Lendário uma coroa. Mostre a categoria por escrito.
+
+| Área | Motivos usados |
+|---|---|
+| Hábitos | Relógio, chama de sequência, marca de conclusão, floco de congelamento e grade de categorias |
+| Tarefas | Lista com marca de conclusão |
+| Finanças | Cifrão |
+| Treino | Halter, troféu para recorde, barras para volume e calendário para semanas |
+| Diário | Caderno, chama ou calendário |
+| Metas | Bandeira, alvo, degraus ou conclusão |
+| Estudos | Livro, conclusão de revisão, chama ou calendário |
+| Geral | Calendário para tempo de conta |
+
+Desbloqueada, a medalha usa destaque e pontos ganhos. Bloqueada, conserva o aro e o motivo neutros, cadeado de 15 px, texto “Bloqueada”, critério e progresso com unidade. Não esconda o objetivo. A lista começa com 12 itens e expande em grupos de 12. Filtros por área reiniciam esse limite.
+
+O Perfil e Conquistas compartilham `LevelCard`. A família botânica vai da semente à árvore, sem aro, com símbolo de 30 px em superfície suave de 44 × 44 px. Exiba nome, pontos, barra e distância até o próximo nível ou indicação de máximo. Os sete níveis são Iniciante (0), Aprendiz (100), Dedicado (250), Consistente (500), Avançado (900), Mestre (1.500) e Lendário (soma de todas as conquistas). A disciplina de treino tem escala própria.
+
+Preserve nomes, identificadores, metas, categorias, pontos, níveis e critérios de [achievements.js](../raiz-react-source/src/lib/achievements.js). Não replique o cálculo na camada visual. Refinar futuramente a identidade botânica das medalhas é uma possibilidade sujeita a aprovação.
+
+## Componentes e interação
+
+| Necessidade | Padrão obrigatório |
+|---|---|
+| Ação principal | `.btn` com fundo de destaque, texto em `--accent-ink` e verbo específico. Dê prioridade a uma ação por contexto. |
+| Ação secundária | `.btn.ghost` com fundo transparente, borda de controle e texto principal. Use para cancelar ou voltar. |
+| Ação terciária | `.link-btn` para ações leves como “Ver todas”. Preserve área de toque e foco. |
+| Ação destrutiva | Texto explícito, cor de perigo e confirmação quando houver perda. Use `.danger-btn` ou variante destrutiva de link com contorno. Separe da opção segura. |
+| Indisponibilidade | Use `disabled` em controles nativos, superfície secundária e texto auxiliar. Explique o pré-requisito quando não for evidente. |
+| Abas de conteúdo | `.panel-tabs`, seleção sublinhada em 3 px, peso 600 e `aria-selected`. Associe cada aba ao painel. |
+| Escolha local | Segmentos para Lista/Quadro ou modo do relógio. Superfície ativa com contorno interno. Use grupo nomeado e `aria-pressed` ou grupo de opções exclusivas conforme o controle. |
+| Filtro | `.list-chip` com estado pressionado e contagem quando útil. Em toque, permita deslocamento horizontal local. Com ponteiro preciso e sobrevoo, aceite quebra de linha. |
+| Cartões e listas | Reserve superfície para uma unidade funcional, como o resumo do dia, Seu dia ou nível. Prefira divisórias e alinhamento para estatísticas, áreas, medalhas e linhas repetidas. Use paginação ou “Ver mais”. |
+| Formulários | Rótulo persistente de 14 px, campo associado e instrução curta. O exemplo no campo não substitui o rótulo. Associe erro ao campo e preserve a entrada. Mantenha envio por teclado na autenticação. |
+| Perfil | Comece em consulta, com pares de nome e valor. “Editar” abre campos e “Cancelar” retorna à leitura sem gravar o rascunho. |
+| Indicadores e gráficos | Identifique medida, unidade, período e valor. Combine trilho e preenchimento com número ou descrição equivalente. Diferencie zero, ausência de dados e carregamento. Forneça alternativa textual ao gráfico. |
+| Calendário | Alinhe os sete cabeçalhos à grade. Diferencie hoje, seleção, futuro e progresso. Nome acessível com data completa e situação. Use botões nos dias disponíveis e identifique os comandos de mês. |
+| Agenda | Separe horários dos itens “Sem horário”. Restrinja a marca de hora atual à régua de Seu dia. Uma lista vazia não implica dia livre. |
+| Fichas e modais | A ficha de exercício abre embaixo e centraliza a partir de 700 px. Máximo de 440 px por 92 vh, rolagem interna, fechamento acessível e margem segura. Os cantos de 20 px são específicos da ficha. |
+| Menu | Mostre o destino atual e preserve nomes acessíveis quando a lateral exibir apenas símbolos. Ao fechar uma sobreposição, devolva o contexto de navegação. |
+| Vazio | Texto de 14 px alinhado à esquerda, sem caixa tracejada. Mostre ação apenas se disponível. Separe carregamento, erro, filtro sem resultados e ausência real de registros. |
+
+## Responsividade e ergonomia
+
+**Mobile-first é permanente.** Comece em 320 px. Mantenha a ação frequente ao alcance do polegar, sem depender de sobrevoo. Respeite áreas seguras, teclado virtual, orientação, ampliação e textos longos. A página não deve exigir deslocamento horizontal. Permita rolagem local apenas onde o conteúdo pedir, como filtros, quadro e miniaturas.
+
+### Largura da janela em pixels CSS
+
+| Condição | Aplicação |
+|---|---|
+| Até 899 px | Estrutura central de até 760 px, conteúdo com 20 px laterais na base, barra fixa inferior com área segura e itens de pelo menos 48 px de altura. Campos de pelo menos 16 px. Menu sobreposto de 260 px limitado a 80vw. |
+| Até 600 e 370 px | Abas passam a 14 e depois 13 px. Preserve rótulos e alvos. |
+| Até 520 e 480 px | Estudos passa a uma coluna e revisão a duas até 520 px. O editor semanal de treino remove recuo até 480 px. |
+| Até 420 px | Margens laterais de 14 px, preenchimento de 12 px no resumo do dia, agenda e formulário de estudos. Anel de 76 px. Valor do Perfil abaixo do rótulo. |
+| Até 360 px | Finanças divide abas e indicadores em duas colunas. O último indicador ocupa a largura disponível. |
+| A partir de 640 px | Título e ação podem dividir linha. Mostre unidade de sequência por extenso, miniaturas de treino de 72 px, resumo financeiro em 2:3, áreas em duas colunas e resumo de estudos com indicadores ao lado. |
+| A partir de 700 px | Semana com colunas adaptáveis de no mínimo 190 px, quadro de metas em três colunas e agenda em 1,2:1. Abaixo desse limite, agenda empilhada com rolagem de horários limitada a 250 px. |
+| A partir de 900 px | Lateral de 240 px, recolhida para 68 px. Oculte a barra inferior. A área principal tem rolagem própria. Cabeçalho e conteúdo centralizados com recuo lateral de 3vw limitado entre 24 e 40 px. Conquistas passa de duas a três colunas. |
+
+Na barra inferior, use Início, Rotina, Hábitos, Finanças, Histórico e Perfil conforme `NAV_ITEMS`. A lateral reúne os dez módulos. Em tablet, mantenha o acesso por toque e aproveite a largura para agrupar informações relacionadas. Em desktop, preserve linhas de leitura curtas e espaço entre colunas.
+
+### Limites no desktop
+
+| Módulo ou contexto | Largura máxima |
+|---|---|
+| Padrão, incluindo Hábitos, Treino, Conquistas, Rotina e Metas em lista | 880 px |
+| Início, Estudos (`foco`) e Perfil | 1.080 px |
+| Rotina com grade semanal e Metas com quadro | 1.200 px |
+| Finanças | 1.120 px, ou 900 px quando há `.tx-list` |
+| Histórico | 960 px, com calendário, navegação e legenda de até 620 px |
+| Formulários `.add-form` e `.study-form` | 640 px |
+| Autenticação | 420 px |
+
+Considere também a largura interna de `.main` após descontar o menu. As consultas de contêiner são distintas dos pontos de quebra da janela.
+
+- **Até 720 px internos**, o quadro volta à rolagem horizontal com colunas de 260 px.
+- **A partir de 850 px internos**, anel e broto ficam lado a lado. A agenda usa proporção 3:2. Gráficos financeiros, Perfil e Histórico com detalhe usam duas colunas. Estudos usa 4:5. O intervalo entre colunas dessas grades é 32 px.
+- **A partir de 900 px internos**, a semana usa quatro colunas. Antes disso, no desktop, encaixa colunas de 210 px conforme o espaço. O gráfico semanal de estudos no desktop tem 200 px de altura e barras de até 48 px.
+
+## Acessibilidade
+
+Trate os critérios aplicáveis da WCAG 2.2 A e AA como requisitos de revisão.
+
+- **Texto (1.4.3).** Garanta 4,5:1 para texto normal e 3:1 para texto grande, a partir de 18 pt (24 px CSS) ou 14 pt em negrito (cerca de 18,67 px). Texto incidental, marcas e componentes inativos têm exceções próprias. Preserve legibilidade mesmo nesses casos.
+- **Controles e gráficos (1.4.11 e 1.4.1).** Garanta 3:1 contra cores adjacentes para partes necessárias à identificação de controles, estados e informação gráfica relevante, observadas as exceções do critério. Não aplique esse limiar a toda linha decorativa. Combine cor com texto, forma, sublinhado, cadeado ou marca. Teste cores forçadas.
+- **Toque (2.5.8).** O padrão Raiz é **44 × 44 px CSS** de área acionável. O mínimo AA de 24 × 24 px admite condições de espaçamento e exceções específicas. Não reduza o padrão do produto por esse motivo. Em grades densas, como sete dias em 320 px, meça as áreas reais e registre qualquer exceção. Não sobreponha áreas expandidas. Ofereça alternativa a arrastar.
+- **Teclado e foco.** Garanta ordem lógica, Tab e Shift+Tab, ativação nativa por Enter ou Espaço e ausência de armadilhas. Nas abas, setas laterais, Home e End movem foco e seleção. Em grupos de rádio, inclua setas verticais. Use `:focus-visible` com contorno de 2 px, normalmente afastado 3 px. Ajuste localmente para evitar cortes. O foco não pode ficar escondido por barras ou sobreposições.
+- **Diálogos.** Dê nome e semântica de diálogo modal, leve o foco para dentro, mantenha o ciclo de Tab enquanto aberto, permita Escape e fechamento por botão. Restaure o foco ao acionador. A ficha em `ui/ExerciseFigure.jsx` é a referência.
+- **Leitores de tela.** Preserve títulos, ordem de leitura, nomes e estados programáticos. Use `aria-current` para página ou data atual. Nomeie botões só de ícone, opções de cor e gráficos. Associe erros e anuncie mudanças importantes sem repetir a cada atualização do relógio. Teste com leitor real.
+- **Ampliação.** Confira texto a 200% e redistribuição a 320 px CSS, sem perda de conteúdo ou função. Preserve a leitura ao mudar espaçamento do texto.
+
+## Linguagem e movimento
+
+Escreva em português brasileiro, com verbos claros, frases curtas e tom tranquilo. Evite travessões na interface, repreensões, promessas ou incentivo genérico. Use termos consistentes com a tela. Valide singular, plural, datas, moeda e separadores em pt-BR.
+
+| Condição | Texto de referência |
+|---|---|
+| Consulta semanal em andamento | Carregando resumo… |
+| Sem hábitos ou tarefas no período calculado | Nenhum hábito ou tarefa nos últimos sete dias. |
+| Nenhum cartão ativo, mesmo que existam arquivados | Nenhum cartão ativo. |
+| Histórico filtrado por matéria sem sessões | Nenhuma sessão nesta matéria. |
+| Nenhuma meta aberta, mesmo com metas concluídas | Nenhuma meta em aberto. |
+
+Anime somente uma mudança relevante. A tabela apresenta as durações do CSS em milissegundos.
+
+| Duração | Comportamento |
+|---|---|
+| 100 | Pressão do botão, escala 0,985 |
+| 140 | Fundo, contorno e texto dos filtros |
+| 150 | Fundo de botão e mudanças de cor de controles |
+| 160 | Entrada de aviso com opacidade e deslocamento de 4 px |
+| 180 | Progresso, anel, transformação das folhas, caule e abertura lateral |
+| 200 | Transformação da ficha, indicadores de expansão e largura da lateral |
+
+Com `prefers-reduced-motion: reduce`, desative animações e transições, mantenha o estado final perceptível e use rolagem imediata. Confira também efeitos iniciados por JavaScript. A rotina antiga de confete em `lib/effects.js` verifica essa preferência. Sua existência não autoriza novos confetes, partículas ou animações decorativas contínuas.
+
+## Restrições permanentes
+
+Preserve a identidade aprovada. Evite estética genérica de IA, degradês decorativos, sombras excessivas, cantos exagerados e cartões para cada informação. Não reutilize emojis funcionais quando houver ícone adequado. Preserve a expressão emocional do Diário. Não modifique dados ou regras de negócio para ajustar uma composição. Não use rolagem infinita. Não introduza mudanças estéticas sem justificativa e autorização.
+
+## Checklist obrigatório de criação, alteração e revisão
+
+Registre o resultado de cada item aplicável, a evidência e o que ficou pendente. Justifique itens inaplicáveis. Uma verificação não executada não conta como aprovação.
+
+- [ ] Ler este manual e [COLABORACAO.md](../COLABORACAO.md). Identificar a decisão vigente, os componentes compartilhados e a referência visual aprovada.
+- [ ] Confirmar o escopo e obter aprovação explícita para desvios. Registrar decisões novas junto com a implementação.
+- [ ] Conferir hierarquia, Inter, paleta, espaçamento, raios, símbolos e linguagem. Validar estados vazios, carregamento, erro, sucesso, seleção, desativação e textos longos com dados fictícios.
+- [ ] Testar 320, 390, 768, 1366 e 1440 px, ambos os temas e troca automática. Conferir também os limites afetados, orientação, teclado virtual, área segura e lateral aberta e recolhida.
+- [ ] Testar celular, tablet e desktop. Registrar navegador e aparelho. Distinguir emulação de dispositivo físico e incluir Safari.
+- [ ] Medir contraste nos fundos reais, alvos de toque e espaçamento. Verificar zoom, redistribuição, cores forçadas, estados sem cor e movimento reduzido.
+- [ ] Percorrer os fluxos por teclado, toque e leitor de tela. Verificar foco, nomes, mensagens, retorno de diálogos e alternativas aos gestos.
+- [ ] Conferir formatação regional, viradas de dia e mês, valores e unidades. Se houver progressão, testar limites imediatamente antes e depois de cada estágio.
+- [ ] Comparar capturas equivalentes antes e depois com os mesmos dados, tema e largura. Revisar regressões nos módulos que compartilham estilos e componentes.
+- [ ] Para implementação, executar `npm run build` e `npm run lint` em `raiz-react-source`. Relatar erros, avisos, limitações e pendências. Atualizar a continuidade e aguardar aprovação visual.
+
+**Evidência do 4C.** Os testes em Chromium com dados fictícios cobriram as cinco larguras e ambos os temas. Houve verificações específicas de teclado, toque emulado, foco, movimento, contraste e progressão. Permanecem pendentes aparelhos físicos, Safari, leitores de tela e conferência regional das datas. Não extrapole esses resultados para plataformas ou fluxos não testados.
