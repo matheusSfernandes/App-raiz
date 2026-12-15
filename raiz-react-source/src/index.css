@@ -132,7 +132,12 @@ button { font-family: inherit; }
 .password-toggle svg { width: 18px; height: 18px; }
 .auth-screen .btn { margin-top: 6px; }
 .auth-toggle { text-align: center; margin-top: 16px; font-size: 14px; color: var(--ink-soft); }
-.auth-toggle a { color: var(--accent); font-weight: 600; cursor: pointer; text-decoration: none; }
+.auth-label { display: block; margin-bottom: 6px; color: var(--ink-soft); font-size: 14px; font-weight: 500; }
+.auth-toggle button, .auth-remembered button {
+  background: transparent; border: 0; padding: 0 4px; min-height: var(--touch-target);
+  font: inherit; font-weight: 600; color: var(--accent); cursor: pointer;
+}
+.auth-toggle + .auth-toggle { margin-top: 0; }
 .auth-error { color: var(--danger); font-size: 14px; margin-top: 8px; min-height: 16px; font-weight: 500; }
 
 /* ============ Cabeçalho ============ */
@@ -420,6 +425,7 @@ button { font-family: inherit; }
 .calendar-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .cal-month { font-weight: 600; font-size: 16px; }
 .calendar-weekdays {
+  column-gap: 5px;
   display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); text-align: center;
   font-size: 12px; color: var(--ink-faint); font-weight: 500; margin-bottom: 6px;
 }
@@ -1017,7 +1023,6 @@ button { font-family: inherit; }
 .auth-screen .auth-remember input { width: 18px; height: 18px; flex: 0 0 auto; margin: 1px 0 0; padding: 0; accent-color: var(--accent); box-shadow: none; }
 .auth-remember small { display: block; font-size: 12px; color: var(--ink-faint); margin-top: 1px; }
 .auth-remembered { text-align: right; margin: -4px 0 8px; font-size: 14px; }
-.auth-remembered a { color: var(--accent); font-weight: 600; cursor: pointer; }
 @media (pointer: coarse) { .auth-remember { min-height: 44px; } }
 
 /* ============ Etapa 7: título da tela (B1) e primeiro acesso guiado (B2) ============ */
@@ -1777,6 +1782,7 @@ a.setting-row { text-decoration: none; color: inherit; }
   .main[data-view="financas"] .fin-stat { padding: 16px 8px; }
   .main[data-view="foco"] .wchart { height: 200px; gap: 12px; }
   .main[data-view="foco"] .wchart-bar { max-width: 48px; }
+  .main[data-view="historico"] .calendar-weekdays,
   .main[data-view="historico"] .calendar-grid { max-width: 620px; margin-inline: auto; gap: 8px; }
   .main[data-view="historico"] .calendar-nav, .main[data-view="historico"] .calendar-legend { max-width: 620px; margin-inline: auto; }
 }

@@ -3,15 +3,18 @@ import { sb } from '../lib/supabaseClient';
 import { authErrorPt } from '../lib/authErrors';
 import { EyeIcon, EyeOffIcon, LogoMark } from './ui/Icons';
 
-function PasswordInput({ value, onChange, placeholder, name }) {
+function PasswordInput({ value, onChange, label, name }) {
   const [show, setShow] = useState(false);
   return (
-    <div className="password-field">
-      <input type={show ? 'text' : 'password'} name={name} id={name} placeholder={placeholder} value={value} onChange={onChange} autoComplete="new-password" />
-      <button type="button" className="password-toggle" onClick={() => setShow(s => !s)} aria-label={show ? 'Esconder senha' : 'Mostrar senha'}>
-        {show ? <EyeOffIcon /> : <EyeIcon />}
-      </button>
-    </div>
+    <>
+      <label className="auth-label" htmlFor={name}>{label}</label>
+      <div className="password-field">
+        <input type={show ? 'text' : 'password'} name={name} id={name} value={value} onChange={onChange} autoComplete="new-password" />
+        <button type="button" className="password-toggle" onClick={() => setShow(s => !s)} aria-label={show ? 'Esconder senha' : 'Mostrar senha'}>
+          {show ? <EyeOffIcon /> : <EyeIcon />}
+        </button>
+      </div>
+    </>
   );
 }
 
@@ -52,8 +55,8 @@ export default function ResetPasswordScreen({ onDone }) {
       {/* O e-mail escondido diz ao gerenciador de senhas qual login atualizar */}
       <form onSubmit={handleSubmit} method="post" action="#" style={{ width: '100%' }}>
         <input type="email" name="email" autoComplete="username" value={email} readOnly hidden />
-        <PasswordInput name="new-password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Nova senha" />
-        <PasswordInput name="confirm-password" value={confirm} onChange={e => setConfirm(e.target.value)} placeholder="Confirme a nova senha" />
+        <PasswordInput name="new-password" value={password} onChange={e => setPassword(e.target.value)} label="Nova senha" />
+        <PasswordInput name="confirm-password" value={confirm} onChange={e => setConfirm(e.target.value)} label="Confirme a nova senha" />
         <button className="btn" type="submit">Salvar nova senha</button>
       </form>
       <div className="auth-error">{error}</div>
