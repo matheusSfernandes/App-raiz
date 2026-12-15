@@ -242,7 +242,7 @@ function CategoryChart({ month, onPick }) {
   return (
     <div className="fin-card">
       {rows.map(r => (
-        <button key={r.name} className="cat-row" onClick={() => onPick(r.name)} title={`${r.name}: ${brl(r.value)} (${Math.round(r.pct * 100)}% dos gastos). Toque para ver as movimentações.`}>
+        <button key={r.name} className="cat-row" onClick={() => onPick(r.name)} title={`${r.name}: ${brl(r.value)} (${Math.round(r.pct * 100)}% dos gastos). Selecione para ver as movimentações.`}>
           <div className="cat-top">
             <span className={`cat-name ${r.name === NO_CAT ? 'muted' : ''}`}>{r.name}</span>
             <span className="cat-val">{brl(r.value)} <span>{Math.round(r.pct * 100)}%</span></span>

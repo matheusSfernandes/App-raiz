@@ -99,7 +99,7 @@ export default function CalendarSettings() {
                 <li>No computador, abra <b>calendar.google.com</b>.</li>
                 <li>Em <b>Minhas agendas</b>, passe o mouse na sua agenda, clique nos três pontos e em <b>Configurações e compartilhamento</b>.</li>
                 <li>Role até <b>Integrar agenda</b> e copie o <b>Endereço secreto no formato iCal</b> (termina em .ics).</li>
-                <li>Cole aqui embaixo e toque em <b>Ligar agenda</b>.</li>
+                <li>Cole o endereço abaixo e selecione <b>Ligar agenda</b>.</li>
               </ol>
             )}
             <label className="form-label" htmlFor="calendar-url">Endereço secreto iCal</label>

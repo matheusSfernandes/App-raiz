@@ -279,7 +279,7 @@ export default function MetasView() {
             return (
               <section key={st.key} className={`goal-col ${st.key}`}>
                 <div className="week-day-head">{st.label}<span className="week-count">{list.length}</span></div>
-                {list.length === 0 && <div className="goal-col-empty">{st.key === 'todo' ? 'Nada esperando.' : st.key === 'doing' ? 'Toque numa meta e mova para cá.' : 'Nenhuma ainda.'}</div>}
+                {list.length === 0 && <div className="goal-col-empty">{st.key === 'todo' ? 'Nada esperando.' : st.key === 'doing' ? 'Selecione uma meta para movê-la para cá.' : 'Nenhuma ainda.'}</div>}
                 {list.map(g => card(g, { board: true }))}
               </section>
             );

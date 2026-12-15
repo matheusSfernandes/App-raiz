@@ -69,7 +69,7 @@ function ReviewItem({ r, sessionById, onDone }) {
         <div className="tx-date">Revisão de {info ? dayLabel(info.days) : ''}{ses ? ` · estudado em ${formatKeyBR(ses.date_key)}` : ''}{r.date_key < todayKey() ? ` · era para ${formatKeyBR(r.date_key)}` : ''}</div>
         {ses?.note && (
           <details className="rev-note">
-            <summary>Tente lembrar antes. Toque para ver o que você anotou</summary>
+            <summary>Tente lembrar antes. Abra para ver o que você anotou.</summary>
             <p>{ses.note}</p>
           </details>
         )}
