@@ -41,9 +41,11 @@ Matheus usa mais de uma IA no mesmo repositório. Uma não lê a memória da out
 
 - **Lote 4B (15/12, ChatGPT, chatgpt/refinamento-visual, 854247a):** composição dos dez módulos por dispositivo, controles de toque e marcador do horário restrito à régua de Seu dia. Build OK, mesmos 3 avisos de lint. Chromium com dados fictícios e Inter via Fontsource, 320/390/768/1366/1440, dois temas e menu lateral aberto/recolhido no desktop. 102 comparações com cdcc2f1 no Drive. Prévia externa sem confirmação (proxy 403).
 
+- **Lote 4C (ChatGPT, `chatgpt/refinamento-visual`, 485fd21 a 82199a7):** Matheus aprovou o 4B. Selos, níveis botânicos, broto, ícones, estados vazios, movimento e contraste implementados. Build OK, mesmos três avisos de lint. Chromium com dados fictícios nos dois temas, de 320 a 1440 px. Comparativos com 854247a em Raiz-4C.zip (Drive pendente).
+
 ## Retomada (para qualquer IA continuar)
 Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABORACAO.md no repositório matheusSfernandes/App-raiz, siga o Estado atual e a seção Retomada. Não trabalhe na main."*
-- **Refinamento visual:** Matheus aprovou o lote 4A. Aguardar aprovação visual do 4B. Não iniciar o 4C, abrir PR ou integrar à main sem autorização.
+- **Refinamento visual:** aguardar a aprovação visual de Matheus para o 4C. Manual e protocolo de design dependem de autorização específica posterior. Não iniciar o Lote 5, abrir PR ou integrar à main.
 - **Próximo passo:** corrigir, se Matheus quiser, as figuras do Lote B acima (conferir uma a uma, ramo próprio, prévia). Senão, Matheus decide o próximo assunto (checklist do Raiz; Etapa 7, preparar para vender).
 - **API do Raiz v2:** no ar. Falta só o teste ponta a ponta com a chave (dia, hábitos, progresso, metas, estudos, criar e concluir tarefa), por quem alcançar o host do Supabase; depois apagar a tarefa de teste e desmarcar o hábito de teste pelo app.
 - **Quem não tem o Claude:** pode gerar figuras e conferir pelo prompt acima; mudanças no banco (Supabase) qualquer IA aplica se Matheus autorizar, e registra no Diário.
