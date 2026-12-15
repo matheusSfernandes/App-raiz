@@ -1,3 +1,4 @@
+import { LevelCard } from '../ui/ProgressSymbols';
 import { useState, useEffect } from 'react';
 import { useAppData } from '../../context/AppDataContext';
 import { todayKey } from '../../lib/helpers';
@@ -177,21 +178,7 @@ export default function PerfilView({ onNavigate }) {
           )}
 
           <div className="section-title">Nível</div>
-          {levelInfo && (
-            <div className="level-card">
-              <div className="level-top">
-                <div className="level-icon">{levelInfo.level.icon}</div>
-                <div>
-                  <div className="level-name">{levelInfo.level.name}</div>
-                  <div className="level-pts">{levelInfo.totalPoints} pontos</div>
-                </div>
-              </div>
-              <div className="level-bar-track"><div className="level-bar-fill" style={{ width: `${levelInfo.barPct}%` }} /></div>
-              <div className="level-next">
-                {levelInfo.nextLevel ? `${levelInfo.nextLevel.min - levelInfo.totalPoints} pts para ${levelInfo.nextLevel.icon} ${levelInfo.nextLevel.name}` : 'Nível máximo alcançado'}
-              </div>
-            </div>
-          )}
+          {levelInfo && <LevelCard info={levelInfo} />}
           <div className="notif-hint" style={{ marginTop: 8 }}>{Math.max(0, 2 - usedThisMonth)} de 2 congelamentos de sequência disponíveis este mês</div>
 
           <button className="setting-row link-row" style={{ marginTop: 12 }} onClick={() => onNavigate('conquistas')}>

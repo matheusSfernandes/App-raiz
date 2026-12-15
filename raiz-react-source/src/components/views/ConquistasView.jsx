@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAppData } from '../../context/AppDataContext';
 import { computeAchievements, TIER_COLORS, ACHIEVEMENTS, AREAS, loadAchievementStats } from '../../lib/achievements';
-import { LockIcon } from '../ui/Icons';
+import { Medal, LevelCard } from '../ui/ProgressSymbols';
 import AreasCard from '../AreasCard';
 
 export default function ConquistasView() {
@@ -17,21 +17,7 @@ export default function ConquistasView() {
   return (
     <div className="view active">
       <div className="section-title"><span className="count">{info ? info.unlockedCount : 0} de {ACHIEVEMENTS.length} desbloqueadas</span></div>
-      {info && (
-        <div className="level-card" style={{ marginBottom: 20 }}>
-          <div className="level-top">
-            <div className="level-icon">{info.level.icon}</div>
-            <div>
-              <div className="level-name">{info.level.name}</div>
-              <div className="level-pts">{info.totalPoints} pontos</div>
-            </div>
-          </div>
-          <div className="level-bar-track"><div className="level-bar-fill" style={{ width: `${info.barPct}%` }} /></div>
-          <div className="level-next">
-            {info.nextLevel ? `${info.nextLevel.min - info.totalPoints} pts para ${info.nextLevel.icon} ${info.nextLevel.name}` : 'Nível máximo alcançado'}
-          </div>
-        </div>
-      )}
+      {info && <LevelCard info={info} />}
       <AreasCard />
       <div className="list-chips" style={{ marginBottom: 14 }}>
         {AREAS.map(ar => {
@@ -48,11 +34,8 @@ export default function ConquistasView() {
           const tc = TIER_COLORS[a.tier];
           return (
             <div className={`ach-card ${a.unlocked ? 'unlocked' : ''}`} key={a.id}>
-              <div className={`trophy ${a.unlocked ? 'unlocked' : 'locked'}`} style={{ '--tier-color': tc.color }}>
-                <span className="trophy-icon">{a.icon}</span>
-                {!a.unlocked && <span className="lock-badge"><LockIcon /></span>}
-              </div>
-              <div className="tier-tag" style={{ color: tc.color }}>{tc.label}</div>
+              <Medal achievement={a} />
+              <div className="tier-tag">{tc.label}{!a.unlocked && ' · Bloqueada'}</div>
               <div className="ach-title">{a.title}</div>
               <div className="ach-desc">{a.desc}</div>
               {a.unlocked ? (
