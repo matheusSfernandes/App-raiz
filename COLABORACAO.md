@@ -22,7 +22,13 @@ Matheus usa mais de uma IA no mesmo repositório. Uma não lê a memória da out
 - **Dados fictícios para ver o resultado:** ao entregar uma tela nova, Claude coloca dados de exemplo na conta de teste `matheusnoem@gmail.com` (id 74e1d03f-08c5-46b1-bcc3-1d99542b814d) e não precisa apagar depois. Nunca na conta principal.
 - **Sem rolagem infinita:** toda lista nova mostra um limite (ex.: 7 itens) e um botão "Ver mais" ou paginação. Matheus pediu em 09/12.
 
-## Estado atual (14/12/2026)
+## Protocolo obrigatório de design
+
+Toda IA deve consultar [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md) antes de criar, modificar ou revisar qualquer interface do Raiz. O manual é a referência oficial do aplicativo. Seu cumprimento é requisito obrigatório de toda revisão de interface.
+
+Nenhuma IA pode substituir a identidade visual aprovada por suas preferências estéticas. Propostas que contrariem ou modifiquem o padrão oficial exigem autorização explícita de Matheus antes da implementação. Registre toda nova decisão aprovada no manual junto com a implementação.
+
+## Estado atual
 - **Treino, biblioteca:** 79 exercícios no app, todos com figura. Listas de 07/12 e 09/12 concluídas (inclui mergulho nas paralelas refeito).
 - **ABCDE (09/12):** o modelo e a conta principal de Matheus (matheus9130) usam as variações que ele faz: francês e testa na polia (A e E), rosca scott na máquina (B e E), remada baixa aberta (B). A conta matheusnoem@gmail.com não foi alterada.
 - **Revisão de figuras (09/12):** os 6 do Lote A foram corrigidos e estão na main (mergulho nas paralelas, abdutora, agachamento sumô, leg press, cadeira flexora, remada baixa aberta). Faltam, como detalhe e sem urgência, os do Lote B em `registro/etapa-9-treino-biblioteca/PROMPT-CORRECAO-VERMELHO.md`: búlgaro, afundo, stiff, tríceps coice, crucifixo inverso com halteres e supino inclinado (opcionais: supino inclinado com halteres e fly inclinado). Levantamento terra: a da main tem o vermelho certo mas roupa estranha; pedir de costas, com regata e bermuda. Mergulho nas paralelas: na miniatura o vermelho pode parecer ombro.
@@ -35,18 +41,20 @@ Matheus usa mais de uma IA no mesmo repositório. Uma não lê a memória da out
 - **Refinamento visual, lote 1 (ChatGPT, ramo `chatgpt/refinamento-visual`, ainda fora da main):** CSS atualizado com paleta, contraste do calendário, botões, foco visível, tamanhos e espaçamentos. Lote 1 aprovado por Matheus. Não mergear sem aprovação.
 
 - **Refinamento visual, lote 2 (ChatGPT, mesmo ramo):** largura por módulo, grades semanais e quadro de metas adaptáveis, calendário limitado e gráfico de estudos ampliado. Aprovado por Matheus.
-- **Refinamento visual, lote 3 (ChatGPT, mesmo ramo):** rótulos, foco da ficha, calendário por teclado, botões e textos. Build OK, lint com os mesmos 3 avisos anteriores. Componentes testados no Chromium com dados simulados. Aguarda aprovação visual.
+- **Refinamento visual, lote 3 (ChatGPT, mesmo ramo):** rótulos, foco da ficha, calendário por teclado, botões e textos. Build OK, lint com os mesmos 3 avisos anteriores. Componentes testados no Chromium com dados simulados. Aprovado por Matheus.
 - **Lote 3.1 (15/12, ChatGPT, chatgpt/refinamento-visual):** calendário alinhado, autenticação por teclado, rótulos, títulos, abas, seletores de cor e textos. Build OK, mesmos 3 avisos de lint. Chromium local com dados fictícios, 44 capturas antes e 44 depois. Alinhamento com desvio de 0 px em 320/390/768/1366/1440 nos dois temas. Prévia externa ainda sem confirmação.
 - **Lote 4A (15/12, ChatGPT, chatgpt/refinamento-visual, cdcc2f1):** ações prioritárias em verde, abas sublinhadas, seletores locais segmentados, indicadores, estados vazios e consulta do Perfil. Build OK e mesmos 3 avisos de lint. Chromium local com dados simulados, teclado, toque emulado e temas claro e escuro. 66 pares de capturas contra 31fffed. Prévia externa sem confirmação.
 
 - **Lote 4B (15/12, ChatGPT, chatgpt/refinamento-visual, 854247a):** composição dos dez módulos por dispositivo, controles de toque e marcador do horário restrito à régua de Seu dia. Build OK, mesmos 3 avisos de lint. Chromium com dados fictícios e Inter via Fontsource, 320/390/768/1366/1440, dois temas e menu lateral aberto/recolhido no desktop. 102 comparações com cdcc2f1 no Drive. Prévia externa sem confirmação (proxy 403).
 
-- **Lote 4C (ChatGPT, `chatgpt/refinamento-visual`, 485fd21 a 82199a7):** Matheus aprovou o 4B. Selos, níveis botânicos, broto, ícones, estados vazios, movimento e contraste implementados. Build OK, mesmos três avisos de lint. Chromium com dados fictícios nos dois temas, de 320 a 1440 px. Comparativos com 854247a em Raiz-4C.zip (Drive pendente).
+- **Lote 4C aprovado visualmente por Matheus** em `chatgpt/refinamento-visual` (485fd21 a 921ff98). Selos, níveis, broto, ícones, mensagens e movimento validados em Chromium com dados fictícios. ZIP preservado, envio ao Drive pendente.
+- **Manual oficial criado** em [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md). Consulta obrigatória por todas as IAs. O Lote 5 é a próxima etapa visual e aguarda autorização.
 
 ## Retomada (para qualquer IA continuar)
 Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABORACAO.md no repositório matheusSfernandes/App-raiz, siga o Estado atual e a seção Retomada. Não trabalhe na main."*
-- **Refinamento visual:** aguardar a aprovação visual de Matheus para o 4C. Manual e protocolo de design dependem de autorização específica posterior. Não iniciar o Lote 5, abrir PR ou integrar à main.
-- **Próximo passo:** corrigir, se Matheus quiser, as figuras do Lote B acima (conferir uma a uma, ramo próprio, prévia). Senão, Matheus decide o próximo assunto (checklist do Raiz; Etapa 7, preparar para vender).
+- **Refinamento visual:** 4C aprovado. Ler o manual oficial antes de qualquer trabalho de interface. Aguardar autorização de Matheus para o Lote 5. Não abrir PR nem integrar à main sem autorização.
+- **Pendências:** validar em aparelhos físicos, Safari e leitores de tela. Conferir datas em pt-BR nas configurações regionais dos dispositivos. Um possível refinamento botânico das medalhas depende de proposta e aprovação futura.
+- **Outro assunto, fora do fluxo visual:** corrigir, se Matheus quiser, as figuras do Lote B acima (conferir uma a uma, ramo próprio, prévia). Senão, Matheus decide o próximo assunto (checklist do Raiz; Etapa 7, preparar para vender).
 - **API do Raiz v2:** no ar. Falta só o teste ponta a ponta com a chave (dia, hábitos, progresso, metas, estudos, criar e concluir tarefa), por quem alcançar o host do Supabase; depois apagar a tarefa de teste e desmarcar o hábito de teste pelo app.
 - **Quem não tem o Claude:** pode gerar figuras e conferir pelo prompt acima; mudanças no banco (Supabase) qualquer IA aplica se Matheus autorizar, e registra no Diário.
 - **Regras de Matheus:** figuras em traço preto sobre fundo branco, mesma pessoa, só o músculo principal em vermelho #D64541; no portal da ABS nunca alterar nada; sem travessões nos textos.
