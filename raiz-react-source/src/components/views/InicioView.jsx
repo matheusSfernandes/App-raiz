@@ -194,7 +194,7 @@ export default function InicioView({ onNavigate }) {
       <div className="section-title">Áreas da vida</div>
       {Object.keys(byArea).length === 0 ? (
         <div className="empty">
-          Nada por aqui ainda. Comece com um hábito pequeno ou uma tarefa de hoje.
+          Nenhum hábito ou tarefa para hoje.
           <div className="empty-actions">
             <button className="btn ghost" onClick={() => onNavigate?.('habitos', 'novo')}>Criar hábito</button>
             <button className="btn ghost" onClick={() => onNavigate?.('rotina', 'novo')}>Criar tarefa</button>
@@ -253,7 +253,8 @@ function WeeklySummaryCard() {
     return () => { cancelled = true; };
   }, [habits, user]);
 
-  if (!state || state.thisWeek === null) return <div className="empty">A semana ainda está no começo. Registre um hábito ou uma tarefa e o resumo aparece aqui.</div>;
+  if (!state) return <div className="empty" role="status">Carregando resumo…</div>;
+  if (state.thisWeek === null) return <div className="empty">Nenhum hábito ou tarefa nos últimos sete dias.</div>;
   const delta = state.lastWeek !== null ? state.thisWeek - state.lastWeek : null;
   const cls = delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat';
   const arrow = delta > 0 ? '↑' : delta < 0 ? '↓' : '=';

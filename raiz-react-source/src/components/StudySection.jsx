@@ -393,7 +393,7 @@ export function StudySubjects({ data }) {
         : subjects.length >= STUDY_LIMITS.subjects
           ? <div className="empty">Limite de {STUDY_LIMITS.subjects} matérias.</div>
           : <button type="button" className="btn add-toggle" onClick={() => setEditing('new')}><PlusIcon />Nova matéria</button>}
-      {subjects.length === 0 && !editing && <div className="empty">Nenhuma matéria ainda. Cadastre a primeira para registrar suas sessões e acompanhar a meta da semana.</div>}
+      {subjects.length === 0 && !editing && <div className="empty">Adicione uma matéria para acompanhar a meta semanal.</div>}
       <WeeksChart subjects={subjects} sessions={sessions} />
       {subjects.map(s => {
         const wk = weekMinutes(sessions, today, s.id);
@@ -446,7 +446,7 @@ export function StudyHistory({ data }) {
           {subjects.map(s => <button type="button" key={s.id} aria-pressed={filter === s.id} className={`list-chip ${filter === s.id ? 'on' : ''}`} onClick={() => { setFilter(s.id); setShown(PAGE); }}>{s.name}</button>)}
         </div>
       )}
-      {list.length === 0 ? <div className="empty">{filter === 'all' ? 'Registre uma sessão em “Hoje” para começar seu histórico.' : 'Nenhuma sessão nesta matéria.'}</div> : (
+      {list.length === 0 ? <div className="empty">{filter === 'all' ? 'Nenhuma sessão registrada.' : 'Nenhuma sessão nesta matéria.'}</div> : (
         <>
           <div className="study-total">{list.length} {list.length === 1 ? 'sessão' : 'sessões'} · {fmtMin(total)} no total</div>
           {list.slice(0, shown).map(s => {

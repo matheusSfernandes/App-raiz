@@ -281,7 +281,7 @@ export default function MetasView() {
             return (
               <section key={st.key} className={`goal-col ${st.key}`}>
                 <div className="week-day-head">{st.label}<span className="week-count">{list.length}</span></div>
-                {list.length === 0 && <div className="goal-col-empty">{st.key === 'todo' ? 'Nenhuma meta na fila.' : st.key === 'doing' ? 'Selecione uma meta para movê-la para cá.' : 'Nenhuma meta concluída.'}</div>}
+                {list.length === 0 && <div className="goal-col-empty">{st.key === 'todo' ? 'Nenhuma meta na fila.' : st.key === 'doing' ? 'Nenhuma meta em andamento.' : 'Nenhuma meta concluída.'}</div>}
                 {list.map(g => card(g, { board: true }))}
               </section>
             );
@@ -290,7 +290,7 @@ export default function MetasView() {
       ) : (
         <>
           {active.length === 0 && !formOpen && (
-            <div className="empty">Nenhuma meta em aberto. Em “Nova meta”, defina o que quer alcançar e o primeiro passo.</div>
+            <div className="empty">Nenhuma meta em aberto.</div>
           )}
           {active.map(g => card(g))}
 

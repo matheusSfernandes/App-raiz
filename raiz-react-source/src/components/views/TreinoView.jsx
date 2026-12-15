@@ -384,7 +384,7 @@ function PlansTab({ plans, onChanged, onStart, startChooser, onChooserShown }) {
       )}
       {formOpen && <PlanForm editing={editing} plans={plans} onCancel={() => setFormOpen(false)} onSaved={() => { setFormOpen(false); notifyWorkoutChanged(); onChanged(); }} />}
       {plans.length === 0 && !formOpen && (
-        <div className="empty">Crie o seu ou escolha um modelo pronto abaixo.</div>
+        <div className="empty">Crie um treino ou escolha um modelo.</div>
       )}
       {plans.map(p => (
         <PlanCard key={p.id} p={p} open={openId === p.id} onToggle={() => toggle(p.id)} onInfo={setInfo}
@@ -567,7 +567,7 @@ function WeekHome({ plans, schedule, slots, sessions, sets, onStart, onNewWorkou
   if (!plans.length) {
     return (
       <div className="empty">
-        Crie seu primeiro treino do zero ou escolha um modelo pronto.
+        Crie um treino para organizar a semana.
         <div style={{ marginTop: 12 }}><button type="button" className="btn add-toggle" onClick={onNewWorkout}><PlusIcon />Novo treino</button></div>
       </div>
     );
@@ -1367,7 +1367,7 @@ function HistoryTab({ sessions, sets, plans, plannedDays, onChanged }) {
     onChanged();
   }
 
-  if (!sessions.length) return <div className="empty">Quando você concluir um treino, as séries e cargas aparecerão aqui.</div>;
+  if (!sessions.length) return <div className="empty">Conclua um treino para ver o histórico.</div>;
 
   const best = points.length ? Math.max(...points.map(p => p.value)) : null;
   return (

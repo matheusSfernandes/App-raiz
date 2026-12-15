@@ -485,7 +485,7 @@ export default function RotinaView({ startNew = false, onNavigate }) {
         <>
           {activeRules.length > 0 && <div className="notif-hint" style={{ marginBottom: 10 }}>Para adicionar outra, abra “Por data” e escolha a repetição em “Nova tarefa”.</div>}
           {activeRules.length === 0 ? (
-            <div className="empty">Nenhuma tarefa recorrente. Em “Por data”, escolha “Nova tarefa” e defina a repetição.</div>
+            <div className="empty">Defina a repetição em “Por data” ao criar uma tarefa.</div>
           ) : activeRules.map(r => (
             <div className="row" key={r.id}>
               <div className="row-body">
@@ -540,7 +540,7 @@ export default function RotinaView({ startNew = false, onNavigate }) {
       {formOpen && <TaskForm editing={editing} defaultDate={viewedDate} defaultHorizon={horizon} noDateMode={noDateMode} onCancel={closeForm} onSaved={afterSave} />}
 
       {shownTasks.length === 0 ? (
-        <div className="empty">{noDateMode ? `Nada em ${horizonLabel(horizon)}.` : 'Nenhuma tarefa para este dia.'}</div>
+        <div className="empty">{noDateMode ? `Nenhuma tarefa em ${horizonLabel(horizon)}.` : 'Nenhuma tarefa para este dia.'}</div>
       ) : (
         sections.filter(s => groups[s.key] && groups[s.key].length).map(s => (
           <div className="routine-group" key={s.key}>

@@ -237,7 +237,7 @@ function BudgetCard({ month }) {
 function CategoryChart({ month, onPick }) {
   const { transactions } = useAppData();
   const rows = spendingByCategory(transactions, month);
-  if (!rows.length) return <div className="empty">Registre uma saída em “Novo registro” para ver seus gastos por categoria.</div>;
+  if (!rows.length) return <div className="empty">Nenhum gasto por categoria neste mês.</div>;
   const max = rows[0].value;
   return (
     <div className="fin-card">
@@ -371,7 +371,7 @@ function BillsTab({ month }) {
       <p className="fin-hint">Cadastre o que se repete todo mês. Ao marcar como paga, a conta vira uma movimentação do mês.</p>
       {editing ? <BillForm bill={editing === 'new' ? null : editing} onCancel={() => setEditing(null)} />
         : <button type="button" className="btn add-toggle" onClick={() => setEditing('new')}><PlusIcon />Nova conta fixa</button>}
-      {list.length === 0 && !editing && <div className="empty" style={{ marginTop: 12 }}>Nenhuma conta fixa neste mês. Adicione as que se repetem, como aluguel e internet.</div>}
+      {list.length === 0 && !editing && <div className="empty" style={{ marginTop: 12 }}>Nenhuma conta fixa neste mês.</div>}
       {outs.length > 0 && <>
         <div className="section-title">A pagar <span className="section-sub">{brl(totalOut)}/mês</span></div>
         <div className="fin-card">{outs.map(b => <BillRow key={b.id} bill={b} month={month} onEdit={setEditing} />)}</div>
@@ -569,7 +569,7 @@ function CardsTab() {
       {editing
         ? <CardForm key={editing === 'new' ? 'new' : editing.id} card={editing === 'new' ? null : editing} onCancel={() => setEditing(null)} />
         : <button type="button" className="btn add-toggle" onClick={() => setEditing('new')}><PlusIcon />Novo cartão</button>}
-      {active.length === 0 && !editing && <div className="empty">Nenhum cartão ainda. Cadastre um para acompanhar a fatura: o gasto no cartão só sai do saldo quando você paga a fatura.</div>}
+      {active.length === 0 && !editing && <div className="empty">Nenhum cartão ativo.</div>}
       {active.map(c => <CardBlock key={c.id} card={c} onEdit={setEditing} />)}
     </>
   );

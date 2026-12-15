@@ -397,7 +397,7 @@ export default function HabitosView({ startNew = false }) {
       </div>
       {formOpen && <HabitForm key={editing?.id || 'new'} editing={editing} onCancel={closeForm} />}
       {habits.length === 0 ? (
-        <div className="empty">Em “Novo hábito”, escolha algo simples, como ler uma página por dia.</div>
+        <div className="empty">Adicione seu primeiro hábito em “Novo hábito”.</div>
       ) : (
         <>
           {habits.map(h => <HabitRow key={h.id} habit={h} onEdit={openEdit} onOpen={x => setOpenId(x.id)} />)}
