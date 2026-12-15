@@ -371,7 +371,7 @@ function PlansTab({ plans, onChanged, onStart, startChooser, onChooserShown }) {
       {!formOpen && !chooser && <button type="button" className={`btn add-toggle${openId ? ' ghost' : ''}`} onClick={() => setChooser(true)}><PlusIcon />Novo treino</button>}
       {chooser && !formOpen && (
         <div className="nw-choose">
-          <button type="button" className="nw-opt" onClick={() => { setChooser(false); readyRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>
+          <button type="button" className="nw-opt" onClick={() => { setChooser(false); readyRef.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' }); }}>
             <span className="nw-title">Usar modelo pronto</span>
             <span className="nw-sub">ABCDE, ABC, Corpo todo e outros. Selecione "Usar este" e edite como quiser.</span>
           </button>
@@ -814,7 +814,7 @@ function TrainTab({ plans, schedule, slots, sessions, sets, draft, setDraft, las
   function goTo(i) {
     clearTimeout(advanceTimer.current);
     setDraft(d => ({ ...d, current: Math.min(Math.max(i, 0), d.exercises.length - 1) }));
-    topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    topRef.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
   }
 
   function updateSet(ei, si, patch) {

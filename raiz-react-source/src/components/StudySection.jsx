@@ -53,7 +53,7 @@ function WeekSummary({ sessions }) {
         <span className="study-chip">{d30} de 30 dias estudados</span>
         {best > streak && <span className="study-chip">Recorde: {best} dias</span>}
       </div>
-      <div className="study-week-s">{prev === 0 && cur === 0 ? 'Nada registrado ainda.' : prev === 0 ? 'Semana passada: sem registro.' : `${diff >= 0 ? '+' : '−'}${fmtMin(Math.abs(diff))} vs semana passada (${fmtMin(prev)})`}</div>
+      <div className="study-week-s">{prev === 0 && cur === 0 ? 'Sem sessões nesta semana e na anterior.' : prev === 0 ? 'Semana passada: sem registro.' : `${diff >= 0 ? '+' : '−'}${fmtMin(Math.abs(diff))} vs semana passada (${fmtMin(prev)})`}</div>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { LEVELS } from '../../lib/achievements';
-import { CalendarIcon, CheckIcon, FlameIcon, LockIcon, NavIcon, NAV_ITEMS } from './Icons';
+import { CalendarIcon, CheckIcon, FlameIcon, FreezeIcon, LockIcon, NavIcon, NAV_ITEMS } from './Icons';
 
 const areaViews = { tarefas: 'rotina', estudos: 'foco', diario: 'historico', geral: 'inicio' };
 const marks = {
@@ -11,6 +11,10 @@ const marks = {
 };
 
 function Motif({ area, id }) {
+  if (id === 'freeze1') return <FreezeIcon />;
+  if (id === 'gl_step') return <NavIcon item={{ path: 'M3 20h6v-6h6V8h6V4' }} />;
+  if (id === 'has_goal') return <NavIcon item={{ target: true }} />;
+  if (id === 'jr_first') return <NavIcon item={{ path: 'M4 4h12v16H4zM8 4v16M20 5v12' }} />;
   if (/^(streak|jr_streak|st_streak)/.test(id)) return <FlameIcon />;
   if (/^(logs|gl_done|st_review)/.test(id)) return <CheckIcon />;
   if (/^(age|wk_week|wk_4weeks|st_days)/.test(id)) return <CalendarIcon />;

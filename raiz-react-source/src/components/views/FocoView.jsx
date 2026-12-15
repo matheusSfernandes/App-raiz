@@ -98,7 +98,7 @@ export default function FocoView() {
           <circle className="focus-track" cx={cx} cy={cy} r={r} fill="none" strokeWidth={w} />
           <circle className={`focus-fill ${mode === 'break' ? 'break' : ''}`} cx={cx} cy={cy} r={r} fill="none" strokeWidth={w}
             strokeDasharray={circ} strokeDashoffset={offset} strokeLinecap="round"
-            transform={`rotate(-90 ${cx} ${cy})`} style={{ transition: 'stroke-dashoffset 1s linear' }} />
+            transform={`rotate(-90 ${cx} ${cy})`} />
           <text className="focus-time" x={cx} y={cy + 14} textAnchor="middle" fontSize="42">{mins}:{secs}</text>
         </svg>
       </div>

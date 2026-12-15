@@ -540,7 +540,7 @@ export default function RotinaView({ startNew = false, onNavigate }) {
       {formOpen && <TaskForm editing={editing} defaultDate={viewedDate} defaultHorizon={horizon} noDateMode={noDateMode} onCancel={closeForm} onSaved={afterSave} />}
 
       {shownTasks.length === 0 ? (
-        <div className="empty">{noDateMode ? `Nenhuma tarefa em ${horizonLabel(horizon)}.` : 'Nenhuma tarefa para este dia.'}</div>
+        <div className="empty">{noDateMode ? `Nenhuma tarefa na lista “${horizonLabel(horizon)}”.` : 'Nenhuma tarefa para este dia.'}</div>
       ) : (
         sections.filter(s => groups[s.key] && groups[s.key].length).map(s => (
           <div className="routine-group" key={s.key}>

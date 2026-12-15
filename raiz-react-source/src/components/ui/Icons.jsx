@@ -88,6 +88,10 @@ export function InlineIcon({ children }) {
   return <span className="inline-icon" aria-hidden="true">{children}</span>;
 }
 
+export function FreezeIcon() {
+  return <svg {...S}><path d="M12 2v20M3 7l18 10M3 17L21 7M9 4l3 3 3-3M9 20l3-3 3 3M3 11l4-2-1-4M21 13l-4 2 1 4M3 13l4 2-1 4M21 11l-4-2 1-4" /></svg>;
+}
+
 export function CardIcon() {
   return <svg {...S}><rect x="2" y="5" width="20" height="14" rx="3" /><path d="M2 10h20M6 15h4" /></svg>;
 }

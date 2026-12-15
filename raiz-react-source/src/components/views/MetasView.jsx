@@ -255,7 +255,7 @@ export default function MetasView() {
   function closeForm() { setFormOpen(false); setEditing(null); }
   const card = (g, extra = {}) => (
     <GoalCard key={g.id} goal={g} open={openId === g.id} onToggleOpen={() => setOpenId(openId === g.id ? null : g.id)}
-      onChanged={reload} onEdit={() => { setEditing(g); setFormOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }} {...extra} />
+      onChanged={reload} onEdit={() => { setEditing(g); setFormOpen(false); window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); }} {...extra} />
   );
 
   return (
