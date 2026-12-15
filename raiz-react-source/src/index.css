@@ -1206,7 +1206,7 @@ a.setting-row { text-decoration: none; color: inherit; }
   min-width: 0; align-self: flex-start;
 }
 .goal-col .week-day-head { padding: 2px 4px; }
-.goal-col.doing .week-day-head { color: var(--accent); }
+.goal-col.doing .week-day-head { color: var(--accent-hover); }
 .goal-col .week-count { background: var(--surface); }
 .goal-col .goal-item { box-shadow: none; margin-bottom: 8px; }
 .goal-col .goal-head { padding: 12px; }
