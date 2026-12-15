@@ -21,7 +21,7 @@ function QuitForm({ onCancel, onSaved }) {
     setSaving(true);
     const { error } = await sb.from('quit_habits').insert({ user_id: user.id, name: n, mode, daily_limit: lim, started_on: todayKey() });
     setSaving(false);
-    if (error) { showToast('Não consegui salvar. Tente de novo.'); return; }
+    if (error) { showToast('Não consegui salvar. Tente de novo.', undefined, { urgent: true }); return; }
     onSaved();
   }
 
@@ -59,7 +59,7 @@ function QuitCard({ habit, events, reload }) {
 
   async function run(fn, msg) {
     setBusy(true);
-    try { await fn(); await reload(); } catch { showToast(msg || 'Não consegui salvar. Tente de novo.'); }
+    try { await fn(); await reload(); } catch { showToast(msg || 'Não consegui salvar. Tente de novo.', undefined, { urgent: true }); }
     setBusy(false);
   }
 

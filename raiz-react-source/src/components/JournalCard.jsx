@@ -62,7 +62,7 @@ export default function JournalCard({ dateKey = todayKey(), title, onSaved }) {
       setEntry(row);
       onSaved?.(row);
     } catch {
-      showToast('Não consegui salvar o diário. Tente de novo.');
+      showToast('Não consegui salvar o diário. Tente de novo.', undefined, { urgent: true });
     }
     setSaving(false);
   }

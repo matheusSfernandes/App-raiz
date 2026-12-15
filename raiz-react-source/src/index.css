@@ -288,9 +288,9 @@ button { font-family: inherit; }
 .flag-mark { color: var(--warn); display: inline-flex; vertical-align: -2px; margin-right: 4px; }
 .flag-mark svg { width: 13px; height: 13px; }
 
-.day-picker { display: flex; gap: 5px; margin-bottom: 10px; max-width: 340px; }
+.day-picker { display: flex; gap: 4px; margin-bottom: 10px; max-width: 340px; }
 .day-chip {
-  flex: 1; min-width: 0; max-width: 44px; aspect-ratio: 1; border-radius: 9px; border: 1px solid var(--line);
+  flex: 1; min-width: 0; max-width: var(--touch-target); min-height: var(--touch-target); border-radius: 9px; border: 1px solid var(--line);
   background: var(--surface); color: var(--ink-soft); font-weight: 600; font-size: 14px; cursor: pointer;
 }
 .day-chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
@@ -395,6 +395,9 @@ button { font-family: inherit; }
 }
 .reschedule-row input { flex: 1; margin: 0; padding: 7px 10px; font-size: 14px; }
 .move-panel .reschedule-row { margin: 0 0 8px; }
+.reschedule-row .field { display: flex; flex-direction: column; }
+.reschedule-row .date-hint { order: 1; margin: 0 0 4px; }
+.reschedule-row input[type="date"] { order: 2; flex: none; min-height: var(--touch-target); }
 .move-quick { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 6px; }
 .move-chip, .list-chip {
   border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft); border-radius: 999px;
@@ -458,7 +461,8 @@ button { font-family: inherit; }
 }
 .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 5px; min-width: 0; }
 .cal-day {
-  aspect-ratio: 1; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  width: 100%;
+  min-height: var(--touch-target); aspect-ratio: 1; border-radius: 8px; display: flex; align-items: center; justify-content: center;
   font-size: 14px; font-weight: 500; color: var(--heat-ink); background: var(--heat-0);
   cursor: pointer; border: 1.5px solid transparent; position: relative; min-width: 0;
   font-variant-numeric: tabular-nums; transition: border-color .15s ease;
@@ -559,7 +563,7 @@ button { font-family: inherit; }
 .progress-chart .axis { fill: var(--ink-faint); font-size: 12px; font-family: 'Inter', sans-serif; }
 .progress-chart .line { stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .progress-chart .dot { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
-.btn:disabled { background: var(--surface-2); color: var(--ink-soft); cursor: not-allowed; }
+.btn:disabled, .auth-screen .btn[aria-disabled="true"] { background: var(--surface-2); color: var(--ink-soft); cursor: not-allowed; }
 
 /* ============ Treino: biblioteca, cards e ficha ============ */
 /* Figuras dos exercícios: traço preto em fundo branco.
@@ -1833,6 +1837,7 @@ a.setting-row { text-decoration: none; color: inherit; }
 }
 
 /* Lote 3: rótulos persistentes e controles acessíveis */
+.date-hint { display: block; margin: 4px 0 8px; color: var(--ink-soft); font-size: 14px; overflow-wrap: anywhere; }
 .field { display: block; min-width: 0; }
 .field > span:first-child {
   display: block; margin: 4px 0; font-size: 14px; font-weight: 500;
@@ -1848,7 +1853,7 @@ a.setting-row { text-decoration: none; color: inherit; }
   min-width: var(--touch-target); min-height: var(--touch-target);
 }
 .sheet-top { min-height: 52px; }
-button.cal-day { padding: 0; font-family: inherit; width: 100%; }
+button.cal-day { padding: 0; font-family: inherit; }
 button.cal-day:focus-visible, .field > :focus-visible {
   outline: 2px solid var(--accent); outline-offset: 1px;
 }

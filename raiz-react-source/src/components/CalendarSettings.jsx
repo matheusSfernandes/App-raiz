@@ -49,7 +49,7 @@ export default function CalendarSettings() {
       await refresh();
       await runSync(false); // o banco já pediu o primeiro download ao gravar
     } catch (e) {
-      showToast(e.message || 'Não deu para salvar o link agora.');
+      showToast(e.message || 'Não deu para salvar o link agora.', undefined, { urgent: true });
     }
     setBusy('');
   }

@@ -1,3 +1,4 @@
+import DateInput from '../ui/DateInput';
 import { PanelTabs } from '../TabBar';
 import { isStudyMarker, cleanNotes } from '../../lib/study';
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
@@ -110,7 +111,7 @@ function TaskForm({ editing, defaultDate, defaultHorizon, noDateMode, onCancel, 
         <>
           <div className="two"><label className="field">
             <span>Data</span>
-            <input type="date" value={date} onChange={e => setDate(e.target.value)} />
+            <DateInput value={date} onChange={e => setDate(e.target.value)} />
           </label></div>
           <div className="form-label">Início</div>
           <TimeInput value={start} onChange={setStart} label="Início" />
@@ -230,7 +231,7 @@ function MovePanel({ task, allowLists, onToDate, onToList, onCancel }) {
       <div className="reschedule-row">
         <label className="field">
           <span>Outra data</span>
-          <input type="date" value={date} onChange={e => setDate(e.target.value)} aria-label="Outra data" />
+          <DateInput value={date} onChange={e => setDate(e.target.value)} aria-label="Outra data" />
         </label>
         <button className="subtask-save-btn" onClick={() => onToDate(date)}>Mover</button>
         <button className="del-btn" aria-label="Cancelar" onClick={onCancel}>×</button>

@@ -48,9 +48,9 @@ export function AppDataProvider({ user, children }) {
   const [toasts, setToasts] = useState([]);
   const toastId = useRef(0);
 
-  const showToast = useCallback((msg, ms = 3400) => {
+  const showToast = useCallback((msg, ms = 3400, { urgent = false } = {}) => {
     const id = ++toastId.current;
-    setToasts(t => [...t, { id, msg }]);
+    setToasts(t => [...t, { id, msg, urgent }]);
     setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), ms);
   }, []);
 

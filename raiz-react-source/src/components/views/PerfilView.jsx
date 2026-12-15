@@ -1,3 +1,4 @@
+import DateInput from '../ui/DateInput';
 import { LevelCard } from '../ui/ProgressSymbols';
 import { useState, useEffect } from 'react';
 import { useAppData } from '../../context/AppDataContext';
@@ -165,7 +166,7 @@ export default function PerfilView({ onNavigate }) {
 
               <div className="section-title">Meta em destaque</div>
               <div className="profile-field"><label htmlFor="profile-goalLabel">Nome da meta</label><input id="profile-goalLabel" type="text" value={draft.goalLabel} onChange={e => setField('goalLabel', e.target.value)} placeholder="Ex: Entrega do TCC" /></div>
-              <div className="profile-field"><label htmlFor="profile-goalDate">Data</label><input id="profile-goalDate" type="date" value={draft.goalDate} onChange={e => setField('goalDate', e.target.value)} /></div>
+              <div className="profile-field"><label htmlFor="profile-goalDate">Data</label><DateInput id="profile-goalDate" value={draft.goalDate} onChange={e => setField('goalDate', e.target.value)} /></div>
 
               <div className="section-title">Orçamento mensal</div>
               <div className="profile-field"><label htmlFor="profile-budgetLimit">Limite de gastos (R$)</label><input id="profile-budgetLimit" type="number" value={draft.budgetLimit} onChange={e => setField('budgetLimit', e.target.value)} placeholder="Ex: 1500" /></div>

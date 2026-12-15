@@ -1,3 +1,4 @@
+import DateInput from '../ui/DateInput';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAppData } from '../../context/AppDataContext';
 import { sb } from '../../lib/supabaseClient';
@@ -78,7 +79,7 @@ export function GoalForm({ editing, onCancel, onSaved, workoutOnly = false, exer
       </label>
       {hasDate && <div className="two"><label className="field">
         <span>Prazo</span>
-        <input type="date" value={date} onChange={e => setDate(e.target.value)} />
+        <DateInput value={date} onChange={e => setDate(e.target.value)} />
       </label></div>}
       {!editing && !isWorkout && (
         <>

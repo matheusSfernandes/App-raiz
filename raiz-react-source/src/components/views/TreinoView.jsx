@@ -463,7 +463,7 @@ function WeekEditor({ plans, schedule, slots, onCancel, onSaved }) {
       await saveProfile({ workout_week_log: nextWeekLog(profile.workout_week_log, mondayKey(todayKey()), days) });
     }
     setSaving(false);
-    if (error) { showToast('Não deu para salvar a semana. Tente de novo.'); return; }
+    if (error) { showToast('Não deu para salvar a semana. Tente de novo.', undefined, { urgent: true }); return; }
     showToast('Semana de treino salva. Os treinos aparecem no Seu dia e na Semana da Rotina.');
     notifyWorkoutChanged();
     onSaved();
@@ -808,7 +808,7 @@ function TrainTab({ plans, schedule, slots, sessions, sets, draft, setDraft, las
     setDraft(d => ({ ...d, exercises: d.exercises.map((x, i) => (i === ei ? { ...x, restSec: n } : x)) }));
     if (!target?.peId) return;
     const { error } = await sb.from('workout_plan_exercises').update({ rest_seconds: n }).eq('id', target.peId);
-    if (error) showToast('Não deu para salvar o descanso no treino. Vale só para hoje.');
+    if (error) showToast('Não deu para salvar o descanso no treino. Vale só para hoje.', undefined, { urgent: true });
     else onRestSaved?.();
   }
   function goTo(i) {
@@ -877,7 +877,7 @@ function TrainTab({ plans, schedule, slots, sessions, sets, draft, setDraft, las
       user_id: user.id, plan_id: draft.planId, plan_name: draft.planName, date_key: todayKey(),
       scheduled_plan_id: scheduled?.id ?? null, scheduled_plan_name: scheduled?.name ?? null,
     }).select().single();
-    if (error || !session) { lock.current = false; setSaving(false); showToast('Não deu para salvar. Tente de novo.'); return; }
+    if (error || !session) { lock.current = false; setSaving(false); showToast('Não deu para salvar. Tente de novo.', undefined, { urgent: true }); return; }
     const rows = [];
     draft.exercises.forEach(ex => {
       let n = 0;

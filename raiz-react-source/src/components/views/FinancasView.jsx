@@ -1,3 +1,4 @@
+import DateInput from '../ui/DateInput';
 import { PanelTabs } from '../TabBar';
 import { useState, useMemo, useRef } from 'react';
 import { useAppData } from '../../context/AppDataContext';
@@ -90,7 +91,7 @@ function TxForm({ tx, defaultDate, onCancel }) {
         </label>
         <label className="field">
           <span>Data</span>
-          <input type="date" value={date} onChange={e => setDate(e.target.value)} aria-label="Data" />
+          <DateInput value={date} onChange={e => setDate(e.target.value)} aria-label="Data" />
         </label>
       </div>
       {type === 'out' && (
@@ -273,7 +274,7 @@ function MonthsChart({ month, onPick }) {
         <strong>{monthLabel(shown.m)}</strong>
         <span>Entradas {brl(shown.inc)} · Saídas {brl(shown.out)} · Saldo <b className={shown.net < 0 ? 'neg' : ''}>{brl(shown.net)}</b></span>
       </div>
-      <div className="mchart" role="img" aria-label="Saldo dos últimos 6 meses" onMouseLeave={() => setHover(null)}>
+      <div className="mchart" role="group" aria-label="Saldo dos últimos 6 meses" onMouseLeave={() => setHover(null)}>
         {data.map(d => {
           const sel = d.m === month;
           const h = d.net >= 0 ? (posMax ? (d.net / posMax) * posH : 0) : (negMax ? (-d.net / negMax) * negH : 0);
@@ -281,10 +282,11 @@ function MonthsChart({ month, onPick }) {
             {sel && <span className={`mchart-val ${d.net < 0 ? 'below' : ''}`}>{brlShort(d.net)}</span>}
           </div>;
           return (
-            <button key={d.m} className="mchart-col" onMouseEnter={() => setHover(d.m)} onFocus={() => setHover(d.m)} onClick={() => onPick(d.m)} aria-label={`${monthLabel(d.m)}: saldo ${brl(d.net)}`}>
-              <div className="mchart-pos" style={{ height: posH }}>{d.net >= 0 && bar}</div>
-              <div className="mchart-neg" style={{ height: negH }}>{d.net < 0 && bar}</div>
+            <button type="button" key={d.m} className="mchart-col" aria-pressed={sel} onMouseEnter={() => setHover(d.m)} onFocus={() => setHover(d.m)} onClick={() => onPick(d.m)}>
+              <div aria-hidden="true" className="mchart-pos" style={{ height: posH }}>{d.net >= 0 && bar}</div>
+              <div aria-hidden="true" className="mchart-neg" style={{ height: negH }}>{d.net < 0 && bar}</div>
               <div className={`mchart-lbl ${sel ? 'sel' : ''}`}>{monthShort(d.m)}</div>
+              <span className="sr-only"> de {d.m.slice(0, 4)}, saldo {brl(d.net)}</span>
             </button>
           );
         })}

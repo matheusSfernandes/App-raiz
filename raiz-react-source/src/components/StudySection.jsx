@@ -1,3 +1,4 @@
+import DateInput from './ui/DateInput';
 import { moveSelection } from './TabBar';
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import { useAppData } from '../context/AppDataContext';
@@ -137,7 +138,7 @@ function RegisterForm({ subjects, reload }) {
       await reload();
       refreshTasks();
     } catch {
-      showToast('Não consegui salvar. Tente de novo.');
+      showToast('Não consegui salvar. Tente de novo.', undefined, { urgent: true });
     }
     setSaving(false);
   }
@@ -227,7 +228,7 @@ function PlanForm({ subjects, reload }) {
         <input type="text" maxLength={80} value={other} onChange={e => setOther(e.target.value)} />
       </label>}
       <div className="study-grid">
-        <label><span className="sleep-lbl">Data</span><input type="date" min={todayKey()} value={date} onChange={e => setDate(e.target.value)} /></label>
+        <label><span className="sleep-lbl">Data</span><DateInput min={todayKey()} value={date} onChange={e => setDate(e.target.value)} /></label>
         <div><span className="sleep-lbl">Horário (opcional)</span><TimeInput value={time} onChange={setTime} label="Horário (opcional)" emptyLabel="Sem horário" /></div>
       </div>
       <div className="sleep-lbl" style={{ marginBottom: -4 }}>Duração prevista</div>
@@ -319,7 +320,7 @@ function SubjectForm({ subject, onCancel, reload }) {
       if (r.error) throw r.error;
       await reload();
       onCancel();
-    } catch { showToast('Não consegui salvar a matéria.'); }
+    } catch { showToast('Não consegui salvar a matéria.', undefined, { urgent: true }); }
     setSaving(false);
   }
   return (
