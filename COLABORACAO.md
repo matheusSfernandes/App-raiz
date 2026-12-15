@@ -52,9 +52,11 @@ Nenhuma IA pode substituir a identidade visual aprovada por suas preferências e
 
 - **Lote 5.1 (ChatGPT, `chatgpt/refinamento-visual`, e39294c)** A01 a A03 implementados em App.jsx, Sidebar.jsx e index.css. Menu móvel modal, foco e contraste dos campos (mínimos de 3,29:1 no claro e 4,15:1 no escuro). Chromium com dados fictícios nas cinco larguras e dois temas. Build OK e três avisos de lint preexistentes.
 
+- **Lote 5.2 (ChatGPT, `chatgpt/refinamento-visual`, 540bba8)** Matheus aprovou o 5.1. M01 a M04 e B01 implementados. Datas por extenso, erros e confirmações de autenticação, gráfico de saldo, avisos e toque nas grades. Build OK, mesmos três avisos de lint. Chromium com dados fictícios nas cinco larguras e dois temas, incluindo regressão do menu e contraste. Exceção de largura a 320 px registrada no manual. Pendentes Safari, aparelhos físicos e leitores de tela.
+
 ## Retomada (para qualquer IA continuar)
 Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABORACAO.md no repositório matheusSfernandes/App-raiz, siga o Estado atual e a seção Retomada. Não trabalhe na main."*
-- **Refinamento visual:** aguardar a aprovação de Matheus para o 5.1. Não iniciar 5.2 ou 5.3, abrir PR ou integrar à main sem autorização. Conferir em aparelho físico o alvo Sair do menu. O axe indicou possível sobreposição, mas todos os toques emulados atingiram o botão.
+- **Refinamento visual:** aguardar a aprovação de Matheus para o 5.2. Não iniciar 5.3, abrir PR ou integrar à main sem autorização. No 5.3, conferir em aparelho físico o alvo Sair do menu. O axe indicou possível sobreposição, mas todos os toques emulados atingiram o botão.
 - **Pendências:** validar em aparelhos físicos, Safari e leitores de tela. Conferir datas em pt-BR nas configurações regionais dos dispositivos. Um possível refinamento botânico das medalhas depende de proposta e aprovação futura.
 - **Outro assunto, fora do fluxo visual:** corrigir, se Matheus quiser, as figuras do Lote B acima (conferir uma a uma, ramo próprio, prévia). Senão, Matheus decide o próximo assunto (checklist do Raiz; Etapa 7, preparar para vender).
 - **API do Raiz v2:** no ar. Falta só o teste ponta a ponta com a chave (dia, hábitos, progresso, metas, estudos, criar e concluir tarefa), por quem alcançar o host do Supabase; depois apagar a tarefa de teste e desmarcar o hábito de teste pelo app.
