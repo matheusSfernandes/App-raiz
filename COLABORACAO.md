@@ -39,9 +39,11 @@ Matheus usa mais de uma IA no mesmo repositório. Uma não lê a memória da out
 - **Lote 3.1 (15/12, ChatGPT, chatgpt/refinamento-visual):** calendário alinhado, autenticação por teclado, rótulos, títulos, abas, seletores de cor e textos. Build OK, mesmos 3 avisos de lint. Chromium local com dados fictícios, 44 capturas antes e 44 depois. Alinhamento com desvio de 0 px em 320/390/768/1366/1440 nos dois temas. Prévia externa ainda sem confirmação.
 - **Lote 4A (15/12, ChatGPT, chatgpt/refinamento-visual, cdcc2f1):** ações prioritárias em verde, abas sublinhadas, seletores locais segmentados, indicadores, estados vazios e consulta do Perfil. Build OK e mesmos 3 avisos de lint. Chromium local com dados simulados, teclado, toque emulado e temas claro e escuro. 66 pares de capturas contra 31fffed. Prévia externa sem confirmação.
 
+- **Lote 4B (15/12, ChatGPT, chatgpt/refinamento-visual, 854247a):** composição dos dez módulos por dispositivo, controles de toque e marcador do horário restrito à régua de Seu dia. Build OK, mesmos 3 avisos de lint. Chromium com dados fictícios e Inter via Fontsource, 320/390/768/1366/1440, dois temas e menu lateral aberto/recolhido no desktop. 102 comparações com cdcc2f1 no Drive. Prévia externa sem confirmação (proxy 403).
+
 ## Retomada (para qualquer IA continuar)
 Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABORACAO.md no repositório matheusSfernandes/App-raiz, siga o Estado atual e a seção Retomada. Não trabalhe na main."*
-- **Refinamento visual:** Matheus aprovou o lote 3.1. Aguardar aprovação visual do 4A e autorização explícita para 4B. Linha vermelha sobre texto das tarefas em Início > Seu dia reservada para 4B. Não iniciar 4C nem integrar à main.
+- **Refinamento visual:** Matheus aprovou o lote 4A. Aguardar aprovação visual do 4B. Não iniciar o 4C, abrir PR ou integrar à main sem autorização.
 - **Próximo passo:** corrigir, se Matheus quiser, as figuras do Lote B acima (conferir uma a uma, ramo próprio, prévia). Senão, Matheus decide o próximo assunto (checklist do Raiz; Etapa 7, preparar para vender).
 - **API do Raiz v2:** no ar. Falta só o teste ponta a ponta com a chave (dia, hábitos, progresso, metas, estudos, criar e concluir tarefa), por quem alcançar o host do Supabase; depois apagar a tarefa de teste e desmarcar o hábito de teste pelo app.
 - **Quem não tem o Claude:** pode gerar figuras e conferir pelo prompt acima; mudanças no banco (Supabase) qualquer IA aplica se Matheus autorizar, e registra no Diário.
