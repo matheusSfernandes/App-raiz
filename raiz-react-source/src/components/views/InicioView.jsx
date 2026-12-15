@@ -105,8 +105,8 @@ function TodayCard({ habits, tasks, workout, maxStreak, balance }) {
             transform={`rotate(-90 ${c} ${c})`} />
           <text className="ring-pct" x={c} y={c + 6} textAnchor="middle" fontSize="18">{Math.round(overallPct * 100)}%</text>
         </svg>
+        <Sprout pct={overallPct} />
       </div>
-      <Sprout pct={overallPct} />
       <div className="today-lines">
         <div>
           <div className="today-line-top"><span>Hábitos</span><span>{habitsDone}/{habitsToday.length}</span></div>

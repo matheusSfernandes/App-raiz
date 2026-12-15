@@ -474,8 +474,11 @@ export default function RotinaView({ startNew = false, onNavigate }) {
 
   return (
     <div className="view active">
-      <div className="section-title">Tarefas {!weekMode && <span className="count">{recMode ? `${activeRules.length} recorrentes` : shownTasks.length}</span>}</div>
+      <div className="module-heading">
+        <div className="section-title">Tarefas {!weekMode && <span className="count">{recMode ? `${activeRules.length} recorrentes` : shownTasks.length}</span>}</div>
 
+        {!weekMode && !recMode && !formOpen && <button type="button" className="btn add-toggle" onClick={openNew}><PlusIcon />Nova tarefa</button>}
+      </div>
       <PanelTabs label="Tarefas" value={weekMode ? 'week' : recMode ? 'rec' : noDateMode ? 'nodate' : 'date'} onChange={chooseMode}
         options={[['date', 'Por data'], ['week', 'Semana'], ['nodate', 'Listas'], ['rec', 'Recorrentes']]}>
       {weekMode ? <SemanaPanel onNavigate={onNavigate} /> : recMode ? (
@@ -534,7 +537,6 @@ export default function RotinaView({ startNew = false, onNavigate }) {
         </div>
       )}
 
-      {!formOpen && <button type="button" className="btn add-toggle" onClick={openNew}><PlusIcon />Nova tarefa</button>}
       {formOpen && <TaskForm editing={editing} defaultDate={viewedDate} defaultHorizon={horizon} noDateMode={noDateMode} onCancel={closeForm} onSaved={afterSave} />}
 
       {shownTasks.length === 0 ? (

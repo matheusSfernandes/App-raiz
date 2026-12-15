@@ -157,46 +157,50 @@ export default function HistoricoView({ initialTab }) {
         <button className="cal-arrow" aria-label="Próximo mês" onClick={() => setCalendarDate(d => new Date(d.getFullYear(), d.getMonth() + 1, 1))}>›</button>
       </div>
       {tab === 'diario' ? <DiaryList calendarDate={calendarDate} onOpenDay={k => { setTab('calendario'); selectDay(k); }} /> : <>
-      <div className="calendar-weekdays"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div>
-      <div className="calendar-grid">{cells}</div>
-      <div className="calendar-legend">
-        <span className="leg-label">Menos</span>
-        <span className="leg-dot heat-0" /><span className="leg-dot heat-1" /><span className="leg-dot heat-2" /><span className="leg-dot heat-3" /><span className="leg-dot heat-4" />
-        <span className="leg-label">Mais</span>
-      </div>
-
-      {dayDetail && (
-        <div>
-          <div className="section-title" style={{ marginTop: 20 }}>
-            {new Date(selectedKey + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}
+      <div className="history-month">
+        <div className="month-days">
+          <div className="calendar-weekdays"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div>
+          <div className="calendar-grid">{cells}</div>
+          <div className="calendar-legend">
+            <span className="leg-label">Menos</span>
+            <span className="leg-dot heat-0" /><span className="leg-dot heat-1" /><span className="leg-dot heat-2" /><span className="leg-dot heat-3" /><span className="leg-dot heat-4" />
+            <span className="leg-label">Mais</span>
+            <span className="today-key">Hoje</span>
           </div>
-          <JournalCard dateKey={selectedKey} title="Humor e anotação do dia" />
-          {(!dayDetail.habits.length && !dayDetail.tasks.length) ? (
-            <div className="empty">Nenhuma tarefa ou hábito neste dia.</div>
-          ) : (
-            <>
-              <div className="notif-hint">Use o quadrado ao lado de cada atividade para marcar ou desmarcar a conclusão.</div>
-              {dayDetail.habits.map(h => {
-                const done = dayDetail.loggedIds.includes(h.id);
-                return (
-                  <div className={`row ${done ? 'done' : ''}`} key={h.id}>
-                    <button className={`check ${done ? 'checked' : ''}`} disabled={busy} aria-label={h.name} aria-pressed={done}
-                      onClick={() => toggleDayHabit(h.id, !done)}><CheckIcon /></button>
-                    <div className="row-body"><div className="title">{h.name}</div><div className="meta">Hábito{h.streak ? ` · sequência ${h.streak}` : ''}</div></div>
-                  </div>
-                );
-              })}
-              {dayDetail.tasks.map(t => (
-                <div className={`row ${t.done ? 'done' : ''}`} key={t.id}>
-                  <button className={`check ${t.done ? 'checked' : ''}`} disabled={busy} aria-label={t.title} aria-pressed={t.done}
-                    onClick={() => toggleDayTask(t)}><CheckIcon /></button>
-                  <div className="row-body"><div className="title">{t.title}</div><div className="meta">Tarefa</div></div>
-                </div>
-              ))}
-            </>
-          )}
         </div>
-      )}
+        {dayDetail && (
+          <div className="day-details">
+            <div className="section-title">
+              {new Date(selectedKey + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}
+            </div>
+            <JournalCard dateKey={selectedKey} title="Humor e anotação do dia" />
+            {(!dayDetail.habits.length && !dayDetail.tasks.length) ? (
+              <div className="empty">Nenhuma tarefa ou hábito neste dia.</div>
+            ) : (
+              <>
+                <div className="notif-hint">Use o quadrado ao lado de cada atividade para marcar ou desmarcar a conclusão.</div>
+                {dayDetail.habits.map(h => {
+                  const done = dayDetail.loggedIds.includes(h.id);
+                  return (
+                    <div className={`row ${done ? 'done' : ''}`} key={h.id}>
+                      <button className={`check ${done ? 'checked' : ''}`} disabled={busy} aria-label={h.name} aria-pressed={done}
+                        onClick={() => toggleDayHabit(h.id, !done)}><CheckIcon /></button>
+                      <div className="row-body"><div className="title">{h.name}</div><div className="meta">Hábito{h.streak ? ` · sequência ${h.streak}` : ''}</div></div>
+                    </div>
+                  );
+                })}
+                {dayDetail.tasks.map(t => (
+                  <div className={`row ${t.done ? 'done' : ''}`} key={t.id}>
+                    <button className={`check ${t.done ? 'checked' : ''}`} disabled={busy} aria-label={t.title} aria-pressed={t.done}
+                      onClick={() => toggleDayTask(t)}><CheckIcon /></button>
+                    <div className="row-body"><div className="title">{t.title}</div><div className="meta">Tarefa</div></div>
+                  </div>
+                ))}
+              </>
+            )}
+          </div>
+        )}
+      </div>
       </>}
       </>}
       </PanelTabs>

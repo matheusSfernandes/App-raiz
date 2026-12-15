@@ -3,7 +3,7 @@ import { NAV_ITEMS, NavIcon } from './ui/Icons';
 
 export default function TabBar({ view, onNavigate }) {
   return (
-    <div className="tabbar">
+    <nav className="tabbar" aria-label="Navegação inferior">
       {NAV_ITEMS.filter(i => i.inTabbar).map(item => (
         <button
           key={item.view}
@@ -15,7 +15,7 @@ export default function TabBar({ view, onNavigate }) {
           <span>{item.label}</span>
         </button>
       ))}
-    </div>
+    </nav>
   );
 }
 
@@ -42,18 +42,21 @@ export function moveSelection(event) {
   if (item !== event.target) item.click();
 }
 
-export function PanelTabs({ label, options, value, onChange, children }) {
+export function PanelTabs({ label, options, value, onChange, action, children }) {
   const id = useId();
   return (
     <>
-      <div className="panel-tabs" role="tablist" aria-label={label} onKeyDown={moveSelection}>
-        {options.map(([key, text]) => (
-          <button type="button" key={key} id={`${id}-${key}`} role="tab"
-            aria-selected={value === key} aria-controls={id} tabIndex={value === key ? 0 : -1}
-            onClick={() => onChange(key)}>
-            {text}
-          </button>
-        ))}
+      <div className="panel-heading">
+        <div className="panel-tabs" role="tablist" aria-label={label} onKeyDown={moveSelection}>
+          {options.map(([key, text]) => (
+            <button type="button" key={key} id={`${id}-${key}`} role="tab"
+              aria-selected={value === key} aria-controls={id} tabIndex={value === key ? 0 : -1}
+              onClick={() => onChange(key)}>
+              {text}
+            </button>
+          ))}
+        </div>
+        {action}
       </div>
       <div role="tabpanel" id={id} aria-labelledby={`${id}-${value}`} tabIndex={0}>
         {children}

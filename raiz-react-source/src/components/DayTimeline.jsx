@@ -148,7 +148,10 @@ export default function DayTimeline({ onNavigate, workout = null }) {
         <div className="day-tl-scroll" ref={scroller} aria-label="Agenda de hoje">
           <div className="day-tl-grid" style={{ height: (lastHour - firstHour) * HOUR_PX + PAD * 2 }}>
             {hours.map(h => (
-              <div key={h} className="day-tl-hour" style={{ top: (h - firstHour) * HOUR_PX + PAD }}><span>{h}h</span></div>
+              <div key={h} className="day-tl-hour" style={{ top: (h - firstHour) * HOUR_PX + PAD }}>
+                {/* O marcador já identifica a hora quando ocupa este espaço na régua. */}
+                {(!showNow || Math.abs(top(now) - top(h * 60)) > 18) && <span>{h}h</span>}
+              </div>
             ))}
             {timed.map(({ task, event, habit, workout: w, s, e, lane, lanes, start, end }) => habit ? (
               <div key={`h-${habit.id}`} className={`day-tl-block habit ${habitDone(habit) ? 'done' : ''}`}

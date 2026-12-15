@@ -592,12 +592,13 @@ export default function FinancasView({ startNew = false }) {
 
   return (
     <div className="view active">
-      <div className="balance-hero"><div className="l">Saldo atual</div><Money v={balance} className={`v ${balance < 0 ? 'neg' : ''}`} /></div>
-      <div className="fin-proj">
-        <div className="fin-proj-top"><span>Projetado até o fim do mês</span><b className={proj.projected < 0 ? 'neg' : ''}>{brl(proj.projected)}</b></div>
-        <div className="fin-proj-sub">A pagar {brl(proj.toPay)}{proj.invoices > 0 && <> (faturas {brl(proj.invoices)})</>} · A receber {brl(proj.toReceive)}</div>
+      <div className="balance-summary">
+        <div className="balance-hero"><div className="l">Saldo atual</div><Money v={balance} className={`v ${balance < 0 ? 'neg' : ''}`} /></div>
+        <div className="fin-proj">
+          <div className="fin-proj-top"><span>Projetado até o fim do mês</span><b className={proj.projected < 0 ? 'neg' : ''}>{brl(proj.projected)}</b></div>
+          <div className="fin-proj-sub">A pagar {brl(proj.toPay)}{proj.invoices > 0 && <> (faturas {brl(proj.invoices)})</>} · A receber {brl(proj.toReceive)}</div>
+        </div>
       </div>
-
       <div className="day-nav" style={{ marginTop: 16 }}>
         <button className="cal-arrow" onClick={() => goMonth(shiftMonth(month, -1))} aria-label="Mês anterior">‹</button>
         <div className="day-nav-label">{monthLabel(month)}{!isCurrent && <button className="day-nav-today" onClick={() => goMonth(currentMonth())}>Mês atual</button>}</div>
@@ -605,19 +606,28 @@ export default function FinancasView({ startNew = false }) {
       </div>
 
       <PanelTabs label="Finanças" value={tab} onChange={setTab}
+        action={(tab === 'resumo' || tab === 'movs') && !formOpen && (
+          <button type="button" className="btn add-toggle" onClick={() => setFormOpen(true)}><PlusIcon />Novo registro</button>
+        )}
         options={[['resumo', 'Resumo'], ['movs', 'Movimentações'], ['fixas', 'Contas fixas'], ['cartoes', 'Cartões']]}>
-      {(tab === 'resumo' || tab === 'movs') && (formOpen
-        ? <TxForm key={month} defaultDate={defaultDate} onCancel={() => setFormOpen(false)} />
-        : <button type="button" className="btn add-toggle" onClick={() => setFormOpen(true)}><PlusIcon />Novo registro</button>)}
+      {(tab === 'resumo' || tab === 'movs') && formOpen && (
+        <TxForm key={month} defaultDate={defaultDate} onCancel={() => setFormOpen(false)} />
+      )}
 
       {tab === 'resumo' && <>
         <MonthStats month={month} />
         <BudgetCard month={month} />
         <BillsSummary month={month} onOpen={() => setTab('fixas')} />
-        <div className="section-title">Gastos por categoria</div>
-        <CategoryChart month={month} onPick={c => { setCatFilter(c); setTab('movs'); }} />
-        <div className="section-title">Últimos 6 meses</div>
-        <MonthsChart month={month} onPick={goMonth} />
+        <div className="finance-charts">
+          <div className="spending-categories">
+            <div className="section-title">Gastos por categoria</div>
+            <CategoryChart month={month} onPick={c => { setCatFilter(c); setTab('movs'); }} />
+          </div>
+          <div className="spending-months">
+            <div className="section-title">Últimos 6 meses</div>
+            <MonthsChart month={month} onPick={goMonth} />
+          </div>
+        </div>
       </>}
       {tab === 'movs' && <><div style={{ height: 12 }} /><TxList month={month} catFilter={catFilter} setCatFilter={setCatFilter} /></>}
       {tab === 'fixas' && <BillsTab month={month} />}

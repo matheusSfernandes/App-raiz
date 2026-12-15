@@ -283,12 +283,18 @@ export function StudyToday({ data }) {
   if (!sessions) return <div className="loading-state" style={{ padding: 30 }}><div className="spinner" /></div>;
   return (
     <>
-      <WeekSummary sessions={sessions} />
-      <ReviewsCard reviews={reviews} sessions={sessions} reload={reload} />
-      <PlansCard plans={plans} reload={reload} />
-      <RegisterForm subjects={subjects} reload={reload} />
-      <div style={{ height: 12 }} />
-      <PlanForm subjects={subjects} reload={reload} />
+      <div className="study-today">
+        <div className="study-overview">
+          <WeekSummary sessions={sessions} />
+          <ReviewsCard reviews={reviews} sessions={sessions} reload={reload} />
+          <PlansCard plans={plans} reload={reload} />
+        </div>
+        <div className="study-entry">
+          <RegisterForm subjects={subjects} reload={reload} />
+          <div style={{ height: 12 }} />
+          <PlanForm subjects={subjects} reload={reload} />
+        </div>
+      </div>
     </>
   );
 }

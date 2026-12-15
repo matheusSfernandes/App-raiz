@@ -260,17 +260,19 @@ export default function MetasView() {
 
   return (
     <div className="view active">
-      <div className="section-title"><span className="count">{active.length} {active.length === 1 ? 'meta' : 'metas'} em aberto</span></div>
+      <div className="module-heading">
+        <div className="section-title"><span className="count">{active.length} {active.length === 1 ? 'meta' : 'metas'} em aberto</span></div>
 
-      <div className="segmented" role="group" aria-label="Visualização das metas">
-        <button aria-pressed={view === 'list'} className={`seg-btn ${view === 'list' ? 'active' : ''}`} onClick={() => chooseView('list')}>Lista</button>
-        <button aria-pressed={view === 'board'} className={`seg-btn ${view === 'board' ? 'active' : ''}`} onClick={() => chooseView('board')}>Quadro</button>
+        <div className="segmented" role="group" aria-label="Visualização das metas">
+          <button aria-pressed={view === 'list'} className={`seg-btn ${view === 'list' ? 'active' : ''}`} onClick={() => chooseView('list')}>Lista</button>
+          <button aria-pressed={view === 'board'} className={`seg-btn ${view === 'board' ? 'active' : ''}`} onClick={() => chooseView('board')}>Quadro</button>
+        </div>
+
+        {!formOpen && !editing && <button type="button" className={`btn add-toggle${openId ? ' ghost' : ''}`} onClick={() => setFormOpen(true)}><PlusIcon />Nova meta</button>}
       </div>
-
       {(formOpen || editing) && (
         <GoalForm key={editing?.id || 'new'} editing={editing} onCancel={closeForm} onSaved={() => { closeForm(); reload(); }} />
       )}
-      {!formOpen && !editing && <button type="button" className={`btn add-toggle${openId ? ' ghost' : ''}`} onClick={() => setFormOpen(true)}><PlusIcon />Nova meta</button>}
 
       {view === 'board' ? (
         <div className="goal-board">

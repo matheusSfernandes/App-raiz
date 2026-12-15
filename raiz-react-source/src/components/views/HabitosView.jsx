@@ -222,7 +222,9 @@ function HabitRow({ habit, onEdit, onOpen }) {
           </div>
         </button>
         <div className={`streak-pill ${habit.streak >= 3 ? 'hot' : ''}`} title={flex ? 'Semanas seguidas' : 'Dias seguidos'}>
-          <FlameIcon />{habit.streak}{flex ? ' sem.' : ''}
+          <FlameIcon />{habit.streak}
+          <span className="streak-unit">{flex ? (habit.streak === 1 ? 'semana' : 'semanas') : (habit.streak === 1 ? 'dia' : 'dias')}</span>
+          {flex && <span className="streak-short" aria-hidden="true">sem.</span>}
         </div>
         <button className="edit-btn" aria-label="Editar" onClick={() => onEdit(habit)}><PencilIcon /></button>
       </div>
@@ -389,8 +391,10 @@ export default function HabitosView({ startNew = false }) {
 
   return (
     <div className="view active">
-      <div className="section-title">Meus hábitos <span className="count">{habits.length}</span></div>
-      {!formOpen && <button type="button" className="btn add-toggle" onClick={openNew}><PlusIcon />Novo hábito</button>}
+      <div className="module-heading">
+        <div className="section-title">Meus hábitos <span className="count">{habits.length}</span></div>
+        {!formOpen && <button type="button" className="btn add-toggle" onClick={openNew}><PlusIcon />Novo hábito</button>}
+      </div>
       {formOpen && <HabitForm key={editing?.id || 'new'} editing={editing} onCancel={closeForm} />}
       {habits.length === 0 ? (
         <div className="empty">Em “Novo hábito”, escolha algo simples, como ler uma página por dia.</div>

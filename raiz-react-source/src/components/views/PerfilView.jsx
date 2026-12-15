@@ -136,123 +136,128 @@ export default function PerfilView({ onNavigate }) {
 
   return (
     <div className="view active">
-      <div className="section-title">
-        Meu perfil
-        {!isEditing && <button type="button" className="btn ghost profile-edit" onClick={startEditing}><PencilIcon />Editar</button>}
-      </div>
-
-      {!isEditing ? (
-        <>
-          <ProfileValue label="Nome" value={profile.name} />
-          <ProfileValue label="Objetivo principal" value={profile.goal} />
-          <ProfileValue label="Frase favorita" value={profile.quote} fallback="Não definida" />
-
-          <div className="section-title">Meta em destaque</div>
-          <ProfileValue label="Nome da meta" value={profile.goal_label} fallback="Não definida" />
-          <ProfileValue label="Data" value={profile.goal_date && displayDate(profile.goal_date)} fallback="Não definida" />
-
-          <div className="section-title">Orçamento mensal</div>
-          <ProfileValue label="Limite de gastos" value={profile.budget_limit ? `R$ ${Number(profile.budget_limit).toFixed(2)}` : null} />
-        </>
-      ) : (
-        <>
-          <div className="profile-field"><label htmlFor="profile-name">Nome</label><input id="profile-name" type="text" value={draft.name} onChange={e => setField('name', e.target.value)} /></div>
-          <div className="profile-field"><label htmlFor="profile-goal">Objetivo principal</label><input id="profile-goal" type="text" value={draft.goal} onChange={e => setField('goal', e.target.value)} placeholder="Ex: Saúde, Estudos, Finanças" /></div>
-          <div className="profile-field"><label htmlFor="profile-quote">Frase favorita</label><input id="profile-quote" type="text" value={draft.quote} onChange={e => setField('quote', e.target.value)} placeholder="Sua motivação" /></div>
-
-          <div className="section-title">Meta em destaque</div>
-          <div className="profile-field"><label htmlFor="profile-goalLabel">Nome da meta</label><input id="profile-goalLabel" type="text" value={draft.goalLabel} onChange={e => setField('goalLabel', e.target.value)} placeholder="Ex: Entrega do TCC" /></div>
-          <div className="profile-field"><label htmlFor="profile-goalDate">Data</label><input id="profile-goalDate" type="date" value={draft.goalDate} onChange={e => setField('goalDate', e.target.value)} /></div>
-
-          <div className="section-title">Orçamento mensal</div>
-          <div className="profile-field"><label htmlFor="profile-budgetLimit">Limite de gastos (R$)</label><input id="profile-budgetLimit" type="number" value={draft.budgetLimit} onChange={e => setField('budgetLimit', e.target.value)} placeholder="Ex: 1500" /></div>
-
-          <div className="btn-row" style={{ marginTop: 16 }}>
-            <button className="btn ghost" onClick={cancelEditing}>Cancelar</button>
-            <button className="btn" onClick={handleSave}>Salvar</button>
+      <div className="profile-layout">
+        <div className="profile-account">
+          <div className="section-title">
+            Meu perfil
+            {!isEditing && <button type="button" className="btn ghost profile-edit" onClick={startEditing}><PencilIcon />Editar</button>}
           </div>
-        </>
-      )}
 
-      <div className="section-title">Aparência</div>
-      <div className="segmented" role="group" aria-label="Tema">
-        <button aria-pressed={theme === 'light'} className={`seg-btn ${theme === 'light' ? 'active' : ''}`} onClick={() => chooseTheme('light')}>Claro</button>
-        <button aria-pressed={theme === 'dark'} className={`seg-btn ${theme === 'dark' ? 'active' : ''}`} onClick={() => chooseTheme('dark')}>Escuro</button>
-        <button aria-pressed={theme === 'auto'} className={`seg-btn ${theme === 'auto' ? 'active' : ''}`} onClick={() => chooseTheme('auto')}>Automático</button>
-      </div>
-      <div className="notif-hint">Automático segue o tema do seu celular ou computador.</div>
+          {!isEditing ? (
+            <>
+              <ProfileValue label="Nome" value={profile.name} />
+              <ProfileValue label="Objetivo principal" value={profile.goal} />
+              <ProfileValue label="Frase favorita" value={profile.quote} fallback="Não definida" />
 
-      <div className="section-title">Preferências</div>
-      <button className="setting-row" role="switch" aria-checked={pushOn} onClick={togglePush} disabled={pushBusy}>
-        <div><div className="setting-text">Lembretes no celular</div><div className="setting-sub">{
-          support === 'ios-install' ? 'No iPhone, instale o app na Tela de Início para ativar'
-          : support !== 'ok' ? 'Este navegador não recebe notificações'
-          : 'Chegam mesmo com o app fechado (ative em cada aparelho)'}</div></div>
-        <span className={`switch ${pushOn ? 'on' : ''}`} />
-      </button>
-      {pushOn && <div className="setting-group">
-        {[['notify_habits', 'Hábitos', 'No horário definido em cada hábito'],
-          ['notify_tasks', 'Tarefas', 'Na hora de início da tarefa'],
-          ['notify_workouts', 'Treino', 'No horário do treino do dia, se você ainda não treinou'],
-          ['notify_evening', 'Lembrete gentil da noite', 'Às 21h, só se você não registrou nada no dia (no máximo um por dia)'],
-          ['notify_review', 'Revisão da semana', 'Domingo às 19h']].map(([field, label, sub]) => (
-          <button key={field} className="setting-row sub" role="switch" aria-checked={profile[field] !== false} onClick={() => toggleKind(field)}>
-            <div><div className="setting-text">{label}</div><div className="setting-sub">{sub}</div></div>
-            <span className={`switch ${profile[field] !== false ? 'on' : ''}`} />
-          </button>
-        ))}
-        <button className="link-btn" style={{ margin: '2px 0 4px 2px' }} disabled={pushBusy} onClick={testPush}>Enviar lembrete de teste</button>
-      </div>}
-      <button className="setting-row" role="switch" aria-checked={soundEnabled} onClick={toggleSound}>
-        <div><div className="setting-text">Som ao concluir</div><div className="setting-sub">Um toque curto ao marcar algo como feito</div></div>
-        <span className={`switch ${soundEnabled ? 'on' : ''}`} />
-      </button>
+              <div className="section-title">Meta em destaque</div>
+              <ProfileValue label="Nome da meta" value={profile.goal_label} fallback="Não definida" />
+              <ProfileValue label="Data" value={profile.goal_date && displayDate(profile.goal_date)} fallback="Não definida" />
 
-      <div className="section-title">Agenda</div>
-      <CalendarSettings />
+              <div className="section-title">Orçamento mensal</div>
+              <ProfileValue label="Limite de gastos" value={profile.budget_limit ? `R$ ${Number(profile.budget_limit).toFixed(2)}` : null} />
+            </>
+          ) : (
+            <>
+              <div className="profile-field"><label htmlFor="profile-name">Nome</label><input id="profile-name" type="text" value={draft.name} onChange={e => setField('name', e.target.value)} /></div>
+              <div className="profile-field"><label htmlFor="profile-goal">Objetivo principal</label><input id="profile-goal" type="text" value={draft.goal} onChange={e => setField('goal', e.target.value)} placeholder="Ex: Saúde, Estudos, Finanças" /></div>
+              <div className="profile-field"><label htmlFor="profile-quote">Frase favorita</label><input id="profile-quote" type="text" value={draft.quote} onChange={e => setField('quote', e.target.value)} placeholder="Sua motivação" /></div>
 
-      <div className="section-title">Seus dados</div>
-      <button className="setting-row link-row" onClick={handleBackup} disabled={backingUp}>
-        <div><div className="setting-text">{backingUp ? 'Gerando backup…' : 'Baixar backup'}</div><div className="setting-sub">Planilha com hábitos, tarefas, finanças e treinos</div></div>
-        <span className="chev">↓</span>
-      </button>
+              <div className="section-title">Meta em destaque</div>
+              <div className="profile-field"><label htmlFor="profile-goalLabel">Nome da meta</label><input id="profile-goalLabel" type="text" value={draft.goalLabel} onChange={e => setField('goalLabel', e.target.value)} placeholder="Ex: Entrega do TCC" /></div>
+              <div className="profile-field"><label htmlFor="profile-goalDate">Data</label><input id="profile-goalDate" type="date" value={draft.goalDate} onChange={e => setField('goalDate', e.target.value)} /></div>
 
-      <a className="setting-row link-row" href="/privacidade.html" target="_blank" rel="noopener">
-        <div><div className="setting-text">Política de privacidade</div><div className="setting-sub">Quais dados o Raiz guarda e seus direitos</div></div>
-        <span className="chev">›</span>
-      </a>
-      <a className="setting-row link-row" href="/termos.html" target="_blank" rel="noopener">
-        <div><div className="setting-text">Termos de uso</div><div className="setting-sub">Regras para usar o app</div></div>
-        <span className="chev">›</span>
-      </a>
-      <button className="setting-row link-row" onClick={() => setDeleteOpen(o => !o)} aria-expanded={deleteOpen}>
-        <div><div className="setting-text danger-text">Excluir conta</div><div className="setting-sub">Apaga a conta e todos os seus dados</div></div>
-        <span className="chev">›</span>
-      </button>
-      {deleteOpen && <DeleteAccount onCancel={() => setDeleteOpen(false)} onBackup={handleBackup} backingUp={backingUp} />}
+              <div className="section-title">Orçamento mensal</div>
+              <div className="profile-field"><label htmlFor="profile-budgetLimit">Limite de gastos (R$)</label><input id="profile-budgetLimit" type="number" value={draft.budgetLimit} onChange={e => setField('budgetLimit', e.target.value)} placeholder="Ex: 1500" /></div>
 
-      <div className="section-title">Nível</div>
-      {levelInfo && (
-        <div className="level-card">
-          <div className="level-top">
-            <div className="level-icon">{levelInfo.level.icon}</div>
-            <div>
-              <div className="level-name">{levelInfo.level.name}</div>
-              <div className="level-pts">{levelInfo.totalPoints} pontos</div>
+              <div className="btn-row" style={{ marginTop: 16 }}>
+                <button className="btn ghost" onClick={cancelEditing}>Cancelar</button>
+                <button className="btn" onClick={handleSave}>Salvar</button>
+              </div>
+            </>
+          )}
+
+          <div className="section-title">Nível</div>
+          {levelInfo && (
+            <div className="level-card">
+              <div className="level-top">
+                <div className="level-icon">{levelInfo.level.icon}</div>
+                <div>
+                  <div className="level-name">{levelInfo.level.name}</div>
+                  <div className="level-pts">{levelInfo.totalPoints} pontos</div>
+                </div>
+              </div>
+              <div className="level-bar-track"><div className="level-bar-fill" style={{ width: `${levelInfo.barPct}%` }} /></div>
+              <div className="level-next">
+                {levelInfo.nextLevel ? `${levelInfo.nextLevel.min - levelInfo.totalPoints} pts para ${levelInfo.nextLevel.icon} ${levelInfo.nextLevel.name}` : 'Nível máximo alcançado'}
+              </div>
             </div>
-          </div>
-          <div className="level-bar-track"><div className="level-bar-fill" style={{ width: `${levelInfo.barPct}%` }} /></div>
-          <div className="level-next">
-            {levelInfo.nextLevel ? `${levelInfo.nextLevel.min - levelInfo.totalPoints} pts para ${levelInfo.nextLevel.icon} ${levelInfo.nextLevel.name}` : 'Nível máximo alcançado'}
-          </div>
-        </div>
-      )}
-      <div className="notif-hint" style={{ marginTop: 8 }}>{Math.max(0, 2 - usedThisMonth)} de 2 congelamentos de sequência disponíveis este mês</div>
+          )}
+          <div className="notif-hint" style={{ marginTop: 8 }}>{Math.max(0, 2 - usedThisMonth)} de 2 congelamentos de sequência disponíveis este mês</div>
 
-      <button className="setting-row link-row" style={{ marginTop: 12 }} onClick={() => onNavigate('conquistas')}>
-        <div><div className="setting-text">Conquistas</div><div className="setting-sub">{levelInfo ? `${levelInfo.unlockedCount} de ${ACHIEVEMENTS.length} desbloqueadas` : 'Ver todas'}</div></div>
-        <span className="chev">›</span>
-      </button>
+          <button className="setting-row link-row" style={{ marginTop: 12 }} onClick={() => onNavigate('conquistas')}>
+            <div><div className="setting-text">Conquistas</div><div className="setting-sub">{levelInfo ? `${levelInfo.unlockedCount} de ${ACHIEVEMENTS.length} desbloqueadas` : 'Ver todas'}</div></div>
+            <span className="chev">›</span>
+          </button>
+        </div>
+        <div className="profile-settings">
+          <div className="section-title">Aparência</div>
+          <div className="segmented" role="group" aria-label="Tema">
+            <button aria-pressed={theme === 'light'} className={`seg-btn ${theme === 'light' ? 'active' : ''}`} onClick={() => chooseTheme('light')}>Claro</button>
+            <button aria-pressed={theme === 'dark'} className={`seg-btn ${theme === 'dark' ? 'active' : ''}`} onClick={() => chooseTheme('dark')}>Escuro</button>
+            <button aria-pressed={theme === 'auto'} className={`seg-btn ${theme === 'auto' ? 'active' : ''}`} onClick={() => chooseTheme('auto')}>Automático</button>
+          </div>
+          <div className="notif-hint">Automático segue o tema do seu celular ou computador.</div>
+
+          <div className="section-title">Preferências</div>
+          <button className="setting-row" role="switch" aria-checked={pushOn} onClick={togglePush} disabled={pushBusy}>
+            <div><div className="setting-text">Lembretes no celular</div><div className="setting-sub">{
+              support === 'ios-install' ? 'No iPhone, instale o app na Tela de Início para ativar'
+              : support !== 'ok' ? 'Este navegador não recebe notificações'
+              : 'Chegam mesmo com o app fechado (ative em cada aparelho)'}</div></div>
+            <span className={`switch ${pushOn ? 'on' : ''}`} />
+          </button>
+          {pushOn && <div className="setting-group">
+            {[['notify_habits', 'Hábitos', 'No horário definido em cada hábito'],
+              ['notify_tasks', 'Tarefas', 'Na hora de início da tarefa'],
+              ['notify_workouts', 'Treino', 'No horário do treino do dia, se você ainda não treinou'],
+              ['notify_evening', 'Lembrete gentil da noite', 'Às 21h, só se você não registrou nada no dia (no máximo um por dia)'],
+              ['notify_review', 'Revisão da semana', 'Domingo às 19h']].map(([field, label, sub]) => (
+              <button key={field} className="setting-row sub" role="switch" aria-checked={profile[field] !== false} onClick={() => toggleKind(field)}>
+                <div><div className="setting-text">{label}</div><div className="setting-sub">{sub}</div></div>
+                <span className={`switch ${profile[field] !== false ? 'on' : ''}`} />
+              </button>
+            ))}
+            <button className="link-btn" style={{ margin: '2px 0 4px 2px' }} disabled={pushBusy} onClick={testPush}>Enviar lembrete de teste</button>
+          </div>}
+          <button className="setting-row" role="switch" aria-checked={soundEnabled} onClick={toggleSound}>
+            <div><div className="setting-text">Som ao concluir</div><div className="setting-sub">Um toque curto ao marcar algo como feito</div></div>
+            <span className={`switch ${soundEnabled ? 'on' : ''}`} />
+          </button>
+
+          <div className="section-title">Agenda</div>
+          <CalendarSettings />
+
+          <div className="section-title">Seus dados</div>
+          <button className="setting-row link-row" onClick={handleBackup} disabled={backingUp}>
+            <div><div className="setting-text">{backingUp ? 'Gerando backup…' : 'Baixar backup'}</div><div className="setting-sub">Planilha com hábitos, tarefas, finanças e treinos</div></div>
+            <span className="chev">↓</span>
+          </button>
+
+          <a className="setting-row link-row" href="/privacidade.html" target="_blank" rel="noopener">
+            <div><div className="setting-text">Política de privacidade</div><div className="setting-sub">Quais dados o Raiz guarda e seus direitos</div></div>
+            <span className="chev">›</span>
+          </a>
+          <a className="setting-row link-row" href="/termos.html" target="_blank" rel="noopener">
+            <div><div className="setting-text">Termos de uso</div><div className="setting-sub">Regras para usar o app</div></div>
+            <span className="chev">›</span>
+          </a>
+          <button className="setting-row link-row" onClick={() => setDeleteOpen(o => !o)} aria-expanded={deleteOpen}>
+            <div><div className="setting-text danger-text">Excluir conta</div><div className="setting-sub">Apaga a conta e todos os seus dados</div></div>
+            <span className="chev">›</span>
+          </button>
+          {deleteOpen && <DeleteAccount onCancel={() => setDeleteOpen(false)} onBackup={handleBackup} backingUp={backingUp} />}
+        </div>
+      </div>
     </div>
   );
 }
