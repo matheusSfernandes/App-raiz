@@ -1,3 +1,4 @@
+import { PlusIcon } from './ui/Icons';
 import { useEffect, useState, useCallback } from 'react';
 import { useAppData } from '../context/AppDataContext';
 import { sb } from '../lib/supabaseClient';
@@ -152,9 +153,9 @@ export default function QuitSection() {
   return (
     <div className="quit-section">
       <div className="section-title">Para largar <span className="count">{habits.length}</span></div>
-      {!formOpen && <button className="add-toggle" onClick={() => setFormOpen(true)}>+ Algo para largar</button>}
+      {!formOpen && <button type="button" className="btn add-toggle ghost" onClick={() => setFormOpen(true)}><PlusIcon />Algo para largar</button>}
       {formOpen && <QuitForm onCancel={() => setFormOpen(false)} onSaved={() => { setFormOpen(false); reload(); }} />}
-      {habits.length === 0 && !formOpen && <div className="empty">Quer parar ou reduzir algo, como refrigerante, doce ou celular na cama? Adicione acima e acompanhe os dias.</div>}
+      {habits.length === 0 && !formOpen && <div className="empty">Escolha o que quer reduzir ou deixar de fazer e acompanhe os dias de progresso.</div>}
       {habits.slice(0, shown).map(h => <QuitCard key={h.id} habit={h} events={events} reload={reload} />)}
       {habits.length > shown && <button className="btn ghost" style={{ marginTop: 8 }} onClick={() => setShown(n => n + PAGE)}>Ver mais ({habits.length - shown})</button>}
     </div>

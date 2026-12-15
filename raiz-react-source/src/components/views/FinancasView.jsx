@@ -7,7 +7,7 @@ import {
   monthTotals, monthSpending, spendingByCategory, billsForMonth, isInvoicePay,
 } from '../../lib/finance';
 import { invoicesOf, projection, splitInstallments, shiftDateKey, CARD_LIMITS } from '../../lib/cards';
-import { TrashIcon, PencilIcon } from '../ui/Icons';
+import { PlusIcon, TrashIcon, PencilIcon } from '../ui/Icons';
 import { LIMITS, toNum, moneyProblem } from '../../lib/validate';
 
 // Valor que se ajusta ao espaço (M3)
@@ -237,7 +237,7 @@ function BudgetCard({ month }) {
 function CategoryChart({ month, onPick }) {
   const { transactions } = useAppData();
   const rows = spendingByCategory(transactions, month);
-  if (!rows.length) return <div className="empty">Nenhum gasto neste mês. Quando registrar, ele aparece aqui.</div>;
+  if (!rows.length) return <div className="empty">Registre uma saída em “Novo registro” para ver seus gastos por categoria.</div>;
   const max = rows[0].value;
   return (
     <div className="fin-card">
@@ -370,7 +370,7 @@ function BillsTab({ month }) {
     <>
       <p className="fin-hint">Cadastre o que se repete todo mês. Ao marcar como paga, a conta vira uma movimentação do mês.</p>
       {editing ? <BillForm bill={editing === 'new' ? null : editing} onCancel={() => setEditing(null)} />
-        : <button className="add-toggle" onClick={() => setEditing('new')}>+ Nova conta fixa</button>}
+        : <button type="button" className="btn add-toggle" onClick={() => setEditing('new')}><PlusIcon />Nova conta fixa</button>}
       {list.length === 0 && !editing && <div className="empty" style={{ marginTop: 12 }}>Nenhuma conta fixa neste mês. Adicione as que se repetem, como aluguel e internet.</div>}
       {outs.length > 0 && <>
         <div className="section-title">A pagar <span className="section-sub">{brl(totalOut)}/mês</span></div>
@@ -402,7 +402,7 @@ function TxList({ month, catFilter, setCatFilter }) {
         <div className="filter-pill">Categoria: <strong>{catFilter}</strong><button onClick={() => setCatFilter(null)} aria-label="Limpar filtro">×</button></div>
       )}
       {list.length === 0 ? (
-        <div className="empty">Nada {catFilter ? 'nessa categoria' : 'neste mês'} ainda. Registre a primeira movimentação acima.</div>
+        <div className="empty">Nenhuma movimentação {catFilter ? 'nesta categoria' : 'neste mês'}.</div>
       ) : (
         <div className="tx-list">{list.slice(0, shown).map(t => editing === t.id ? (
           <div key={t.id} style={{ padding: '10px 0' }}><TxForm tx={t} onCancel={() => setEditing(null)} /></div>
@@ -515,7 +515,7 @@ function InvoiceRow({ card, invoice }) {
         ))}
         {i.items.length > shown && <button type="button" className="link-btn" onClick={() => setShown(n => n + 6)}>Ver mais ({i.items.length - shown})</button>}
       </details>
-      {canPay && <button type="button" className="btn" disabled={busy} onClick={pay}>Pagar fatura</button>}
+      {canPay && <button type="button" className="btn ghost" disabled={busy} onClick={pay}>Pagar fatura</button>}
       {i.status === 'paid' && <button type="button" className="btn ghost" disabled={busy} onClick={undo}>Desfazer pagamento</button>}
     </div>
   );
@@ -568,7 +568,7 @@ function CardsTab() {
     <>
       {editing
         ? <CardForm key={editing === 'new' ? 'new' : editing.id} card={editing === 'new' ? null : editing} onCancel={() => setEditing(null)} />
-        : <button className="add-toggle" onClick={() => setEditing('new')}>+ Novo cartão</button>}
+        : <button type="button" className="btn add-toggle" onClick={() => setEditing('new')}><PlusIcon />Novo cartão</button>}
       {active.length === 0 && !editing && <div className="empty">Nenhum cartão ainda. Cadastre um para acompanhar a fatura: o gasto no cartão só sai do saldo quando você paga a fatura.</div>}
       {active.map(c => <CardBlock key={c.id} card={c} onEdit={setEditing} />)}
     </>
@@ -608,7 +608,7 @@ export default function FinancasView({ startNew = false }) {
         options={[['resumo', 'Resumo'], ['movs', 'Movimentações'], ['fixas', 'Contas fixas'], ['cartoes', 'Cartões']]}>
       {(tab === 'resumo' || tab === 'movs') && (formOpen
         ? <TxForm key={month} defaultDate={defaultDate} onCancel={() => setFormOpen(false)} />
-        : <button className="add-toggle" onClick={() => setFormOpen(true)}>+ Novo registro</button>)}
+        : <button type="button" className="btn add-toggle" onClick={() => setFormOpen(true)}><PlusIcon />Novo registro</button>)}
 
       {tab === 'resumo' && <>
         <MonthStats month={month} />

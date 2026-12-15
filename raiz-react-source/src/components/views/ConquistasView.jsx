@@ -37,8 +37,8 @@ export default function ConquistasView() {
         {AREAS.map(ar => {
           const list = info ? info.cards.filter(a => ar.id === 'todas' || a.area === ar.id) : [];
           return (
-            <button type="button" key={ar.id} className={`list-chip ${area === ar.id ? 'on' : ''}`} onClick={() => { setArea(ar.id); setShown(12); }}>
-              {ar.label}{info && <span className="list-chip-count">{list.filter(a => a.unlocked).length}/{list.length}</span>}
+            <button type="button" key={ar.id} aria-pressed={area === ar.id} className={`list-chip ${area === ar.id ? 'on' : ''}`} onClick={() => { setArea(ar.id); setShown(12); }}>
+              {ar.label}{info && ar.id !== 'todas' && <span className="list-chip-count">{list.filter(a => a.unlocked).length}/{list.length}</span>}
             </button>
           );
         })}

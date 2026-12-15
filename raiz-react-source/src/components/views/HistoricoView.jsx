@@ -30,7 +30,7 @@ function DiaryList({ calendarDate, onOpenDay }) {
     return () => { cancelled = true; };
   }, [user, y, m]);
   if (!rows) return null;
-  if (!rows.length) return <div className="empty">O diário deste mês está em branco. Uma linha por dia já conta a história.</div>;
+  if (!rows.length) return <div className="empty">Nenhuma anotação neste mês. Abra um dia no calendário para escrever no diário.</div>;
   return (
     <div className="fin-card">{rows.slice(0, shown).map(j => (
       <button className="diary-row" key={j.date_key} onClick={() => onOpenDay(j.date_key)}>
@@ -172,7 +172,7 @@ export default function HistoricoView({ initialTab }) {
           </div>
           <JournalCard dateKey={selectedKey} title="Humor e anotação do dia" />
           {(!dayDetail.habits.length && !dayDetail.tasks.length) ? (
-            <div className="empty">Nada registrado nesse dia. Tudo bem, nem todo dia precisa de registro.</div>
+            <div className="empty">Nenhuma tarefa ou hábito neste dia.</div>
           ) : (
             <>
               <div className="notif-hint">Use o quadrado ao lado de cada atividade para marcar ou desmarcar a conclusão.</div>

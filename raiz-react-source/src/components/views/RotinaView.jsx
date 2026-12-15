@@ -6,7 +6,7 @@ import { useAppData } from '../../context/AppDataContext';
 import { sb } from '../../lib/supabaseClient';
 import { CATEGORIES, DAY_LETTERS, DAY_NAMES, categorizeTask, todayKey, dateToKey } from '../../lib/helpers';
 import { loadRecurring, materializeRecurring, describeRecurrence } from '../../lib/recurring';
-import { CheckIcon, FlagIcon, PencilIcon, TrashIcon, CalendarIcon, ListIcon, MoreIcon } from '../ui/Icons';
+import { PlusIcon, CheckIcon, FlagIcon, PencilIcon, TrashIcon, CalendarIcon, ListIcon, MoreIcon } from '../ui/Icons';
 import { burstConfetti, playSuccessSound } from '../../lib/effects';
 import { timeToMin } from '../../lib/validate';
 import { HORIZONS, horizonOf, horizonLabel } from '../../lib/horizons';
@@ -480,9 +480,9 @@ export default function RotinaView({ startNew = false, onNavigate }) {
         options={[['date', 'Por data'], ['week', 'Semana'], ['nodate', 'Listas'], ['rec', 'Recorrentes']]}>
       {weekMode ? <SemanaPanel onNavigate={onNavigate} /> : recMode ? (
         <>
-          <div className="notif-hint" style={{ marginBottom: 10 }}>Para criar uma, use "+ Nova tarefa" em Por data e escolha como ela se repete.</div>
+          {activeRules.length > 0 && <div className="notif-hint" style={{ marginBottom: 10 }}>Para adicionar outra, abra “Por data” e escolha a repetição em “Nova tarefa”.</div>}
           {activeRules.length === 0 ? (
-            <div className="empty">Nada se repete por aqui ainda. Crie a primeira tarefa recorrente acima.</div>
+            <div className="empty">Nenhuma tarefa recorrente. Em “Por data”, escolha “Nova tarefa” e defina a repetição.</div>
           ) : activeRules.map(r => (
             <div className="row" key={r.id}>
               <div className="row-body">
@@ -534,11 +534,11 @@ export default function RotinaView({ startNew = false, onNavigate }) {
         </div>
       )}
 
-      {!formOpen && <button className="add-toggle" onClick={openNew}>+ Nova tarefa</button>}
+      {!formOpen && <button type="button" className="btn add-toggle" onClick={openNew}><PlusIcon />Nova tarefa</button>}
       {formOpen && <TaskForm editing={editing} defaultDate={viewedDate} defaultHorizon={horizon} noDateMode={noDateMode} onCancel={closeForm} onSaved={afterSave} />}
 
       {shownTasks.length === 0 ? (
-        <div className="empty">{noDateMode ? `Nada em ${horizonLabel(horizon)}.` : 'Nada por aqui ainda. Adicione a primeira tarefa acima.'}</div>
+        <div className="empty">{noDateMode ? `Nada em ${horizonLabel(horizon)}.` : 'Nenhuma tarefa para este dia.'}</div>
       ) : (
         sections.filter(s => groups[s.key] && groups[s.key].length).map(s => (
           <div className="routine-group" key={s.key}>

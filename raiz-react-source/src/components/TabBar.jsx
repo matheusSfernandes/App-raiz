@@ -46,11 +46,11 @@ export function PanelTabs({ label, options, value, onChange, children }) {
   const id = useId();
   return (
     <>
-      <div className="segmented" role="tablist" aria-label={label} onKeyDown={moveSelection}>
+      <div className="panel-tabs" role="tablist" aria-label={label} onKeyDown={moveSelection}>
         {options.map(([key, text]) => (
           <button type="button" key={key} id={`${id}-${key}`} role="tab"
             aria-selected={value === key} aria-controls={id} tabIndex={value === key ? 0 : -1}
-            className={`seg-btn ${value === key ? 'active' : ''}`} onClick={() => onChange(key)}>
+            onClick={() => onChange(key)}>
             {text}
           </button>
         ))}

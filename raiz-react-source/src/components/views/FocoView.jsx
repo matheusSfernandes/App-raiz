@@ -89,9 +89,9 @@ export default function FocoView() {
       {tab === 'cron' && (
         <>
           <div className="notif-hint" style={{ marginBottom: 8 }}>Modo Foco: blocos de 25 minutos com pausa de 5. Ao terminar, registre o estudo na aba Hoje.</div>
-      <div className="focus-mode-toggle" role="group" aria-label="Modo do cronômetro">
-        <button aria-pressed={mode === 'work'} className={`focus-mode-btn ${mode === 'work' ? 'active' : ''}`} onClick={() => switchMode('work')}>Foco · 25 min</button>
-        <button aria-pressed={mode === 'break'} className={`focus-mode-btn ${mode === 'break' ? 'active' : ''}`} onClick={() => switchMode('break')}>Pausa · 5 min</button>
+      <div className="segmented" role="group" aria-label="Modo do cronômetro">
+        <button aria-pressed={mode === 'work'} className={`seg-btn ${mode === 'work' ? 'active' : ''}`} onClick={() => switchMode('work')}>Foco · 25 min</button>
+        <button aria-pressed={mode === 'break'} className={`seg-btn ${mode === 'break' ? 'active' : ''}`} onClick={() => switchMode('break')}>Pausa · 5 min</button>
       </div>
       <div className="focus-timer-wrap">
         <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>

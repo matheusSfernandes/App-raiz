@@ -7,6 +7,7 @@ import { getTheme, setTheme } from '../../lib/theme';
 import { downloadBackup } from '../../lib/backup';
 import { forgetEmail } from '../../lib/remember';
 import { isOnline } from '../../lib/offline';
+import { PencilIcon } from '../ui/Icons';
 import CalendarSettings from '../CalendarSettings';
 import { pushSupport, currentSubscription, enablePush, disablePush, sendTestPush } from '../../lib/push';
 
@@ -19,6 +20,15 @@ function emptyDraft(profile) {
     goalDate: profile.goal_date || '',
     budgetLimit: profile.budget_limit || '',
   };
+}
+
+function ProfileValue({ label, value, fallback = 'Não definido' }) {
+  return (
+    <dl className="profile-readout">
+      <dt>{label}</dt>
+      <dd className={value ? undefined : 'unset'}>{value || fallback}</dd>
+    </dl>
+  );
 }
 
 export default function PerfilView({ onNavigate }) {
@@ -128,21 +138,21 @@ export default function PerfilView({ onNavigate }) {
     <div className="view active">
       <div className="section-title">
         Meu perfil
-        {!isEditing && <button className="edit-btn" onClick={startEditing}>Editar</button>}
+        {!isEditing && <button type="button" className="btn ghost profile-edit" onClick={startEditing}><PencilIcon />Editar</button>}
       </div>
 
       {!isEditing ? (
         <>
-          <div className="profile-field"><span className="profile-caption">Nome</span><div className="profile-value">{profile.name || 'Não definido'}</div></div>
-          <div className="profile-field"><span className="profile-caption">Objetivo principal</span><div className="profile-value">{profile.goal || 'Não definido'}</div></div>
-          <div className="profile-field"><span className="profile-caption">Frase favorita</span><div className="profile-value">{profile.quote || 'Não definida'}</div></div>
+          <ProfileValue label="Nome" value={profile.name} />
+          <ProfileValue label="Objetivo principal" value={profile.goal} />
+          <ProfileValue label="Frase favorita" value={profile.quote} fallback="Não definida" />
 
           <div className="section-title">Meta em destaque</div>
-          <div className="profile-field"><span className="profile-caption">Nome da meta</span><div className="profile-value">{profile.goal_label || 'Não definida'}</div></div>
-          <div className="profile-field"><span className="profile-caption">Data</span><div className="profile-value">{displayDate(profile.goal_date)}</div></div>
+          <ProfileValue label="Nome da meta" value={profile.goal_label} fallback="Não definida" />
+          <ProfileValue label="Data" value={profile.goal_date && displayDate(profile.goal_date)} fallback="Não definida" />
 
           <div className="section-title">Orçamento mensal</div>
-          <div className="profile-field"><span className="profile-caption">Limite de gastos</span><div className="profile-value">{profile.budget_limit ? `R$ ${Number(profile.budget_limit).toFixed(2)}` : 'Não definido'}</div></div>
+          <ProfileValue label="Limite de gastos" value={profile.budget_limit ? `R$ ${Number(profile.budget_limit).toFixed(2)}` : null} />
         </>
       ) : (
         <>

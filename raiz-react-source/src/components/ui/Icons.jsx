@@ -55,6 +55,10 @@ export function FlameIcon() {
 export function FlagIcon() {
   return (<svg {...S}><path d="M5 21V4M5 4h11l-2 4 2 4H5" /></svg>);
 }
+export function PlusIcon() {
+  return <svg {...S} aria-hidden="true" width="18" height="18"><path d="M5 12h14M12 5v14" /></svg>;
+}
+
 export function PencilIcon() {
   return (<svg {...S}><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" /></svg>);
 }

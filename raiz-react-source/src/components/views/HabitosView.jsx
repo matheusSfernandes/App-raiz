@@ -4,7 +4,7 @@ import { useAppData } from '../../context/AppDataContext';
 import { sb } from '../../lib/supabaseClient';
 import { CATEGORIES, DAY_LETTERS, DAY_NAMES, todayKey, dateToKey } from '../../lib/helpers';
 import { ALL_DAYS, isFlexible, isNumeric, bestStreak, formatAmount, weekStartKey, createdKey } from '../../lib/habits';
-import { CheckIcon, FlameIcon, PencilIcon } from '../ui/Icons';
+import { PlusIcon, CheckIcon, FlameIcon, PencilIcon } from '../ui/Icons';
 import { burstConfetti, playSuccessSound } from '../../lib/effects';
 import { LIMITS, toNum, maxMsg } from '../../lib/validate';
 import QuitSection from '../QuitSection';
@@ -390,10 +390,10 @@ export default function HabitosView({ startNew = false }) {
   return (
     <div className="view active">
       <div className="section-title">Meus hábitos <span className="count">{habits.length}</span></div>
-      {!formOpen && <button className="add-toggle" onClick={openNew}>+ Novo hábito</button>}
+      {!formOpen && <button type="button" className="btn add-toggle" onClick={openNew}><PlusIcon />Novo hábito</button>}
       {formOpen && <HabitForm key={editing?.id || 'new'} editing={editing} onCancel={closeForm} />}
       {habits.length === 0 ? (
-        <div className="empty">Nenhum hábito ainda. Comece com um bem pequeno, que caiba em qualquer dia.</div>
+        <div className="empty">Em “Novo hábito”, escolha algo simples, como ler uma página por dia.</div>
       ) : (
         <>
           {habits.map(h => <HabitRow key={h.id} habit={h} onEdit={openEdit} onOpen={x => setOpenId(x.id)} />)}

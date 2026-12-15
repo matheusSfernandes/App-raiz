@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useAppData } from '../../context/AppDataContext';
 import { sb } from '../../lib/supabaseClient';
 import { todayKey, formatKeyBR, dateToKey } from '../../lib/helpers';
-import { CheckIcon, TrashIcon, PencilIcon } from '../ui/Icons';
+import { PlusIcon, CheckIcon, TrashIcon, PencilIcon } from '../ui/Icons';
 import { LIMITS, toNum, maxMsg } from '../../lib/validate';
 import { burstConfetti, playSuccessSound, primeRestAudio, playRestDoneAlert } from '../../lib/effects';
 import TimeInput from '../ui/TimeInput';
@@ -368,7 +368,7 @@ function PlansTab({ plans, onChanged, onStart, startChooser, onChooserShown }) {
   return (
     <>
       <div className="tr-sub">Seus treinos</div>
-      {!formOpen && !chooser && <button className="add-toggle" onClick={() => setChooser(true)}>+ Novo treino</button>}
+      {!formOpen && !chooser && <button type="button" className={`btn add-toggle${openId ? ' ghost' : ''}`} onClick={() => setChooser(true)}><PlusIcon />Novo treino</button>}
       {chooser && !formOpen && (
         <div className="nw-choose">
           <button type="button" className="nw-opt" onClick={() => { setChooser(false); readyRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>
@@ -567,8 +567,8 @@ function WeekHome({ plans, schedule, slots, sessions, sets, onStart, onNewWorkou
   if (!plans.length) {
     return (
       <div className="empty">
-        Você ainda não tem treinos.
-        <div style={{ marginTop: 12 }}><button className="subtask-save-btn" onClick={onNewWorkout}>+ Novo treino</button></div>
+        Crie seu primeiro treino do zero ou escolha um modelo pronto.
+        <div style={{ marginTop: 12 }}><button type="button" className="btn add-toggle" onClick={onNewWorkout}><PlusIcon />Novo treino</button></div>
       </div>
     );
   }
@@ -662,7 +662,7 @@ function WeekHome({ plans, schedule, slots, sessions, sets, onStart, onNewWorkou
           })}
         </div>
       )}
-      <button className="add-toggle" style={{ marginTop: 12 }} onClick={onNewWorkout}>+ Novo treino</button>
+      <button type="button" className="btn add-toggle ghost" style={{ marginTop: 12 }} onClick={onNewWorkout}><PlusIcon />Novo treino</button>
       {info && <ExerciseSheet name={info.name} trigger={info.trigger} onClose={() => setInfo(null)} />}
     </>
   );
@@ -1367,7 +1367,7 @@ function HistoryTab({ sessions, sets, plans, plannedDays, onChanged }) {
     onChanged();
   }
 
-  if (!sessions.length) return <div className="empty">Nenhum treino concluído ainda. O primeiro é o que conta.</div>;
+  if (!sessions.length) return <div className="empty">Quando você concluir um treino, as séries e cargas aparecerão aqui.</div>;
 
   const best = points.length ? Math.max(...points.map(p => p.value)) : null;
   return (

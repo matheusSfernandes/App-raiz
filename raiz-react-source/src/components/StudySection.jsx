@@ -3,7 +3,7 @@ import { useEffect, useState, useCallback, useMemo } from 'react';
 import { useAppData } from '../context/AppDataContext';
 import { sb } from '../lib/supabaseClient';
 import { todayKey, formatKeyBR } from '../lib/helpers';
-import { TrashIcon, PencilIcon } from './ui/Icons';
+import { PlusIcon, TrashIcon, PencilIcon } from './ui/Icons';
 import TimeInput from './ui/TimeInput';
 import { REVIEW_DAYS, addMinutes, registerStudyPlan, SUBJECT_COLORS, STUDY_LIMITS, addDays, fmtMin, weekMinutes, parseReview, studyStreaks, daysStudied, weeklyBySubject } from '../lib/study';
 
@@ -386,7 +386,7 @@ export function StudySubjects({ data }) {
         ? <SubjectForm key={editing === 'new' ? 'new' : editing.id} subject={editing === 'new' ? null : editing} onCancel={() => setEditing(null)} reload={reload} />
         : subjects.length >= STUDY_LIMITS.subjects
           ? <div className="empty">Limite de {STUDY_LIMITS.subjects} matérias.</div>
-          : <button className="add-toggle" onClick={() => setEditing('new')}>+ Nova matéria</button>}
+          : <button type="button" className="btn add-toggle" onClick={() => setEditing('new')}><PlusIcon />Nova matéria</button>}
       {subjects.length === 0 && !editing && <div className="empty">Nenhuma matéria ainda. Cadastre a primeira para registrar suas sessões e acompanhar a meta da semana.</div>}
       <WeeksChart subjects={subjects} sessions={sessions} />
       {subjects.map(s => {
@@ -436,11 +436,11 @@ export function StudyHistory({ data }) {
     <>
       {subjects.length > 0 && (
         <div className="list-chips" style={{ marginBottom: 12 }}>
-          <button type="button" className={`list-chip ${filter === 'all' ? 'on' : ''}`} onClick={() => { setFilter('all'); setShown(PAGE); }}>Todas</button>
-          {subjects.map(s => <button type="button" key={s.id} className={`list-chip ${filter === s.id ? 'on' : ''}`} onClick={() => { setFilter(s.id); setShown(PAGE); }}>{s.name}</button>)}
+          <button type="button" aria-pressed={filter === 'all'} className={`list-chip ${filter === 'all' ? 'on' : ''}`} onClick={() => { setFilter('all'); setShown(PAGE); }}>Todas</button>
+          {subjects.map(s => <button type="button" key={s.id} aria-pressed={filter === s.id} className={`list-chip ${filter === s.id ? 'on' : ''}`} onClick={() => { setFilter(s.id); setShown(PAGE); }}>{s.name}</button>)}
         </div>
       )}
-      {list.length === 0 ? <div className="empty">Nenhuma sessão {filter === 'all' ? 'ainda. A primeira pode ser curta, de 25 minutos.' : 'nessa matéria ainda.'}</div> : (
+      {list.length === 0 ? <div className="empty">{filter === 'all' ? 'Registre uma sessão em “Hoje” para começar seu histórico.' : 'Nenhuma sessão nesta matéria.'}</div> : (
         <>
           <div className="study-total">{list.length} {list.length === 1 ? 'sessão' : 'sessões'} · {fmtMin(total)} no total</div>
           {list.slice(0, shown).map(s => {

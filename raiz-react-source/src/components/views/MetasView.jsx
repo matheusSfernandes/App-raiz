@@ -4,7 +4,7 @@ import { sb } from '../../lib/supabaseClient';
 import { CATEGORIES, AREA_COLORS } from '../../lib/helpers';
 import { loadGoals, goalProgress, deadlineLabel, GOAL_STAGES, goalStage, stageFields, suggestedTitle } from '../../lib/goals';
 import WorkoutGoalFields, { emptyWorkoutGoal, workoutGoalFromRow, workoutGoalProblem, workoutGoalColumns } from '../ui/WorkoutGoalFields';
-import { CheckIcon, PencilIcon, TrashIcon } from '../ui/Icons';
+import { PlusIcon, CheckIcon, PencilIcon, TrashIcon } from '../ui/Icons';
 import { burstConfetti, playSuccessSound } from '../../lib/effects';
 
 export function GoalForm({ editing, onCancel, onSaved, workoutOnly = false, exerciseNames }) {
@@ -204,7 +204,7 @@ function GoalCard({ goal, open, onToggleOpen, onChanged, onEdit, board }) {
               <input type="text" value={newStep} maxLength={120}
                 onChange={e => setNewStep(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') addStep(); }} />
             </label>
-            <button className="btn" onClick={addStep} disabled={!newStep.trim()} aria-label="Adicionar etapa">{board ? '+' : 'Adicionar'}</button>
+            <button className="btn ghost" onClick={addStep} disabled={!newStep.trim()} aria-label="Adicionar etapa">{board ? '+' : 'Adicionar'}</button>
           </div>}
           {board && targets.length > 0 && (
             <div className="move-quick week-move">
@@ -270,7 +270,7 @@ export default function MetasView() {
       {(formOpen || editing) && (
         <GoalForm key={editing?.id || 'new'} editing={editing} onCancel={closeForm} onSaved={() => { closeForm(); reload(); }} />
       )}
-      {!formOpen && !editing && <button className="add-toggle" onClick={() => setFormOpen(true)}>+ Nova meta</button>}
+      {!formOpen && !editing && <button type="button" className={`btn add-toggle${openId ? ' ghost' : ''}`} onClick={() => setFormOpen(true)}><PlusIcon />Nova meta</button>}
 
       {view === 'board' ? (
         <div className="goal-board">
@@ -279,7 +279,7 @@ export default function MetasView() {
             return (
               <section key={st.key} className={`goal-col ${st.key}`}>
                 <div className="week-day-head">{st.label}<span className="week-count">{list.length}</span></div>
-                {list.length === 0 && <div className="goal-col-empty">{st.key === 'todo' ? 'Nada esperando.' : st.key === 'doing' ? 'Selecione uma meta para movê-la para cá.' : 'Nenhuma ainda.'}</div>}
+                {list.length === 0 && <div className="goal-col-empty">{st.key === 'todo' ? 'Nenhuma meta na fila.' : st.key === 'doing' ? 'Selecione uma meta para movê-la para cá.' : 'Nenhuma meta concluída.'}</div>}
                 {list.map(g => card(g, { board: true }))}
               </section>
             );
@@ -288,7 +288,7 @@ export default function MetasView() {
       ) : (
         <>
           {active.length === 0 && !formOpen && (
-            <div className="empty">Nenhuma meta ainda. Escolha uma coisa de cada vez e divida em passos pequenos.</div>
+            <div className="empty">Nenhuma meta em aberto. Em “Nova meta”, defina o que quer alcançar e o primeiro passo.</div>
           )}
           {active.map(g => card(g))}
 
