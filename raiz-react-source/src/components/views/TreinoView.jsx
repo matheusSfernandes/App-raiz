@@ -1,3 +1,4 @@
+import { PanelTabs, moveSelection } from '../TabBar';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useAppData } from '../../context/AppDataContext';
 import { sb } from '../../lib/supabaseClient';
@@ -155,9 +156,9 @@ function PlanForm({ editing, plans = [], onCancel, onSaved }) {
       </label>
 
       <div className="pf-label">Cor do treino</div>
-      <div className="color-pick" role="radiogroup" aria-label="Cor do treino">
+      <div className="color-pick" role="radiogroup" aria-label="Cor do treino" onKeyDown={moveSelection}>
         {PLAN_COLORS.map(c => (
-          <button key={c.key} type="button" role="radio" aria-checked={color === c.key} aria-label={c.name} title={c.name}
+          <button key={c.key} type="button" role="radio" tabIndex={color === c.key ? 0 : -1} aria-checked={color === c.key} aria-label={c.name} title={c.name}
             className={`color-dot ${color === c.key ? 'on' : ''}`} style={{ '--pc': c.hex }} onClick={() => setColor(c.key)} />
         ))}
       </div>
@@ -217,7 +218,7 @@ function PlanForm({ editing, plans = [], onCancel, onSaved }) {
       </label>
       <div className="list-chips">
         {GROUPS.map(g => (
-          <button type="button" key={g} className={`list-chip ${grp === g ? 'on' : ''}`} onClick={() => setGrp(cur => (cur === g ? '' : g))}>{g}</button>
+          <button type="button" key={g} aria-pressed={grp === g} className={`list-chip ${grp === g ? 'on' : ''}`} onClick={() => setGrp(cur => (cur === g ? '' : g))}>{g}</button>
         ))}
       </div>
       {(matches.length > 0 || (q.trim() && !exact)) && (
@@ -925,16 +926,16 @@ function TrainTab({ plans, schedule, slots, sessions, sets, draft, setDraft, las
         <div className="next-task-meta">{doneSets} de {totalSets} séries feitas</div>
       </div>
 
-      <div className="segmented tr-mode">
-        <button className={`seg-btn ${mode === 'um' ? 'active' : ''}`} onClick={() => setMode('um')}>Um por vez</button>
-        <button className={`seg-btn ${mode === 'lista' ? 'active' : ''}`} onClick={() => setMode('lista')}>Lista</button>
+      <div className="segmented tr-mode" role="group" aria-label="Apresentação dos exercícios">
+        <button aria-pressed={mode === 'um'} className={`seg-btn ${mode === 'um' ? 'active' : ''}`} onClick={() => setMode('um')}>Um por vez</button>
+        <button aria-pressed={mode === 'lista'} className={`seg-btn ${mode === 'lista' ? 'active' : ''}`} onClick={() => setMode('lista')}>Lista</button>
       </div>
 
       {mode === 'um' && ex && (() => {
         const { goal, lastTxt } = exMeta(ex, lastByExercise[ex.name]);
         return (
           <div className="workout-ex one-ex">
-            <div className="one-dots" role="tablist" aria-label="Exercícios">
+            <div className="one-dots" role="group" aria-label="Exercícios">
               {draft.exercises.map((x, i) => {
                 const full = x.sets.length > 0 && x.sets.every(s => s.done);
                 return <button key={i} type="button" aria-label={`Exercício ${i + 1}: ${x.name}`} aria-current={i === current}
@@ -1477,11 +1478,8 @@ export default function TreinoView({ onNavigate }) {
 
       {status === 'ok' && (
         <>
-          <div className="segmented">
-            <button className={`seg-btn ${tab === 'treinar' ? 'active' : ''}`} onClick={() => setTab('treinar')}>{draft ? 'Em andamento' : 'Semana'}</button>
-            <button className={`seg-btn ${tab === 'modelos' ? 'active' : ''}`} onClick={() => setTab('modelos')}>Modelos</button>
-            <button className={`seg-btn ${tab === 'historico' ? 'active' : ''}`} onClick={() => setTab('historico')}>Histórico</button>
-          </div>
+          <PanelTabs label="Treino" value={tab} onChange={setTab}
+            options={[['treinar', draft ? 'Em andamento' : 'Semana'], ['modelos', 'Modelos'], ['historico', 'Histórico']]}>
           {tab === 'treinar' && (
             <TrainTab plans={plans} schedule={schedule} slots={slots} sessions={sessions} sets={sets} draft={draft} setDraft={setDraft} lastByExercise={lastByExercise}
               onFinished={load} onScheduleSaved={load} onRestSaved={load} onNavigate={onNavigate} onNewWorkout={() => { setOpenChooser(true); setTab('modelos'); }} />
@@ -1493,6 +1491,7 @@ export default function TreinoView({ onNavigate }) {
             }} />
           )}
           {tab === 'historico' && <HistoryTab sessions={sessions} sets={sets} plans={plans} plannedDays={Object.values(schedule).filter(Boolean).length} onChanged={load} />}
+          </PanelTabs>
           {draft?.rest && <><div className="rest-space" /><RestBar rest={draft.rest} onChange={setRest} /></>}
         </>
       )}

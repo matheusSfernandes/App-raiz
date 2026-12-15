@@ -1,3 +1,4 @@
+import { PanelTabs } from '../TabBar';
 import { useState, useMemo, useRef } from 'react';
 import { useAppData } from '../../context/AppDataContext';
 import { todayKey, formatKeyBR } from '../../lib/helpers';
@@ -603,13 +604,8 @@ export default function FinancasView({ startNew = false }) {
         <button className="cal-arrow" onClick={() => goMonth(shiftMonth(month, 1))} aria-label="Próximo mês">›</button>
       </div>
 
-      <div className="segmented">
-        <button className={`seg-btn ${tab === 'resumo' ? 'active' : ''}`} onClick={() => setTab('resumo')}>Resumo</button>
-        <button className={`seg-btn ${tab === 'movs' ? 'active' : ''}`} onClick={() => setTab('movs')}>Movimentações</button>
-        <button className={`seg-btn ${tab === 'fixas' ? 'active' : ''}`} onClick={() => setTab('fixas')}>Contas fixas</button>
-        <button className={`seg-btn ${tab === 'cartoes' ? 'active' : ''}`} onClick={() => setTab('cartoes')}>Cartões</button>
-      </div>
-
+      <PanelTabs label="Finanças" value={tab} onChange={setTab}
+        options={[['resumo', 'Resumo'], ['movs', 'Movimentações'], ['fixas', 'Contas fixas'], ['cartoes', 'Cartões']]}>
       {(tab === 'resumo' || tab === 'movs') && (formOpen
         ? <TxForm key={month} defaultDate={defaultDate} onCancel={() => setFormOpen(false)} />
         : <button className="add-toggle" onClick={() => setFormOpen(true)}>+ Novo registro</button>)}
@@ -626,6 +622,7 @@ export default function FinancasView({ startNew = false }) {
       {tab === 'movs' && <><div style={{ height: 12 }} /><TxList month={month} catFilter={catFilter} setCatFilter={setCatFilter} /></>}
       {tab === 'fixas' && <BillsTab month={month} />}
       {tab === 'cartoes' && <CardsTab />}
+      </PanelTabs>
     </div>
   );
 }

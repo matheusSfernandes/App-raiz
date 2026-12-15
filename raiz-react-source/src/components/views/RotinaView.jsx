@@ -1,3 +1,4 @@
+import { PanelTabs } from '../TabBar';
 import { isStudyMarker, cleanNotes } from '../../lib/study';
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import TimeInput from '../ui/TimeInput';
@@ -475,13 +476,8 @@ export default function RotinaView({ startNew = false, onNavigate }) {
     <div className="view active">
       <div className="section-title">Tarefas {!weekMode && <span className="count">{recMode ? `${activeRules.length} recorrentes` : shownTasks.length}</span>}</div>
 
-      <div className="segmented">
-        <button className={`seg-btn ${!noDateMode && !recMode && !weekMode ? 'active' : ''}`} onClick={() => chooseMode('date')}>Por data</button>
-        <button className={`seg-btn ${weekMode ? 'active' : ''}`} onClick={() => chooseMode('week')}>Semana</button>
-        <button className={`seg-btn ${noDateMode && !recMode ? 'active' : ''}`} onClick={() => chooseMode('nodate')}>Listas</button>
-        <button className={`seg-btn ${recMode ? 'active' : ''}`} onClick={() => chooseMode('rec')}>Recorrentes</button>
-      </div>
-
+      <PanelTabs label="Tarefas" value={weekMode ? 'week' : recMode ? 'rec' : noDateMode ? 'nodate' : 'date'} onChange={chooseMode}
+        options={[['date', 'Por data'], ['week', 'Semana'], ['nodate', 'Listas'], ['rec', 'Recorrentes']]}>
       {weekMode ? <SemanaPanel onNavigate={onNavigate} /> : recMode ? (
         <>
           <div className="notif-hint" style={{ marginBottom: 10 }}>Para criar uma, use "+ Nova tarefa" em Por data e escolha como ela se repete.</div>
@@ -518,9 +514,9 @@ export default function RotinaView({ startNew = false, onNavigate }) {
 
       {noDateMode && (
         <>
-          <div className="list-chips" role="tablist" aria-label="Listas">
+          <div className="list-chips" role="group" aria-label="Filtrar por lista">
             {HORIZONS.map(h => (
-              <button key={h.key} role="tab" aria-selected={horizon === h.key}
+              <button key={h.key} aria-pressed={horizon === h.key}
                 className={`list-chip ${horizon === h.key ? 'on' : ''}`} onClick={() => { setHorizon(h.key); setFormOpen(false); }}>
                 {h.label}{listCounts[h.key] ? <span className="list-chip-count">{listCounts[h.key]}</span> : null}
               </button>
@@ -558,6 +554,7 @@ export default function RotinaView({ startNew = false, onNavigate }) {
       )}
       </>
       )}
+      </PanelTabs>
     </div>
   );
 }

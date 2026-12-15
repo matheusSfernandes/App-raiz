@@ -1,3 +1,4 @@
+import { PanelTabs } from '../TabBar';
 import { useState, useEffect, useCallback } from 'react';
 import { useAppData } from '../../context/AppDataContext';
 import { sb } from '../../lib/supabaseClient';
@@ -146,11 +147,8 @@ export default function HistoricoView({ initialTab }) {
 
   return (
     <div className="view active">
-      <div className="segmented">
-        <button className={`seg-btn ${tab === 'calendario' ? 'active' : ''}`} onClick={() => setTab('calendario')}>Calendário</button>
-        <button className={`seg-btn ${tab === 'diario' ? 'active' : ''}`} onClick={() => setTab('diario')}>Diário</button>
-        <button className={`seg-btn ${tab === 'revisao' ? 'active' : ''}`} onClick={() => setTab('revisao')}>Revisão da semana</button>
-      </div>
+      <PanelTabs label="Histórico" value={tab} onChange={setTab}
+        options={[['calendario', 'Calendário'], ['diario', 'Diário'], ['revisao', 'Revisão da semana']]}>
       {tab === 'revisao' && <WeeklyReview />}
       {tab !== 'revisao' && <>
       <div className="calendar-nav">
@@ -201,6 +199,7 @@ export default function HistoricoView({ initialTab }) {
       )}
       </>}
       </>}
+      </PanelTabs>
     </div>
   );
 }

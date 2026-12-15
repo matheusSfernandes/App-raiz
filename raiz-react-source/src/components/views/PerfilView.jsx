@@ -165,10 +165,10 @@ export default function PerfilView({ onNavigate }) {
       )}
 
       <div className="section-title">Aparência</div>
-      <div className="segmented">
-        <button className={`seg-btn ${theme === 'light' ? 'active' : ''}`} onClick={() => chooseTheme('light')}>Claro</button>
-        <button className={`seg-btn ${theme === 'dark' ? 'active' : ''}`} onClick={() => chooseTheme('dark')}>Escuro</button>
-        <button className={`seg-btn ${theme === 'auto' ? 'active' : ''}`} onClick={() => chooseTheme('auto')}>Automático</button>
+      <div className="segmented" role="group" aria-label="Tema">
+        <button aria-pressed={theme === 'light'} className={`seg-btn ${theme === 'light' ? 'active' : ''}`} onClick={() => chooseTheme('light')}>Claro</button>
+        <button aria-pressed={theme === 'dark'} className={`seg-btn ${theme === 'dark' ? 'active' : ''}`} onClick={() => chooseTheme('dark')}>Escuro</button>
+        <button aria-pressed={theme === 'auto'} className={`seg-btn ${theme === 'auto' ? 'active' : ''}`} onClick={() => chooseTheme('auto')}>Automático</button>
       </div>
       <div className="notif-hint">Automático segue o tema do seu celular ou computador.</div>
 

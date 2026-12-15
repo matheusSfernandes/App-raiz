@@ -71,9 +71,9 @@ function HabitForm({ editing, onCancel }) {
       </label>
 
       <div className="form-label">Como medir</div>
-      <div className="segmented">
-        <button type="button" className={`seg-btn ${kind === 'check' ? 'active' : ''}`} onClick={() => setKind('check')}>Só marcar feito</button>
-        <button type="button" className={`seg-btn ${kind === 'amount' ? 'active' : ''}`} onClick={() => setKind('amount')}>Quantidade</button>
+      <div className="segmented" role="group" aria-label="Tipo de hábito">
+        <button type="button" aria-pressed={kind === 'check'} className={`seg-btn ${kind === 'check' ? 'active' : ''}`} onClick={() => setKind('check')}>Só marcar feito</button>
+        <button type="button" aria-pressed={kind === 'amount'} className={`seg-btn ${kind === 'amount' ? 'active' : ''}`} onClick={() => setKind('amount')}>Quantidade</button>
       </div>
       {kind === 'amount' && (
         <div className="two">
@@ -89,9 +89,9 @@ function HabitForm({ editing, onCancel }) {
       )}
 
       <div className="form-label">Frequência</div>
-      <div className="segmented">
-        <button type="button" className={`seg-btn ${freq === 'fixed' ? 'active' : ''}`} onClick={() => setFreq('fixed')}>Dias fixos</button>
-        <button type="button" className={`seg-btn ${freq === 'flex' ? 'active' : ''}`} onClick={() => setFreq('flex')}>Vezes por semana</button>
+      <div className="segmented" role="group" aria-label="Frequência">
+        <button type="button" aria-pressed={freq === 'fixed'} className={`seg-btn ${freq === 'fixed' ? 'active' : ''}`} onClick={() => setFreq('fixed')}>Dias fixos</button>
+        <button type="button" aria-pressed={freq === 'flex'} className={`seg-btn ${freq === 'flex' ? 'active' : ''}`} onClick={() => setFreq('flex')}>Vezes por semana</button>
       </div>
       {freq === 'fixed' ? (
         <div className="day-picker" role="group" aria-label="Dias da semana">

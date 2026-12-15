@@ -52,9 +52,9 @@ export function GoalForm({ editing, onCancel, onSaved, workoutOnly = false, exer
   return (
     <div className="add-form open">
       {!workoutOnly && (
-        <div className="segmented goal-kind">
-          <button type="button" className={`seg-btn ${!isWorkout ? 'active' : ''}`} onClick={() => setKind('etapas')}>Por etapas</button>
-          <button type="button" className={`seg-btn ${isWorkout ? 'active' : ''}`} onClick={() => { setKind('treino'); if (!editing && category === 'Geral') setCategory('Saúde'); }}>Meta automática de treino</button>
+        <div className="segmented goal-kind" role="group" aria-label="Tipo de meta">
+          <button type="button" aria-pressed={!isWorkout} className={`seg-btn ${!isWorkout ? 'active' : ''}`} onClick={() => setKind('etapas')}>Por etapas</button>
+          <button type="button" aria-pressed={isWorkout} className={`seg-btn ${isWorkout ? 'active' : ''}`} onClick={() => { setKind('treino'); if (!editing && category === 'Geral') setCategory('Saúde'); }}>Meta automática de treino</button>
         </div>
       )}
       {isWorkout && <WorkoutGoalFields value={wg} onChange={setWg} exerciseNames={exerciseNames} />}
@@ -262,9 +262,9 @@ export default function MetasView() {
     <div className="view active">
       <div className="section-title"><span className="count">{active.length} {active.length === 1 ? 'meta' : 'metas'} em aberto</span></div>
 
-      <div className="segmented">
-        <button className={`seg-btn ${view === 'list' ? 'active' : ''}`} onClick={() => chooseView('list')}>Lista</button>
-        <button className={`seg-btn ${view === 'board' ? 'active' : ''}`} onClick={() => chooseView('board')}>Quadro</button>
+      <div className="segmented" role="group" aria-label="Visualização das metas">
+        <button aria-pressed={view === 'list'} className={`seg-btn ${view === 'list' ? 'active' : ''}`} onClick={() => chooseView('list')}>Lista</button>
+        <button aria-pressed={view === 'board'} className={`seg-btn ${view === 'board' ? 'active' : ''}`} onClick={() => chooseView('board')}>Quadro</button>
       </div>
 
       {(formOpen || editing) && (

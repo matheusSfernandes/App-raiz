@@ -1,3 +1,4 @@
+import { moveSelection } from './TabBar';
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import { useAppData } from '../context/AppDataContext';
 import { sb } from '../lib/supabaseClient';
@@ -162,9 +163,9 @@ function RegisterForm({ subjects, reload }) {
         </label>
       )}
       <div className="sleep-lbl">Duração</div>
-      <div className="study-min" role="radiogroup" aria-label="Duração">
+      <div className="study-min" role="radiogroup" onKeyDown={moveSelection} aria-label="Duração">
         {MINUTES.map(m => (
-          <button type="button" key={m} role="radio" aria-checked={minutes === m} className={minutes === m ? 'on' : ''} onClick={() => setMinutes(m)}>{m} min</button>
+          <button type="button" key={m} role="radio" tabIndex={minutes === m ? 0 : -1} aria-checked={minutes === m} className={minutes === m ? 'on' : ''} onClick={() => setMinutes(m)}>{m} min</button>
         ))}
       </div>
       <label className="field">
@@ -230,9 +231,9 @@ function PlanForm({ subjects, reload }) {
         <div><span className="sleep-lbl">Horário (opcional)</span><TimeInput value={time} onChange={setTime} label="Horário (opcional)" emptyLabel="Sem horário" /></div>
       </div>
       <div className="sleep-lbl" style={{ marginBottom: -4 }}>Duração prevista</div>
-      <div className="study-min" role="radiogroup" aria-label="Duração prevista">
+      <div className="study-min" role="radiogroup" onKeyDown={moveSelection} aria-label="Duração prevista">
         {MINUTES.map(m => (
-          <button type="button" key={m} role="radio" aria-checked={minutes === m} className={minutes === m ? 'on' : ''} onClick={() => setMinutes(m)}>{m} min</button>
+          <button type="button" key={m} role="radio" tabIndex={minutes === m ? 0 : -1} aria-checked={minutes === m} className={minutes === m ? 'on' : ''} onClick={() => setMinutes(m)}>{m} min</button>
         ))}
       </div>
       <button type="button" className="btn" disabled={saving} onClick={save}>Agendar estudo</button>
@@ -322,8 +323,8 @@ function SubjectForm({ subject, onCancel, reload }) {
         <input type="text" maxLength={STUDY_LIMITS.name} placeholder="Ex.: Macroeconomia, TCC" value={name} onChange={e => setName(e.target.value)} />
       </label>
       <div className="form-label">Cor da matéria</div>
-      <div className="subj-colors" role="radiogroup" aria-label="Cor">
-        {SUBJECT_COLORS.map(c => <button type="button" key={c} role="radio" aria-checked={color === c} aria-label={`Cor ${c}`} className={color === c ? 'on' : ''} style={{ background: c }} onClick={() => setColor(c)} />)}
+      <div className="subj-colors" role="radiogroup" onKeyDown={moveSelection} aria-label="Cor">
+        {SUBJECT_COLORS.map(c => <button type="button" key={c} role="radio" tabIndex={color === c ? 0 : -1} aria-checked={color === c} aria-label={`Cor ${c}`} className={color === c ? 'on' : ''} style={{ background: c }} onClick={() => setColor(c)} />)}
       </div>
       <label className="field">
         <span>Meta semanal em horas (opcional)</span>

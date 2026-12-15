@@ -1,3 +1,4 @@
+import { PanelTabs } from '../TabBar';
 import { useState, useEffect, useRef } from 'react';
 import { useStudyData, StudyToday, StudySubjects, StudyHistory } from '../StudySection';
 import { useAppData } from '../../context/AppDataContext';
@@ -80,20 +81,17 @@ export default function FocoView() {
 
   return (
     <div className="view active">
-      <div className="segmented">
-        {[['hoje', 'Hoje'], ['cron', 'Cronômetro'], ['materias', 'Matérias'], ['hist', 'Histórico']].map(([id, label]) => (
-          <button key={id} className={`seg-btn ${tab === id ? 'active' : ''}`} onClick={() => setTab(id)}>{label}</button>
-        ))}
-      </div>
+      <PanelTabs label="Estudos" value={tab} onChange={setTab}
+        options={[['hoje', 'Hoje'], ['cron', 'Cronômetro'], ['materias', 'Matérias'], ['hist', 'Histórico']]}>
       {tab === 'hoje' && <StudyToday data={study} />}
       {tab === 'materias' && <StudySubjects data={study} />}
       {tab === 'hist' && <StudyHistory data={study} />}
       {tab === 'cron' && (
         <>
           <div className="notif-hint" style={{ marginBottom: 8 }}>Modo Foco: blocos de 25 minutos com pausa de 5. Ao terminar, registre o estudo na aba Hoje.</div>
-      <div className="focus-mode-toggle">
-        <button className={`focus-mode-btn ${mode === 'work' ? 'active' : ''}`} onClick={() => switchMode('work')}>Foco · 25 min</button>
-        <button className={`focus-mode-btn ${mode === 'break' ? 'active' : ''}`} onClick={() => switchMode('break')}>Pausa · 5 min</button>
+      <div className="focus-mode-toggle" role="group" aria-label="Modo do cronômetro">
+        <button aria-pressed={mode === 'work'} className={`focus-mode-btn ${mode === 'work' ? 'active' : ''}`} onClick={() => switchMode('work')}>Foco · 25 min</button>
+        <button aria-pressed={mode === 'break'} className={`focus-mode-btn ${mode === 'break' ? 'active' : ''}`} onClick={() => switchMode('break')}>Pausa · 5 min</button>
       </div>
       <div className="focus-timer-wrap">
         <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
@@ -111,6 +109,7 @@ export default function FocoView() {
       <div className="focus-session-count">{sessions} {sessions === 1 ? 'sessão' : 'sessões'} de foco hoje</div>
         </>
       )}
+      </PanelTabs>
     </div>
   );
 }

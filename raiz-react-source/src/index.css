@@ -1370,9 +1370,13 @@ a.setting-row { text-decoration: none; color: inherit; }
 .rest-space { height: 72px; }
 
 /* Treino: cor por treino e consistência */
-.color-pick { display: flex; gap: 12px; margin: 6px 0 12px; }
-.color-dot { width: 32px; height: 32px; border-radius: 50%; border: 2px solid transparent; background: var(--pc); cursor: pointer; padding: 0; box-shadow: inset 0 0 0 2px var(--surface); }
-.color-dot.on { border-color: var(--ink); }
+.color-pick { display: flex; flex-wrap: wrap; gap: 0; margin: 6px 0 12px; }
+.color-dot {
+  display: grid; place-items: center; padding: 0; cursor: pointer;
+  width: var(--touch-target); height: var(--touch-target); border: none; background: transparent;
+}
+.color-dot::before { content: ''; box-sizing: border-box; width: 32px; height: 32px; border-radius: 50%; border: 2px solid transparent; background: var(--pc); cursor: pointer; padding: 0; box-shadow: inset 0 0 0 2px var(--surface); }
+.color-dot.on::before { border-color: var(--ink); }
 .tr-card.has-color { border-left: 4px solid var(--pc); }
 .wk-time { font-weight: 500; opacity: .75; }
 .wk-dot.has-color { background: var(--pc); }
