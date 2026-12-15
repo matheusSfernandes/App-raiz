@@ -48,11 +48,13 @@ Nenhuma IA pode substituir a identidade visual aprovada por suas preferências e
 - **Lote 4B (15/12, ChatGPT, chatgpt/refinamento-visual, 854247a):** composição dos dez módulos por dispositivo, controles de toque e marcador do horário restrito à régua de Seu dia. Build OK, mesmos 3 avisos de lint. Chromium com dados fictícios e Inter via Fontsource, 320/390/768/1366/1440, dois temas e menu lateral aberto/recolhido no desktop. 102 comparações com cdcc2f1 no Drive. Prévia externa sem confirmação (proxy 403).
 
 - **Lote 4C aprovado visualmente por Matheus** em `chatgpt/refinamento-visual` (485fd21 a 921ff98). Selos, níveis, broto, ícones, mensagens e movimento validados em Chromium com dados fictícios. ZIP preservado, envio ao Drive pendente.
-- **Manual oficial criado** em [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md). Consulta obrigatória por todas as IAs. O Lote 5 é a próxima etapa visual e aguarda autorização.
+- **Manual oficial criado** em [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md). Consulta obrigatória por todas as IAs. A auditoria do Lote 5 foi concluída sem alterações no aplicativo.
+
+- **Lote 5.1 (ChatGPT, `chatgpt/refinamento-visual`, e39294c)** A01 a A03 implementados em App.jsx, Sidebar.jsx e index.css. Menu móvel modal, foco e contraste dos campos (mínimos de 3,29:1 no claro e 4,15:1 no escuro). Chromium com dados fictícios nas cinco larguras e dois temas. Build OK e três avisos de lint preexistentes.
 
 ## Retomada (para qualquer IA continuar)
 Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABORACAO.md no repositório matheusSfernandes/App-raiz, siga o Estado atual e a seção Retomada. Não trabalhe na main."*
-- **Refinamento visual:** 4C aprovado. Ler o manual oficial antes de qualquer trabalho de interface. Aguardar autorização de Matheus para o Lote 5. Não abrir PR nem integrar à main sem autorização.
+- **Refinamento visual:** aguardar a aprovação de Matheus para o 5.1. Não iniciar 5.2 ou 5.3, abrir PR ou integrar à main sem autorização. Conferir em aparelho físico o alvo Sair do menu. O axe indicou possível sobreposição, mas todos os toques emulados atingiram o botão.
 - **Pendências:** validar em aparelhos físicos, Safari e leitores de tela. Conferir datas em pt-BR nas configurações regionais dos dispositivos. Um possível refinamento botânico das medalhas depende de proposta e aprovação futura.
 - **Outro assunto, fora do fluxo visual:** corrigir, se Matheus quiser, as figuras do Lote B acima (conferir uma a uma, ramo próprio, prévia). Senão, Matheus decide o próximo assunto (checklist do Raiz; Etapa 7, preparar para vender).
 - **API do Raiz v2:** no ar. Falta só o teste ponta a ponta com a chave (dia, hábitos, progresso, metas, estudos, criar e concluir tarefa), por quem alcançar o host do Supabase; depois apagar a tarefa de teste e desmarcar o hábito de teste pelo app.
