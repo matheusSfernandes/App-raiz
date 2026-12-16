@@ -3,6 +3,8 @@
 
 Atualizada em 20/11/2026, a partir do código da branch main. Cobre tudo até a Etapa 6.
 
+> As seções 1 a 4 registram o design da Etapa 6. As orientações de deploy e manutenção continuam neste arquivo. Para decisões atuais de interface, consulte o [manual oficial de design do Raiz](DESIGN-SYSTEM.md).
+
 Partes da documentação:
 1. [Arquitetura e banco de dados](1-arquitetura-e-banco.md)
 2. [Telas](2-telas.md)

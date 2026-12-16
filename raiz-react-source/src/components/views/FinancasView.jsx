@@ -1,3 +1,5 @@
+import DateInput from '../ui/DateInput';
+import { PanelTabs } from '../TabBar';
 import { useState, useMemo, useRef } from 'react';
 import { useAppData } from '../../context/AppDataContext';
 import { todayKey, formatKeyBR } from '../../lib/helpers';
@@ -6,7 +8,7 @@ import {
   monthTotals, monthSpending, spendingByCategory, billsForMonth, isInvoicePay,
 } from '../../lib/finance';
 import { invoicesOf, projection, splitInstallments, shiftDateKey, CARD_LIMITS } from '../../lib/cards';
-import { TrashIcon, PencilIcon } from '../ui/Icons';
+import { InlineIcon, CardIcon, PlusIcon, TrashIcon, PencilIcon } from '../ui/Icons';
 import { LIMITS, toNum, moneyProblem } from '../../lib/validate';
 
 // Valor que se ajusta ao espaço (M3)
@@ -62,28 +64,49 @@ function TxForm({ tx, defaultDate, onCancel }) {
 
   return (
     <div className="add-form open">
-      <input type="text" placeholder="Descrição" value={desc} onChange={e => setDesc(e.target.value)} />
+      <label className="field">
+        <span>Descrição</span>
+        <input type="text" value={desc} onChange={e => setDesc(e.target.value)} />
+      </label>
       <div className="two">
-        <input type="number" inputMode="decimal" placeholder="Valor (R$)" step="0.01" min="0" max={LIMITS.money} value={amount} onChange={e => setAmount(e.target.value)} />
-        <select value={type} onChange={e => { setType(e.target.value); setCategory(''); }}>
-          <option value="out">Saída</option>
-          <option value="in">Entrada</option>
-        </select>
+        <label className="field">
+          <span>Valor (R$)</span>
+          <input type="number" inputMode="decimal" step="0.01" min="0" max={LIMITS.money} value={amount} onChange={e => setAmount(e.target.value)} />
+        </label>
+        <label className="field">
+          <span>Tipo</span>
+          <select value={type} onChange={e => { setType(e.target.value); setCategory(''); }}>
+            <option value="out">Saída</option>
+            <option value="in">Entrada</option>
+          </select>
+        </label>
       </div>
       <div className="two">
-        <select value={category} onChange={e => setCategory(e.target.value)} aria-label="Categoria">
-          <option value="">Categoria…</option>
-          {catsFor(type).map(c => <option key={c} value={c}>{c}</option>)}
-        </select>
-        <input type="date" value={date} onChange={e => setDate(e.target.value)} aria-label="Data" />
+        <label className="field">
+          <span>Categoria</span>
+          <select value={category} onChange={e => setCategory(e.target.value)} aria-label="Categoria">
+            <option value="">Categoria…</option>
+            {catsFor(type).map(c => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </label>
+        <label className="field">
+          <span>Data</span>
+          <DateInput value={date} onChange={e => setDate(e.target.value)} aria-label="Data" />
+        </label>
       </div>
       {type === 'out' && (
         <div className="two">
-          <select value={cardId} onChange={e => setCardId(e.target.value)} aria-label="Pago com">
-            <option value="">Pago na conta (Pix, débito, dinheiro)</option>
-            {myCards.map(c => <option key={c.id} value={c.id}>Cartão {c.name}</option>)}
-          </select>
-          {!tx && <input type="number" inputMode="numeric" min="1" max={CARD_LIMITS.maxInstallments} step="1" placeholder="Parcelas" value={inst} onChange={e => setInst(e.target.value)} aria-label="Número de parcelas" />}
+          <label className="field">
+            <span>Pago com</span>
+            <select value={cardId} onChange={e => setCardId(e.target.value)} aria-label="Pago com">
+              <option value="">Pago na conta (Pix, débito, dinheiro)</option>
+              {myCards.map(c => <option key={c.id} value={c.id}>Cartão {c.name}</option>)}
+            </select>
+          </label>
+          {!tx && <label className="field">
+            <span>Parcelas</span>
+            <input type="number" inputMode="numeric" min="1" max={CARD_LIMITS.maxInstallments} step="1" value={inst} onChange={e => setInst(e.target.value)} aria-label="Número de parcelas" />
+          </label>}
         </div>
       )}
       {!tx && type === 'out' && n > 1 && amt > 0 && (
@@ -129,20 +152,35 @@ function BillForm({ bill, onCancel }) {
 
   return (
     <div className="add-form open">
-      <input type="text" placeholder="Nome (ex: Aluguel, Internet, Salário)" value={desc} onChange={e => setDesc(e.target.value)} />
+      <label className="field">
+        <span>Nome</span>
+        <input type="text" placeholder="Ex.: Aluguel, Internet, Salário" value={desc} onChange={e => setDesc(e.target.value)} />
+      </label>
       <div className="two">
-        <input type="number" inputMode="decimal" placeholder="Valor (R$)" step="0.01" min="0" max={LIMITS.money} value={amount} onChange={e => setAmount(e.target.value)} />
-        <input type="number" inputMode="numeric" placeholder="Dia do mês" min="1" max="31" value={day} onChange={e => setDay(e.target.value)} />
+        <label className="field">
+          <span>Valor (R$)</span>
+          <input type="number" inputMode="decimal" step="0.01" min="0" max={LIMITS.money} value={amount} onChange={e => setAmount(e.target.value)} />
+        </label>
+        <label className="field">
+          <span>Dia do mês</span>
+          <input type="number" inputMode="numeric" min="1" max="31" value={day} onChange={e => setDay(e.target.value)} />
+        </label>
       </div>
       <div className="two">
-        <select value={type} onChange={e => { setType(e.target.value); setCategory(''); }}>
-          <option value="out">Conta a pagar</option>
-          <option value="in">Receita fixa</option>
-        </select>
-        <select value={category} onChange={e => setCategory(e.target.value)} aria-label="Categoria">
-          <option value="">Categoria…</option>
-          {catsFor(type).map(c => <option key={c} value={c}>{c}</option>)}
-        </select>
+        <label className="field">
+          <span>Tipo</span>
+          <select value={type} onChange={e => { setType(e.target.value); setCategory(''); }}>
+            <option value="out">Conta a pagar</option>
+            <option value="in">Receita fixa</option>
+          </select>
+        </label>
+        <label className="field">
+          <span>Categoria</span>
+          <select value={category} onChange={e => setCategory(e.target.value)} aria-label="Categoria">
+            <option value="">Categoria…</option>
+            {catsFor(type).map(c => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </label>
       </div>
       {hint && <div className="form-hint" role="alert">{hint}</div>}
       <div className="btn-row">
@@ -169,6 +207,7 @@ function MonthStats({ month }) {
       <div className="fin-stat"><div className="l">Entradas</div><Money v={cur.inc} className="v in" compactFrom={1e5} /></div>
       <div className="fin-stat">
         <div className="l">Saídas</div><Money v={cur.out} className="v" compactFrom={1e5} />
+        <div className="fin-scope">Sem compras no cartão</div>
         {delta && <div className={`fin-delta ${delta.up ? 'up' : 'down'}`}>{delta.pct > 0 ? '+' : ''}{delta.pct}% vs {monthShort(shiftMonth(month, -1))}</div>}
       </div>
       <div className="fin-stat"><div className="l">Saldo do mês</div><Money v={cur.net} className={`v ${cur.net < 0 ? 'neg' : ''}`} compactFrom={1e5} /></div>
@@ -200,17 +239,16 @@ function BudgetCard({ month }) {
 function CategoryChart({ month, onPick }) {
   const { transactions } = useAppData();
   const rows = spendingByCategory(transactions, month);
-  if (!rows.length) return <div className="empty">Nenhum gasto neste mês. Quando registrar, ele aparece aqui.</div>;
-  const max = rows[0].value;
+  if (!rows.length) return <div className="empty">Nenhum gasto por categoria neste mês.</div>;
   return (
     <div className="fin-card">
       {rows.map(r => (
-        <button key={r.name} className="cat-row" onClick={() => onPick(r.name)} title={`${r.name}: ${brl(r.value)} (${Math.round(r.pct * 100)}% dos gastos). Toque para ver as movimentações.`}>
+        <button key={r.name} className="cat-row" onClick={() => onPick(r.name)} title={`${r.name}: ${brl(r.value)} (${Math.round(r.pct * 100)}% dos gastos). Selecione para ver as movimentações.`}>
           <div className="cat-top">
             <span className={`cat-name ${r.name === NO_CAT ? 'muted' : ''}`}>{r.name}</span>
             <span className="cat-val">{brl(r.value)} <span>{Math.round(r.pct * 100)}%</span></span>
           </div>
-          <div className="cat-track"><div className="cat-fill" style={{ width: `${Math.max(2, (r.value / max) * 100)}%` }} /></div>
+          <div className="cat-track"><div className="cat-fill" style={{ width: `${r.pct * 100}%` }} /></div>
         </button>
       ))}
     </div>
@@ -236,7 +274,7 @@ function MonthsChart({ month, onPick }) {
         <strong>{monthLabel(shown.m)}</strong>
         <span>Entradas {brl(shown.inc)} · Saídas {brl(shown.out)} · Saldo <b className={shown.net < 0 ? 'neg' : ''}>{brl(shown.net)}</b></span>
       </div>
-      <div className="mchart" role="img" aria-label="Saldo dos últimos 6 meses" onMouseLeave={() => setHover(null)}>
+      <div className="mchart" role="group" aria-label="Saldo dos últimos 6 meses" onMouseLeave={() => setHover(null)}>
         {data.map(d => {
           const sel = d.m === month;
           const h = d.net >= 0 ? (posMax ? (d.net / posMax) * posH : 0) : (negMax ? (-d.net / negMax) * negH : 0);
@@ -244,10 +282,11 @@ function MonthsChart({ month, onPick }) {
             {sel && <span className={`mchart-val ${d.net < 0 ? 'below' : ''}`}>{brlShort(d.net)}</span>}
           </div>;
           return (
-            <button key={d.m} className="mchart-col" onMouseEnter={() => setHover(d.m)} onFocus={() => setHover(d.m)} onClick={() => onPick(d.m)} aria-label={`${monthLabel(d.m)}: saldo ${brl(d.net)}`}>
-              <div className="mchart-pos" style={{ height: posH }}>{d.net >= 0 && bar}</div>
-              <div className="mchart-neg" style={{ height: negH }}>{d.net < 0 && bar}</div>
+            <button type="button" key={d.m} className="mchart-col" aria-pressed={sel} onMouseEnter={() => setHover(d.m)} onFocus={() => setHover(d.m)} onClick={() => onPick(d.m)}>
+              <div aria-hidden="true" className="mchart-pos" style={{ height: posH }}>{d.net >= 0 && bar}</div>
+              <div aria-hidden="true" className="mchart-neg" style={{ height: negH }}>{d.net < 0 && bar}</div>
               <div className={`mchart-lbl ${sel ? 'sel' : ''}`}>{monthShort(d.m)}</div>
+              <span className="sr-only"> de {d.m.slice(0, 4)}, saldo {brl(d.net)}</span>
             </button>
           );
         })}
@@ -333,8 +372,8 @@ function BillsTab({ month }) {
     <>
       <p className="fin-hint">Cadastre o que se repete todo mês. Ao marcar como paga, a conta vira uma movimentação do mês.</p>
       {editing ? <BillForm bill={editing === 'new' ? null : editing} onCancel={() => setEditing(null)} />
-        : <button className="add-toggle" onClick={() => setEditing('new')}>+ Nova conta fixa</button>}
-      {list.length === 0 && !editing && <div className="empty" style={{ marginTop: 12 }}>Nenhuma conta fixa neste mês. Adicione as que se repetem, como aluguel e internet.</div>}
+        : <button type="button" className="btn add-toggle" onClick={() => setEditing('new')}><PlusIcon />Nova conta fixa</button>}
+      {list.length === 0 && !editing && <div className="empty" style={{ marginTop: 12 }}>Nenhuma conta fixa neste mês.</div>}
       {outs.length > 0 && <>
         <div className="section-title">A pagar <span className="section-sub">{brl(totalOut)}/mês</span></div>
         <div className="fin-card">{outs.map(b => <BillRow key={b.id} bill={b} month={month} onEdit={setEditing} />)}</div>
@@ -365,7 +404,7 @@ function TxList({ month, catFilter, setCatFilter }) {
         <div className="filter-pill">Categoria: <strong>{catFilter}</strong><button onClick={() => setCatFilter(null)} aria-label="Limpar filtro">×</button></div>
       )}
       {list.length === 0 ? (
-        <div className="empty">Nada {catFilter ? 'nessa categoria' : 'neste mês'} ainda. Registre a primeira movimentação acima.</div>
+        <div className="empty">Nenhuma movimentação {catFilter ? 'nesta categoria' : 'neste mês'}.</div>
       ) : (
         <div className="tx-list">{list.slice(0, shown).map(t => editing === t.id ? (
           <div key={t.id} style={{ padding: '10px 0' }}><TxForm tx={t} onCancel={() => setEditing(null)} /></div>
@@ -418,10 +457,19 @@ function CardForm({ card, onCancel }) {
   }
   return (
     <div className="add-form open">
-      <input type="text" maxLength={CARD_LIMITS.name} placeholder="Nome do cartão (ex: Nubank)" value={name} onChange={e => setName(e.target.value)} />
+      <label className="field">
+        <span>Nome do cartão</span>
+        <input type="text" maxLength={CARD_LIMITS.name} placeholder="Ex.: Nubank" value={name} onChange={e => setName(e.target.value)} />
+      </label>
       <div className="two">
-        <input type="number" inputMode="numeric" min="1" max="31" placeholder="Dia que fecha" value={closing} onChange={e => setClosing(e.target.value)} aria-label="Dia do fechamento" />
-        <input type="number" inputMode="numeric" min="1" max="31" placeholder="Dia que vence" value={due} onChange={e => setDue(e.target.value)} aria-label="Dia do vencimento" />
+        <label className="field">
+          <span>Dia de fechamento</span>
+          <input type="number" inputMode="numeric" min="1" max="31" value={closing} onChange={e => setClosing(e.target.value)} aria-label="Dia do fechamento" />
+        </label>
+        <label className="field">
+          <span>Dia de vencimento</span>
+          <input type="number" inputMode="numeric" min="1" max="31" value={due} onChange={e => setDue(e.target.value)} aria-label="Dia do vencimento" />
+        </label>
       </div>
       <div className="form-note">Compras feitas depois do dia de fechamento entram na fatura do mês seguinte.</div>
       {tried && missing && <div className="form-hint" role="alert">{missing}</div>}
@@ -469,7 +517,7 @@ function InvoiceRow({ card, invoice }) {
         ))}
         {i.items.length > shown && <button type="button" className="link-btn" onClick={() => setShown(n => n + 6)}>Ver mais ({i.items.length - shown})</button>}
       </details>
-      {canPay && <button type="button" className="btn" disabled={busy} onClick={pay}>Pagar fatura</button>}
+      {canPay && <button type="button" className="btn ghost" disabled={busy} onClick={pay}>Pagar fatura</button>}
       {i.status === 'paid' && <button type="button" className="btn ghost" disabled={busy} onClick={undo}>Desfazer pagamento</button>}
     </div>
   );
@@ -492,7 +540,7 @@ function CardBlock({ card, onEdit }) {
     <div className="card-block">
       <div className="card-head">
         <div style={{ minWidth: 0 }}>
-          <div className="card-name">💳 {card.name}</div>
+          <div className="card-name"><InlineIcon><CardIcon /></InlineIcon> {card.name}</div>
           <div className="tx-date">Fecha dia {card.closing_day} · vence dia {card.due_day}</div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
@@ -522,8 +570,8 @@ function CardsTab() {
     <>
       {editing
         ? <CardForm key={editing === 'new' ? 'new' : editing.id} card={editing === 'new' ? null : editing} onCancel={() => setEditing(null)} />
-        : <button className="add-toggle" onClick={() => setEditing('new')}>+ Novo cartão</button>}
-      {active.length === 0 && !editing && <div className="empty">Nenhum cartão ainda. Cadastre um para acompanhar a fatura: o gasto no cartão só sai do saldo quando você paga a fatura.</div>}
+        : <button type="button" className="btn add-toggle" onClick={() => setEditing('new')}><PlusIcon />Novo cartão</button>}
+      {active.length === 0 && !editing && <div className="empty">Nenhum cartão ativo.</div>}
       {active.map(c => <CardBlock key={c.id} card={c} onEdit={setEditing} />)}
     </>
   );
@@ -546,41 +594,48 @@ export default function FinancasView({ startNew = false }) {
 
   return (
     <div className="view active">
-      <div className="balance-hero"><div className="l">Saldo atual</div><Money v={balance} className={`v ${balance < 0 ? 'neg' : ''}`} /></div>
-      <div className="fin-proj">
-        <div className="fin-proj-top"><span>Projetado até o fim do mês</span><b className={proj.projected < 0 ? 'neg' : ''}>{brl(proj.projected)}</b></div>
-        <div className="fin-proj-sub">A pagar {brl(proj.toPay)}{proj.invoices > 0 && <> (faturas {brl(proj.invoices)})</>} · A receber {brl(proj.toReceive)}</div>
+      <div className="balance-summary">
+        <div className="balance-hero"><div className="l">Saldo atual</div><Money v={balance} className={`v ${balance < 0 ? 'neg' : ''}`} /></div>
+        <div className="fin-proj">
+          <div className="fin-proj-top"><span>Projetado até o fim do mês</span><b className={proj.projected < 0 ? 'neg' : ''}>{brl(proj.projected)}</b></div>
+          <div className="fin-proj-sub">A pagar {brl(proj.toPay)}{proj.invoices > 0 && <> (faturas {brl(proj.invoices)})</>} · A receber {brl(proj.toReceive)}</div>
+        </div>
       </div>
-
       <div className="day-nav" style={{ marginTop: 16 }}>
         <button className="cal-arrow" onClick={() => goMonth(shiftMonth(month, -1))} aria-label="Mês anterior">‹</button>
         <div className="day-nav-label">{monthLabel(month)}{!isCurrent && <button className="day-nav-today" onClick={() => goMonth(currentMonth())}>Mês atual</button>}</div>
         <button className="cal-arrow" onClick={() => goMonth(shiftMonth(month, 1))} aria-label="Próximo mês">›</button>
       </div>
 
-      <div className="segmented">
-        <button className={`seg-btn ${tab === 'resumo' ? 'active' : ''}`} onClick={() => setTab('resumo')}>Resumo</button>
-        <button className={`seg-btn ${tab === 'movs' ? 'active' : ''}`} onClick={() => setTab('movs')}>Movimentações</button>
-        <button className={`seg-btn ${tab === 'fixas' ? 'active' : ''}`} onClick={() => setTab('fixas')}>Contas fixas</button>
-        <button className={`seg-btn ${tab === 'cartoes' ? 'active' : ''}`} onClick={() => setTab('cartoes')}>Cartões</button>
-      </div>
-
-      {(tab === 'resumo' || tab === 'movs') && (formOpen
-        ? <TxForm key={month} defaultDate={defaultDate} onCancel={() => setFormOpen(false)} />
-        : <button className="add-toggle" onClick={() => setFormOpen(true)}>+ Novo registro</button>)}
+      <PanelTabs label="Finanças" value={tab} onChange={setTab}
+        action={(tab === 'resumo' || tab === 'movs') && !formOpen && (
+          <button type="button" className="btn add-toggle" onClick={() => setFormOpen(true)}><PlusIcon />Novo registro</button>
+        )}
+        options={[['resumo', 'Resumo'], ['movs', 'Movimentações'], ['fixas', 'Contas fixas'], ['cartoes', 'Cartões']]}>
+      {(tab === 'resumo' || tab === 'movs') && formOpen && (
+        <TxForm key={month} defaultDate={defaultDate} onCancel={() => setFormOpen(false)} />
+      )}
 
       {tab === 'resumo' && <>
         <MonthStats month={month} />
         <BudgetCard month={month} />
         <BillsSummary month={month} onOpen={() => setTab('fixas')} />
-        <div className="section-title">Gastos por categoria</div>
-        <CategoryChart month={month} onPick={c => { setCatFilter(c); setTab('movs'); }} />
-        <div className="section-title">Últimos 6 meses</div>
-        <MonthsChart month={month} onPick={goMonth} />
+        <div className="finance-charts">
+          <div className="spending-categories">
+            <div className="section-title">Gastos por categoria</div>
+            <div className="fin-scope">Inclui compras no cartão</div>
+            <CategoryChart month={month} onPick={c => { setCatFilter(c); setTab('movs'); }} />
+          </div>
+          <div className="spending-months">
+            <div className="section-title">Últimos 6 meses</div>
+            <MonthsChart month={month} onPick={goMonth} />
+          </div>
+        </div>
       </>}
       {tab === 'movs' && <><div style={{ height: 12 }} /><TxList month={month} catFilter={catFilter} setCatFilter={setCatFilter} /></>}
       {tab === 'fixas' && <BillsTab month={month} />}
       {tab === 'cartoes' && <CardsTab />}
+      </PanelTabs>
     </div>
   );
 }

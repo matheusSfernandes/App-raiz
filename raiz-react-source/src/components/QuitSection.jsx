@@ -1,3 +1,4 @@
+import { PlusIcon } from './ui/Icons';
 import { useEffect, useState, useCallback } from 'react';
 import { useAppData } from '../context/AppDataContext';
 import { sb } from '../lib/supabaseClient';
@@ -20,13 +21,16 @@ function QuitForm({ onCancel, onSaved }) {
     setSaving(true);
     const { error } = await sb.from('quit_habits').insert({ user_id: user.id, name: n, mode, daily_limit: lim, started_on: todayKey() });
     setSaving(false);
-    if (error) { showToast('Não consegui salvar. Tente de novo.'); return; }
+    if (error) { showToast('Não consegui salvar. Tente de novo.', undefined, { urgent: true }); return; }
     onSaved();
   }
 
   return (
     <div className="quit-form">
-      <input type="text" maxLength={QUIT_LIMITS.name} placeholder="O que você quer largar? (ex.: refrigerante)" value={name} onChange={e => setName(e.target.value)} />
+      <label className="field">
+        <span>Hábito a largar</span>
+        <input type="text" maxLength={QUIT_LIMITS.name} placeholder="Ex.: refrigerante" value={name} onChange={e => setName(e.target.value)} />
+      </label>
       <div className="quit-modes" role="radiogroup" aria-label="Tipo">
         <button type="button" role="radio" aria-checked={mode === 'stop'} className={mode === 'stop' ? 'on' : ''} onClick={() => setMode('stop')}>Parar de vez</button>
         <button type="button" role="radio" aria-checked={mode === 'reduce'} className={mode === 'reduce' ? 'on' : ''} onClick={() => setMode('reduce')}>Reduzir</button>
@@ -55,7 +59,7 @@ function QuitCard({ habit, events, reload }) {
 
   async function run(fn, msg) {
     setBusy(true);
-    try { await fn(); await reload(); } catch { showToast(msg || 'Não consegui salvar. Tente de novo.'); }
+    try { await fn(); await reload(); } catch { showToast(msg || 'Não consegui salvar. Tente de novo.', undefined, { urgent: true }); }
     setBusy(false);
   }
 
@@ -105,7 +109,10 @@ function QuitCard({ habit, events, reload }) {
       ) : slipOpen ? (
         <div className="quit-slip">
           <div className="quit-slip-msg">Tudo bem, acontece. A contagem recomeça hoje e a sua maior marca fica guardada.</div>
-          <input type="text" maxLength={QUIT_LIMITS.note} placeholder="O que aconteceu? (opcional)" value={note} onChange={e => setNote(e.target.value)} />
+          <label className="field">
+            <span>O que aconteceu? (opcional)</span>
+            <input type="text" maxLength={QUIT_LIMITS.note} value={note} onChange={e => setNote(e.target.value)} />
+          </label>
           <div className="btn-row">
             <button type="button" className="btn ghost" onClick={() => setSlipOpen(false)}>Cancelar</button>
             <button type="button" className="btn" disabled={busy} onClick={registerSlip}>Registrar e recomeçar</button>
@@ -145,10 +152,12 @@ export default function QuitSection() {
   if (!habits) return null;
   return (
     <div className="quit-section">
-      <div className="section-title">Para largar <span className="count">{habits.length}</span></div>
-      {!formOpen && <button className="add-toggle" onClick={() => setFormOpen(true)}>+ Algo para largar</button>}
+      <div className="create-heading">
+        <div className="section-title">Para largar <span className="count">{habits.length}</span></div>
+        {!formOpen && <button type="button" className="btn add-toggle ghost" onClick={() => setFormOpen(true)}><PlusIcon />Algo para largar</button>}
+      </div>
       {formOpen && <QuitForm onCancel={() => setFormOpen(false)} onSaved={() => { setFormOpen(false); reload(); }} />}
-      {habits.length === 0 && !formOpen && <div className="empty">Quer parar ou reduzir algo, como refrigerante, doce ou celular na cama? Adicione acima e acompanhe os dias.</div>}
+      {habits.length === 0 && !formOpen && <div className="empty">Escolha o que quer reduzir ou deixar de fazer e acompanhe os dias de progresso.</div>}
       {habits.slice(0, shown).map(h => <QuitCard key={h.id} habit={h} events={events} reload={reload} />)}
       {habits.length > shown && <button className="btn ghost" style={{ marginTop: 8 }} onClick={() => setShown(n => n + PAGE)}>Ver mais ({habits.length - shown})</button>}
     </div>

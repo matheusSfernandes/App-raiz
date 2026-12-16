@@ -1,8 +1,9 @@
+import { PanelTabs, moveSelection } from '../TabBar';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useAppData } from '../../context/AppDataContext';
 import { sb } from '../../lib/supabaseClient';
 import { todayKey, formatKeyBR, dateToKey } from '../../lib/helpers';
-import { CheckIcon, TrashIcon, PencilIcon } from '../ui/Icons';
+import { DumbbellIcon, InlineIcon, NavIcon, PlusIcon, CheckIcon, TrashIcon, PencilIcon } from '../ui/Icons';
 import { LIMITS, toNum, maxMsg } from '../../lib/validate';
 import { burstConfetti, playSuccessSound, primeRestAudio, playRestDoneAlert } from '../../lib/effects';
 import TimeInput from '../ui/TimeInput';
@@ -149,12 +150,15 @@ function PlanForm({ editing, plans = [], onCancel, onSaved }) {
 
   return (
     <div className="add-form open">
-      <input type="text" placeholder="Nome do treino (ex: Treino A, Peito e tríceps)" value={name} onChange={e => setName(e.target.value)} />
+      <label className="field">
+        <span>Nome do treino</span>
+        <input type="text" placeholder="Ex.: Treino A, Peito e tríceps" value={name} onChange={e => setName(e.target.value)} />
+      </label>
 
       <div className="pf-label">Cor do treino</div>
-      <div className="color-pick" role="radiogroup" aria-label="Cor do treino">
+      <div className="color-pick" role="radiogroup" aria-label="Cor do treino" onKeyDown={moveSelection}>
         {PLAN_COLORS.map(c => (
-          <button key={c.key} type="button" role="radio" aria-checked={color === c.key} aria-label={c.name} title={c.name}
+          <button key={c.key} type="button" role="radio" tabIndex={color === c.key ? 0 : -1} aria-checked={color === c.key} aria-label={c.name} title={c.name}
             className={`color-dot ${color === c.key ? 'on' : ''}`} style={{ '--pc': c.hex }} onClick={() => setColor(c.key)} />
         ))}
       </div>
@@ -168,22 +172,34 @@ function PlanForm({ editing, plans = [], onCancel, onSaved }) {
           <div className="pf-main">
             {r.custom ? (
               <>
-                <input type="text" className="pf-name-input" aria-label="Nome do exercício" value={r.name} onChange={e => setRow(r.key, { name: e.target.value })} />
-                <select className="pf-group" aria-label="Grupo muscular" value={r.group || ''} onChange={e => setRow(r.key, { group: e.target.value || null })}>
-                  <option value="">Grupo muscular…</option>
-                  {GROUPS.map(g => <option key={g}>{g}</option>)}
-                </select>
+                <label className="field">
+                  <span>Nome do exercício</span>
+                  <input type="text" className="pf-name-input" aria-label="Nome do exercício" value={r.name} onChange={e => setRow(r.key, { name: e.target.value })} />
+                </label>
+                <label className="field">
+                  <span>Grupo muscular</span>
+                  <select className="pf-group" aria-label="Grupo muscular" value={r.group || ''} onChange={e => setRow(r.key, { group: e.target.value || null })}>
+                    <option value="">Grupo muscular…</option>
+                    {GROUPS.map(g => <option key={g}>{g}</option>)}
+                  </select>
+                </label>
               </>
             ) : (
               <div className="tr-ex-name">{r.name}<span className="pf-grp"> · {findExercise(r.name)?.group}</span></div>
             )}
             <div className="pf-nums">
-              <input type="number" inputMode="numeric" min="1" max={LIMITS.sets} aria-label="Séries" value={r.sets} onChange={e => setRow(r.key, { sets: e.target.value })} />
+              <label className="field">
+                <span>Séries</span>
+                <input type="number" inputMode="numeric" min="1" max={LIMITS.sets} aria-label="Séries" value={r.sets} onChange={e => setRow(r.key, { sets: e.target.value })} />
+              </label>
               <span>x</span>
-              <input type="text" className="reps-input" inputMode="text" placeholder="10 a 12" aria-label="Repetições" value={r.reps} onChange={e => setRow(r.key, { reps: e.target.value })} />
+              <label className="field">
+                <span>Repetições</span>
+                <input type="text" className="reps-input" inputMode="text" placeholder="10 a 12" aria-label="Repetições" value={r.reps} onChange={e => setRow(r.key, { reps: e.target.value })} />
+              </label>
               <span className="pf-tools">
-                <button type="button" className="pf-move" aria-label="Subir" disabled={i === 0} onClick={() => moveRow(r.key, -1)}>↑</button>
-                <button type="button" className="pf-move" aria-label="Descer" disabled={i === rows.length - 1} onClick={() => moveRow(r.key, 1)}>↓</button>
+                <button type="button" className="pf-move" aria-label={`Subir exercício: ${r.name}`} disabled={i === 0} onClick={() => moveRow(r.key, -1)}>↑</button>
+                <button type="button" className="pf-move" aria-label={`Descer exercício: ${r.name}`} disabled={i === rows.length - 1} onClick={() => moveRow(r.key, 1)}>↓</button>
                 <button type="button" className="del-btn" aria-label="Remover exercício" onClick={() => setRows(rs => rs.filter(x => x.key !== r.key))}><TrashIcon /></button>
               </span>
             </div>
@@ -196,10 +212,13 @@ function PlanForm({ editing, plans = [], onCancel, onSaved }) {
       ))}
 
       <div className="pf-label">Adicionar exercício</div>
-      <input type="search" placeholder="Buscar exercício (ex: supino, rosca)" value={q} onChange={e => setQ(e.target.value)} />
+      <label className="field">
+        <span>Buscar exercício</span>
+        <input type="search" placeholder="Ex.: supino, rosca" value={q} onChange={e => setQ(e.target.value)} />
+      </label>
       <div className="list-chips">
         {GROUPS.map(g => (
-          <button type="button" key={g} className={`list-chip ${grp === g ? 'on' : ''}`} onClick={() => setGrp(cur => (cur === g ? '' : g))}>{g}</button>
+          <button type="button" key={g} aria-pressed={grp === g} className={`list-chip ${grp === g ? 'on' : ''}`} onClick={() => setGrp(cur => (cur === g ? '' : g))}>{g}</button>
         ))}
       </div>
       {(matches.length > 0 || (q.trim() && !exact)) && (
@@ -224,7 +243,7 @@ function PlanForm({ editing, plans = [], onCancel, onSaved }) {
           )}
         </div>
       )}
-      {!rows.length && !q && !grp && <div className="notif-hint">Busque pelo nome ou toque num grupo muscular. Cada exercício entra com 3 x 10 a 12, que você pode mudar.</div>}
+      {!rows.length && !q && !grp && <div className="notif-hint">Busque pelo nome ou selecione um grupo muscular. Cada exercício entra com 3 x 10 a 12, que você pode mudar.</div>}
       {rows.length > 0 && <div className="notif-hint">{REST_HINT}</div>}
 
       {hint && <div className="form-hint" role="alert">{hint}</div>}
@@ -246,19 +265,42 @@ function ExRow({ name, sets, reps, repsMax, customGroup, rest, onInfo }) {
         <div className="tr-ex-name">{name}</div>
         <div className="tr-ex-meta">{group ? `${group} · ` : ''}{sets} x {repsLabel(reps, repsMax, unit)}{rest ? ` · descanso ${restLabel(rest)}` : ''}</div>
       </div>
-      <button type="button" className="info-btn" aria-label={`Como fazer: ${name}`} onClick={() => onInfo(name)}>i</button>
+      <button type="button" className="info-btn" aria-label={`Como fazer: ${name}`} aria-haspopup="dialog" onClick={event => onInfo({ name, trigger: event.currentTarget })}>i</button>
     </div>
   );
+}
+
+function WorkoutBadge({ letter, color, rest = false }) {
+  return (
+    <span className={color ? 'workout-badge has-color' : 'workout-badge'} aria-hidden="true" style={color ? { '--pc': color } : undefined}>
+      {rest ? (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+          <path d="M20.6 14.2A9 9 0 0 1 9.8 3.4a9 9 0 1 0 10.8 10.8Z" />
+        </svg>
+      ) : letter || <DumbbellIcon />}
+    </span>
+  );
+}
+
+function workoutLabel(name) {
+  const match = name.match(/^([A-Za-z]):\s*(\S.*)$/);
+  if (!match) return { title: name };
+  return {
+    letter: match[1],
+    title: <><span className="sr-only">{match[1]}: </span>{match[2]}</>,
+  };
 }
 
 function PlanCard({ p, open, onToggle, onStart, onEdit, onRemove, onInfo }) {
   const groups = groupsOf(p.exercises);
   const n = p.exercises.length;
+  const { letter, title } = workoutLabel(p.name);
   return (
-    <div className={`tr-card ${open ? 'open' : ''} ${p.color ? 'has-color' : ''}`} style={p.color ? { '--pc': planColor(p) } : undefined}>
+    <div className={`tr-card ${open ? 'open' : ''}`}>
       <button type="button" className="tr-card-head" aria-expanded={open} onClick={onToggle}>
+        <WorkoutBadge letter={letter} color={planColor(p)} />
         <div className="grow">
-          <div className="tr-card-title">{p.name}</div>
+          <div className="tr-card-title">{title}</div>
           <div className="tr-card-meta">{groups.length ? `${groups.join(', ')} · ` : ''}{n} exercício{n === 1 ? '' : 's'}{p.start_time ? ` · ${p.start_time}` : ''}</div>
         </div>
         <span className="tr-chev" aria-hidden="true">⌄</span>
@@ -348,24 +390,26 @@ function PlansTab({ plans, onChanged, onStart, startChooser, onChooserShown }) {
 
   return (
     <>
-      <div className="tr-sub">Seus treinos</div>
-      {!formOpen && !chooser && <button className="add-toggle" onClick={() => setChooser(true)}>+ Novo treino</button>}
+      <div className="create-heading">
+        <div className="tr-sub">Seus treinos</div>
+        {!formOpen && !chooser && <button type="button" className={`btn add-toggle${openId ? ' ghost' : ''}`} onClick={() => setChooser(true)}><PlusIcon />Novo treino</button>}
+      </div>
       {chooser && !formOpen && (
         <div className="nw-choose">
-          <button type="button" className="nw-opt" onClick={() => { setChooser(false); readyRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>
+          <button type="button" className="nw-opt" onClick={() => { setChooser(false); readyRef.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' }); }}>
             <span className="nw-title">Usar modelo pronto</span>
-            <span className="nw-sub">ABCDE, ABC, Corpo todo e outros. Toque em "Usar este" e edite como quiser.</span>
+            <span className="nw-sub">ABCDE, ABC, Corpo todo e outros. Selecione "Usar este" e edite como quiser.</span>
           </button>
           <button type="button" className="nw-opt" onClick={() => { setChooser(false); setEditing(null); setFormOpen(true); }}>
             <span className="nw-title">Criar do zero</span>
-            <span className="nw-sub">Busque ou toque no grupo muscular. Cada exercício entra com 3 x 10 a 12.</span>
+            <span className="nw-sub">Busque ou selecione o grupo muscular. Cada exercício entra com 3 x 10 a 12.</span>
           </button>
           <button type="button" className="link-btn" onClick={() => setChooser(false)}>Cancelar</button>
         </div>
       )}
       {formOpen && <PlanForm editing={editing} plans={plans} onCancel={() => setFormOpen(false)} onSaved={() => { setFormOpen(false); notifyWorkoutChanged(); onChanged(); }} />}
       {plans.length === 0 && !formOpen && (
-        <div className="empty">Crie o seu ou escolha um modelo pronto abaixo.</div>
+        <div className="empty">Crie um treino ou escolha um modelo.</div>
       )}
       {plans.map(p => (
         <PlanCard key={p.id} p={p} open={openId === p.id} onToggle={() => toggle(p.id)} onInfo={setInfo}
@@ -378,7 +422,7 @@ function PlansTab({ plans, onChanged, onStart, startChooser, onChooserShown }) {
           using={using === t.id} onUse={() => useTemplate(t)} />
       ))}
 
-      {info && <ExerciseSheet name={info} onClose={() => setInfo(null)} />}
+      {info && <ExerciseSheet name={info.name} trigger={info.trigger} onClose={() => setInfo(null)} />}
     </>
   );
 }
@@ -444,7 +488,7 @@ function WeekEditor({ plans, schedule, slots, onCancel, onSaved }) {
       await saveProfile({ workout_week_log: nextWeekLog(profile.workout_week_log, mondayKey(todayKey()), days) });
     }
     setSaving(false);
-    if (error) { showToast('Não deu para salvar a semana. Tente de novo.'); return; }
+    if (error) { showToast('Não deu para salvar a semana. Tente de novo.', undefined, { urgent: true }); return; }
     showToast('Semana de treino salva. Os treinos aparecem no Seu dia e na Semana da Rotina.');
     notifyWorkoutChanged();
     onSaved();
@@ -466,10 +510,13 @@ function WeekEditor({ plans, schedule, slots, onCancel, onSaved }) {
             </label>
             {pl && (
               <div className="wk-edit-slot">
-                <TimeInput value={time[wd]} onChange={v => setTime(t => ({ ...t, [wd]: v }))} label={`Horário ${WD_PREP[wd]}`} emptyLabel="Horário" />
-                <select className="plain-select" aria-label={`Duração ${WD_PREP[wd]}`} value={dur[wd]} onChange={e => setDur(d => ({ ...d, [wd]: Number(e.target.value) }))}>
-                  {[...new Set([...DURATIONS, Number(dur[wd])])].sort((a, b) => a - b).map(n => <option key={n} value={n}>{n < 60 ? `${n} min` : `${Math.floor(n / 60)}h${n % 60 ? String(n % 60).padStart(2, '0') : ''}`}</option>)}
-                </select>
+                <div className="field"><span>Horário</span><TimeInput value={time[wd]} onChange={v => setTime(t => ({ ...t, [wd]: v }))} label={`Horário ${WD_PREP[wd]}`} emptyLabel="Horário" /></div>
+                <label className="field">
+                  <span>Duração</span>
+                  <select className="plain-select" aria-label={`Duração ${WD_PREP[wd]}`} value={dur[wd]} onChange={e => setDur(d => ({ ...d, [wd]: Number(e.target.value) }))}>
+                    {[...new Set([...DURATIONS, Number(dur[wd])])].sort((a, b) => a - b).map(n => <option key={n} value={n}>{n < 60 ? `${n} min` : `${Math.floor(n / 60)}h${n % 60 ? String(n % 60).padStart(2, '0') : ''}`}</option>)}
+                  </select>
+                </label>
                 {!time[wd] && <span className="wk-edit-hint">{pl.start_time ? `Sem horário: usa ${pl.start_time} do treino` : 'Sem horário: fica em "Sem horário" no Seu dia'}</span>}
               </div>
             )}
@@ -545,8 +592,8 @@ function WeekHome({ plans, schedule, slots, sessions, sets, onStart, onNewWorkou
   if (!plans.length) {
     return (
       <div className="empty">
-        Você ainda não tem treinos.
-        <div style={{ marginTop: 12 }}><button className="subtask-save-btn" onClick={onNewWorkout}>+ Novo treino</button></div>
+        Crie um treino para organizar a semana.
+        <div style={{ marginTop: 12 }}><button type="button" className="btn add-toggle" onClick={onNewWorkout}><PlusIcon />Novo treino</button></div>
       </div>
     );
   }
@@ -563,55 +610,60 @@ function WeekHome({ plans, schedule, slots, sessions, sets, onStart, onNewWorkou
     </div>
   );
 
-  let card;
-  if (todaySessions.length) {
-    card = (
-      <div className="next-task-card wk-today">
+  const done = todaySessions[0];
+  const plan = done ? planById[done.plan_id] : todayPlan;
+  const rest = !done && !todayPlan;
+  const name = done ? done.plan_name || 'Treino' : todayPlan?.name;
+  const { letter, title } = workoutLabel(name || '');
+  const slot = todayPlan && slotFor(slots[todayWd], todayPlan);
+  const groups = todayPlan ? groupsOf(todayPlan.exercises) : [];
+  const nextDay = WEEK_ORDER.map((_, i) => (todayWd + i + 1) % 7).find(wd => plannedFor(wd));
+  const restMessage = nextDay !== undefined
+    ? `Próximo: ${plannedFor(nextDay).name}, ${WD_LONG[nextDay].toLowerCase()}`
+    : 'Se quiser, pode treinar mesmo assim.';
+
+  const card = (
+    <div className="next-task-card wk-today">
+      <WorkoutBadge letter={letter} color={planColor(plan)} rest={rest} />
+      <div className="wk-description">
         <div className="next-task-label">Treino de hoje · {WD_LONG[todayWd]}</div>
-        <div className="next-task-title">Feito: {todaySessions.map(x => x.plan_name || 'Treino').join(' + ')}</div>
-        <div className="next-task-meta">Bom trabalho. Quer treinar mais alguma coisa?</div>
-        <div className="tr-actions"><button className="btn ghost" onClick={() => setOther(o => !o)}>{other ? 'Fechar' : 'Fazer outro treino'}</button></div>
-        {otherList}
+        {done ? (
+          <>
+            <div className="next-task-title">Feito: {title}{todaySessions.slice(1).map(s => ` + ${s.plan_name || 'Treino'}`)}</div>
+            <div className="next-task-meta">Bom trabalho. Quer treinar mais alguma coisa?</div>
+          </>
+        ) : todayPlan ? (
+          <>
+            <div className="next-task-title">{title}{slot.start && <span className="wk-time"> · {slot.start} às {slot.end}</span>}</div>
+            <div className="next-task-meta">{groups.length ? `${groups.join(', ')} · ` : ''}{todayPlan.exercises.length} exercícios</div>
+          </>
+        ) : (
+          <>
+            <div className="next-task-title">{hasSchedule ? 'Hoje é descanso' : 'Monte sua semana de treino'}</div>
+            <div className="next-task-meta">{hasSchedule ? restMessage : 'Escolha o treino de cada dia e ele aparece aqui.'}</div>
+          </>
+        )}
       </div>
-    );
-  } else if (todayPlan) {
-    const groups = groupsOf(todayPlan.exercises);
-    card = (
-      <div className="next-task-card wk-today">
-        <div className="next-task-label">Treino de hoje · {WD_LONG[todayWd]}</div>
-        {(() => { const sl = slotFor(slots[todayWd], todayPlan); return (
-          <div className="next-task-title">{todayPlan.name}{sl.start ? <span className="wk-time"> · {sl.start} às {sl.end}</span> : null}</div>
-        ); })()}
-        <div className="next-task-meta">{groups.length ? `${groups.join(', ')} · ` : ''}{todayPlan.exercises.length} exercícios</div>
+      <div className="tr-actions">
+        <button className="btn ghost" onClick={() => setOther(o => !o)}>
+          {other ? 'Fechar' : done ? 'Fazer outro treino' : todayPlan ? 'Trocar treino' : 'Treinar mesmo assim'}
+        </button>
+        {!done && todayPlan && <button className="btn" onClick={() => onStart(todayPlan)}>Iniciar</button>}
+        {rest && !hasSchedule && <button className="btn" onClick={() => setEditing(true)}>Montar semana</button>}
+      </div>
+      {!done && todayPlan && (
         <div className="wk-thumbs">
           {todayPlan.exercises.slice(0, 6).map(e => (
-            <button type="button" key={e.id} className="tr-thumb wk-thumb" aria-label={`Como fazer: ${e.name}`} title={e.name} onClick={() => setInfo(e.name)}>
+            <button type="button" key={e.id} className="tr-thumb wk-thumb" aria-label={`Como fazer: ${e.name}`} title={e.name} aria-haspopup="dialog" onClick={event => setInfo({ name: e.name, trigger: event.currentTarget })}>
               <ExerciseFigure fig={figKeyFor(e.name, e.muscle_group)} />
             </button>
           ))}
           {todayPlan.exercises.length > 6 && <span className="wk-more">+{todayPlan.exercises.length - 6}</span>}
         </div>
-        <div className="tr-actions">
-          <button className="btn ghost" onClick={() => setOther(o => !o)}>{other ? 'Fechar' : 'Trocar treino'}</button>
-          <button className="btn" onClick={() => onStart(todayPlan)}>Iniciar</button>
-        </div>
-        {otherList}
-      </div>
-    );
-  } else {
-    card = (
-      <div className="next-task-card wk-today">
-        <div className="next-task-label">Treino de hoje · {WD_LONG[todayWd]}</div>
-        <div className="next-task-title">{hasSchedule ? 'Hoje é descanso' : 'Monte sua semana de treino'}</div>
-        <div className="next-task-meta">{hasSchedule ? 'Se quiser, pode treinar mesmo assim.' : 'Escolha o treino de cada dia e ele aparece aqui.'}</div>
-        <div className="tr-actions">
-          <button className="btn ghost" onClick={() => setOther(o => !o)}>{other ? 'Fechar' : 'Treinar mesmo assim'}</button>
-          {!hasSchedule && <button className="btn" onClick={() => setEditing(true)}>Montar semana</button>}
-        </div>
-        {otherList}
-      </div>
-    );
-  }
+      )}
+      {otherList}
+    </div>
+  );
 
   return (
     <>
@@ -640,8 +692,8 @@ function WeekHome({ plans, schedule, slots, sessions, sets, onStart, onNewWorkou
           })}
         </div>
       )}
-      <button className="add-toggle" style={{ marginTop: 12 }} onClick={onNewWorkout}>+ Novo treino</button>
-      {info && <ExerciseSheet name={info} onClose={() => setInfo(null)} />}
+      <button type="button" className="btn add-toggle ghost" style={{ marginTop: 12 }} onClick={onNewWorkout}><PlusIcon />Novo treino</button>
+      {info && <ExerciseSheet name={info.name} trigger={info.trigger} onClose={() => setInfo(null)} />}
     </>
   );
 }
@@ -743,8 +795,8 @@ function SetTable({ ex, ei, updateSet, toggleSet, addSet }) {
       {ex.sets.map((s, si) => (
         <div className={`set-row ${s.done ? 'done' : ''}`} key={si}>
           <span className="set-n">{si + 1}</span>
-          <input type="number" inputMode="numeric" min="0" max={LIMITS.reps} value={s.reps} onChange={e => updateSet(ei, si, { reps: e.target.value })} />
-          <input type="number" inputMode="decimal" step="0.5" min="0" max={LIMITS.weight} value={s.weight} placeholder="0" onChange={e => updateSet(ei, si, { weight: e.target.value })} />
+          <input type="number" inputMode="numeric" min="0" max={LIMITS.reps} aria-label={`Repetições na série ${si + 1} de ${ex.name}`} value={s.reps} onChange={e => updateSet(ei, si, { reps: e.target.value })} />
+          <input type="number" inputMode="decimal" step="0.5" min="0" max={LIMITS.weight} aria-label={`Carga em kg na série ${si + 1} de ${ex.name}`} value={s.weight} placeholder="0" onChange={e => updateSet(ei, si, { weight: e.target.value })} />
           <button className={`check ${s.done ? 'checked' : ''}`} aria-label={s.done ? 'Desmarcar série' : 'Série feita'} onClick={e => toggleSet(ei, si, e)}><CheckIcon /></button>
         </div>
       ))}
@@ -786,13 +838,13 @@ function TrainTab({ plans, schedule, slots, sessions, sets, draft, setDraft, las
     setDraft(d => ({ ...d, exercises: d.exercises.map((x, i) => (i === ei ? { ...x, restSec: n } : x)) }));
     if (!target?.peId) return;
     const { error } = await sb.from('workout_plan_exercises').update({ rest_seconds: n }).eq('id', target.peId);
-    if (error) showToast('Não deu para salvar o descanso no treino. Vale só para hoje.');
+    if (error) showToast('Não deu para salvar o descanso no treino. Vale só para hoje.', undefined, { urgent: true });
     else onRestSaved?.();
   }
   function goTo(i) {
     clearTimeout(advanceTimer.current);
     setDraft(d => ({ ...d, current: Math.min(Math.max(i, 0), d.exercises.length - 1) }));
-    topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    topRef.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
   }
 
   function updateSet(ei, si, patch) {
@@ -855,7 +907,7 @@ function TrainTab({ plans, schedule, slots, sessions, sets, draft, setDraft, las
       user_id: user.id, plan_id: draft.planId, plan_name: draft.planName, date_key: todayKey(),
       scheduled_plan_id: scheduled?.id ?? null, scheduled_plan_name: scheduled?.name ?? null,
     }).select().single();
-    if (error || !session) { lock.current = false; setSaving(false); showToast('Não deu para salvar. Tente de novo.'); return; }
+    if (error || !session) { lock.current = false; setSaving(false); showToast('Não deu para salvar. Tente de novo.', undefined, { urgent: true }); return; }
     const rows = [];
     draft.exercises.forEach(ex => {
       let n = 0;
@@ -904,16 +956,16 @@ function TrainTab({ plans, schedule, slots, sessions, sets, draft, setDraft, las
         <div className="next-task-meta">{doneSets} de {totalSets} séries feitas</div>
       </div>
 
-      <div className="segmented tr-mode">
-        <button className={`seg-btn ${mode === 'um' ? 'active' : ''}`} onClick={() => setMode('um')}>Um por vez</button>
-        <button className={`seg-btn ${mode === 'lista' ? 'active' : ''}`} onClick={() => setMode('lista')}>Lista</button>
+      <div className="segmented tr-mode" role="group" aria-label="Apresentação dos exercícios">
+        <button aria-pressed={mode === 'um'} className={`seg-btn ${mode === 'um' ? 'active' : ''}`} onClick={() => setMode('um')}>Um por vez</button>
+        <button aria-pressed={mode === 'lista'} className={`seg-btn ${mode === 'lista' ? 'active' : ''}`} onClick={() => setMode('lista')}>Lista</button>
       </div>
 
       {mode === 'um' && ex && (() => {
         const { goal, lastTxt } = exMeta(ex, lastByExercise[ex.name]);
         return (
           <div className="workout-ex one-ex">
-            <div className="one-dots" role="tablist" aria-label="Exercícios">
+            <div className="one-dots" role="group" aria-label="Exercícios">
               {draft.exercises.map((x, i) => {
                 const full = x.sets.length > 0 && x.sets.every(s => s.done);
                 return <button key={i} type="button" aria-label={`Exercício ${i + 1}: ${x.name}`} aria-current={i === current}
@@ -921,7 +973,7 @@ function TrainTab({ plans, schedule, slots, sessions, sets, draft, setDraft, las
               })}
             </div>
             <div className="one-count">Exercício {current + 1} de {total}</div>
-            <button type="button" className="one-fig" onClick={() => setInfo(ex.name)} aria-label={`Ver como fazer: ${ex.name}`}>
+            <button type="button" className="one-fig" aria-haspopup="dialog" onClick={event => setInfo({ name: ex.name, trigger: event.currentTarget })} aria-label={`Ver como fazer: ${ex.name}`}>
               <ExerciseFigure fig={figKeyFor(ex.name, ex.group)} size="g" />
             </button>
             <div className="one-head">
@@ -930,7 +982,7 @@ function TrainTab({ plans, schedule, slots, sessions, sets, draft, setDraft, las
                 {goal && <div className="meta">{goal}</div>}
                 {lastTxt && <div className="meta">{lastTxt}</div>}
               </div>
-              <button type="button" className="info-btn" aria-label={`Como fazer: ${ex.name}`} onClick={() => setInfo(ex.name)}>i</button>
+              <button type="button" className="info-btn" aria-label={`Como fazer: ${ex.name}`} aria-haspopup="dialog" onClick={event => setInfo({ name: ex.name, trigger: event.currentTarget })}>i</button>
             </div>
             <div className="rest-pick">
               <span>Descanso deste exercício</span>
@@ -957,7 +1009,7 @@ function TrainTab({ plans, schedule, slots, sessions, sets, draft, setDraft, las
                 <div className="title">{x.name}</div>
                 <div className="meta">{goal}{goal && lastTxt ? ' · ' : ''}{lastTxt}</div>
               </div>
-              <button type="button" className="info-btn" aria-label={`Como fazer: ${x.name}`} onClick={() => setInfo(x.name)}>i</button>
+              <button type="button" className="info-btn" aria-label={`Como fazer: ${x.name}`} aria-haspopup="dialog" onClick={event => setInfo({ name: x.name, trigger: event.currentTarget })}>i</button>
             </div>
             <label className="pf-rest">
               <span>Descanso</span>
@@ -974,7 +1026,7 @@ function TrainTab({ plans, schedule, slots, sessions, sets, draft, setDraft, las
         <button className="btn ghost" onClick={cancel}>Descartar</button>
         <button className="btn" onClick={finish} disabled={saving}>{saving ? 'Salvando…' : 'Concluir treino'}</button>
       </div>
-      {info && <ExerciseSheet name={info} onClose={() => setInfo(null)} />}
+      {info && <ExerciseSheet name={info.name} trigger={info.trigger} onClose={() => setInfo(null)} />}
     </>
   );
 }
@@ -1130,7 +1182,7 @@ function ConsistencyCard({ sessions, plannedDays }) {
     <div className="level-card" style={{ marginBottom: 18 }}>
       <div className="budget-top">
         <div className="budget-label">Consistência</div>
-        <div className="budget-values">{c.level.icon} {c.level.name}</div>
+        <div className="budget-values"><InlineIcon><NavIcon item={{ trophy: true }} /></InlineIcon> {c.level.name}</div>
       </div>
       <div className="cons-grid">
         <div><b>{c.current}</b><span>{c.current === 1 ? 'semana seguida' : 'semanas seguidas'}</span></div>
@@ -1206,7 +1258,7 @@ function IndexCard({ sessions, sets, plans }) {
       {idx.tip && (
         <div className="idx-focus">
           <div className="idx-focus-head">
-            <span className="idx-focus-icon" aria-hidden="true">🎯</span>
+            <span className="idx-focus-icon" aria-hidden="true"><NavIcon item={{ target: true }} /></span>
             <div><div className="idx-focus-label">Foco sugerido</div><div className="idx-focus-group">{idx.tip.group}</div></div>
           </div>
           {[
@@ -1345,7 +1397,7 @@ function HistoryTab({ sessions, sets, plans, plannedDays, onChanged }) {
     onChanged();
   }
 
-  if (!sessions.length) return <div className="empty">Nenhum treino concluído ainda. O primeiro é o que conta.</div>;
+  if (!sessions.length) return <div className="empty">Conclua um treino para ver o histórico.</div>;
 
   const best = points.length ? Math.max(...points.map(p => p.value)) : null;
   return (
@@ -1359,9 +1411,12 @@ function HistoryTab({ sessions, sets, plans, plannedDays, onChanged }) {
             <div className="budget-label">Carga máxima por treino</div>
             {best !== null && <div className="budget-values">recorde {fmtKg(best)} kg</div>}
           </div>
-          <select className="plain-select" value={chosen} onChange={e => setExercise(e.target.value)}>
-            {exerciseNames.map(n => <option key={n}>{n}</option>)}
-          </select>
+          <label className="field">
+            <span>Exercício</span>
+            <select className="plain-select" value={chosen} onChange={e => setExercise(e.target.value)}>
+              {exerciseNames.map(n => <option key={n}>{n}</option>)}
+            </select>
+          </label>
           <ProgressChart points={points} />
         </div>
       )}
@@ -1440,7 +1495,7 @@ export default function TreinoView({ onNavigate }) {
 
   return (
     <div className="view active">
-      <div className="section-title">Treino {status === 'ok' && <span className="count">{sessions.length} feitos</span>}</div>
+      {status === 'ok' && <div className="section-title"><span className="count">{sessions.length} {sessions.length === 1 ? 'treino feito' : 'treinos feitos'}</span></div>}
 
       {status === 'loading' && <div className="loading-state"><div className="spinner" /></div>}
 
@@ -1453,11 +1508,8 @@ export default function TreinoView({ onNavigate }) {
 
       {status === 'ok' && (
         <>
-          <div className="segmented">
-            <button className={`seg-btn ${tab === 'treinar' ? 'active' : ''}`} onClick={() => setTab('treinar')}>{draft ? 'Em andamento' : 'Semana'}</button>
-            <button className={`seg-btn ${tab === 'modelos' ? 'active' : ''}`} onClick={() => setTab('modelos')}>Modelos</button>
-            <button className={`seg-btn ${tab === 'historico' ? 'active' : ''}`} onClick={() => setTab('historico')}>Histórico</button>
-          </div>
+          <PanelTabs label="Treino" value={tab} onChange={setTab}
+            options={[['treinar', draft ? 'Em andamento' : 'Semana'], ['modelos', 'Modelos'], ['historico', 'Histórico']]}>
           {tab === 'treinar' && (
             <TrainTab plans={plans} schedule={schedule} slots={slots} sessions={sessions} sets={sets} draft={draft} setDraft={setDraft} lastByExercise={lastByExercise}
               onFinished={load} onScheduleSaved={load} onRestSaved={load} onNavigate={onNavigate} onNewWorkout={() => { setOpenChooser(true); setTab('modelos'); }} />
@@ -1469,6 +1521,7 @@ export default function TreinoView({ onNavigate }) {
             }} />
           )}
           {tab === 'historico' && <HistoryTab sessions={sessions} sets={sets} plans={plans} plannedDays={Object.values(schedule).filter(Boolean).length} onChanged={load} />}
+          </PanelTabs>
           {draft?.rest && <><div className="rest-space" /><RestBar rest={draft.rest} onChange={setRest} /></>}
         </>
       )}

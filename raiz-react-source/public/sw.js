@@ -1,10 +1,8 @@
-// Raiz: service worker (v3: abre sem internet + lembretes push; v3.2: figuras do Treino em /exercicios/, guardadas no aparelho)
-// - Páginas: rede primeiro; sem internet, usa a última versão guardada do app.
-// - Arquivos do app (/assets, ícones, fontes): guardados no aparelho na primeira vez.
-// - Dados do Supabase não passam por aqui (a camada offline do app cuida deles).
-const CACHE = 'raiz-app-v3';
+// Raiz v4. Apenas o HTML validado do aplicativo ocupa /.
+// O armazenamento de dados e a fila offline continuam a cargo do app.
+const CACHE = 'raiz-app-v4';
 // Figuras do Treino (public/exercicios/p e g). Mudou alguma figura? Troque a versão para baixar de novo.
-const FIG_CACHE = 'raiz-figuras-v1';
+const FIG_CACHE = 'raiz-figuras-v2';
 const FIGS = 'abdominal-infra abdominal-obliquo abdominal-polia abdominal-supra abdutora adutora afundo afundo-halteres agachamento-bulgaro agachamento-hack agachamento-livre agachamento-smith agachamento-sumo barra-fixa cadeira-extensora cadeira-flexora crossover crossover-polia-baixa crucifixo-inverso crucifixo-inverso-halteres desenvolvimento desenvolvimento-barra desenvolvimento-maquina elevacao-frontal elevacao-lateral elevacao-lateral-polia elevacao-pelvica encolhimento face-pull flexao fly fly-inclinado gluteo-maquina gluteo-polia hiperextensao leg-press levantamento-terra mergulho-no-banco mergulho-paralelas mesa-flexora panturrilha-em-pe panturrilha-sentado prancha prancha-lateral pulldown-bracos-estendidos pullover puxada-aberta puxada-fechada remada-aberta remada-alta remada-articulada remada-baixa remada-baixa-aberta remada-curvada remada-unilateral rosca-alternada rosca-concentrada rosca-direta rosca-inclinada rosca-martelo rosca-polia rosca-scott rosca-scott-maquina stiff supino-declinado supino-fechado supino-inclinado supino-inclinado-halteres supino-maquina supino-reto supino-reto-halteres triceps-coice triceps-corda triceps-frances triceps-frances-polia triceps-polia-barra triceps-testa triceps-testa-polia voador'.split(' ');
 const FIG_URLS = FIGS.flatMap(f => [`/exercicios/p/${f}.webp`, `/exercicios/g/${f}.webp`]);
 
@@ -12,40 +10,79 @@ async function cacheFigures() {
   const cache = await caches.open(FIG_CACHE);
   await Promise.all(FIG_URLS.map(async u => { if (!(await cache.match(u))) { try { await cache.add(u); } catch { /* tenta depois */ } } }));
 }
-const CORE = ['/', '/manifest.json', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png', '/favicon-32.png', '/icon.svg'];
+const CORE = ['/manifest.json', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/apple-touch-icon.png', '/favicon-32.png', '/icon.svg'];
+const LEGAL = /^\/(termos|privacidade)(?:\.html)?\/?$/;
 
-function assetsIn(html) {
-  return [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map(m => m[1]);
+async function validAsset(res, path) {
+  const mime = path.endsWith('.css') ? /^text\/css$/i : /^(text|application)\/javascript$/i;
+  if (res.status !== 200 || res.redirected || !mime.test(res.headers.get('content-type')?.split(';')[0])) return false;
+  const body = await res.clone().text();
+  return !!body.trim() && !body.trimStart().startsWith('<');
 }
 
-// Guarda a página principal e os arquivos que ela usa; apaga arquivos de versões antigas
-async function cacheShell(res) {
-  const cache = await caches.open(CACHE);
+async function ensureAsset(cache, path) {
+  // O Vite inclui o hash no caminho. Nunca sobrescrever um recurso em uso.
+  if (await cache.match(path)) return;
+  const res = await fetch(path, { cache: 'no-store' });
+  if (!await validAsset(res, path)) throw new Error('Recurso inválido: ' + path);
+  await cache.put(path, res);
+}
+
+async function refreshShell(cache) {
+  const res = await fetch('/', { cache: 'no-store', redirect: 'error' });
+  if (res.status !== 200 || !/^text\/html\b/i.test(res.headers.get('content-type'))) throw new Error('HTML inválido');
   const html = await res.clone().text();
-  await cache.put('/', res.clone());
-  const assets = assetsIn(html);
-  await Promise.all(assets.map(async a => { if (!(await cache.match(a))) { try { await cache.add(a); } catch { /* tenta depois */ } } }));
-  const keep = new Set(assets);
-  for (const req of await cache.keys()) {
-    const path = new URL(req.url).pathname;
-    if (path.startsWith('/assets/') && !keep.has(path)) await cache.delete(req);
+  const scripts = [...html.matchAll(/<script\b[^>]*type="module"[^>]*src="(\/assets\/[\w.-]+\.js)"/g)];
+  const styles = [...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="(\/assets\/[\w.-]+\.css)"/g)];
+  if (!html.includes('<div id="root"></div>') || !html.includes('</html>') || !scripts.length || !styles.length) {
+    throw new Error('Página principal incompleta');
   }
+  await Promise.all([...scripts, ...styles].map(([, path]) => ensureAsset(cache, path)));
+  // A única troca de versão é a última escrita. Abas antigas continuam usando seus hashes.
+  await cache.put('/', res.clone());
+  return res;
+}
+
+let updating;
+async function shell() {
+  const cache = await caches.open(CACHE);
+  updating ??= refreshShell(cache).finally(() => { updating = null; });
+  try { return await updating.then(res => res.clone()); }
+  catch { return (await cache.match('/')) || Response.error(); }
+}
+
+async function documentPage(req, path) {
+  const cache = await caches.open(CACHE);
+  try {
+    const res = await fetch(req);
+    if (res.status === 200 && /^text\/html\b/i.test(res.headers.get('content-type'))
+        && (await res.clone().text()).includes('<title>' + (path.startsWith('/termos') ? 'Termos de uso' : 'Política de privacidade'))) {
+      await cache.put(path, res.clone()).catch(() => {});
+    }
+    if (res.ok || res.type === 'opaqueredirect') return res;
+  } catch { /* tenta a cópia do próprio documento */ }
+  return (await cache.match(path)) || Response.error();
 }
 
 self.addEventListener('install', (e) => {
-  self.skipWaiting();
   e.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await Promise.all(CORE.slice(1).map(u => cache.add(u).catch(() => {})));
-    try { const res = await fetch('/', { cache: 'no-store' }); if (res.ok) await cacheShell(res); } catch { /* sem internet na instalação */ }
+    await refreshShell(cache);
+    await Promise.all(CORE.map(async path => {
+      try {
+        const res = await fetch(path, { cache: 'no-store' });
+        if (res.ok && !res.headers.get('content-type')?.includes('text/html')) await cache.put(path, res);
+      } catch { /* recursos opcionais podem ser recuperados pela rede */ }
+    }));
     await cacheFigures();
+    await self.skipWaiting();
   })());
 });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== CACHE && k !== FIG_CACHE) await caches.delete(k);
-    cacheFigures();
+    // Figuras de versões anteriores não são mais usadas e só ocupariam espaço.
+    for (const k of await caches.keys()) if (k.startsWith('raiz-figuras-') && k !== FIG_CACHE) await caches.delete(k);
     await self.clients.claim();
   })());
 });
@@ -57,16 +94,12 @@ self.addEventListener('fetch', (e) => {
   const sameOrigin = url.origin === self.location.origin;
   const isFont = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
 
-  if (req.mode === 'navigate') {
-    e.respondWith((async () => {
-      try {
-        const res = await fetch(req);
-        if (res.ok) e.waitUntil(cacheShell(res.clone()));
-        return res;
-      } catch {
-        return (await caches.match('/')) || Response.error();
-      }
-    })());
+  if (sameOrigin && req.mode === 'navigate') {
+    if (url.pathname === '/' || url.pathname === '/index.html') e.respondWith(shell());
+    else {
+      const legal = LEGAL.exec(url.pathname);
+      if (legal) e.respondWith(documentPage(req, '/' + legal[1] + '.html'));
+    }
     return;
   }
 
@@ -88,12 +121,18 @@ self.addEventListener('fetch', (e) => {
 
   if ((sameOrigin && (url.pathname.startsWith('/assets/') || CORE.includes(url.pathname))) || isFont) {
     e.respondWith((async () => {
-      const hit = await caches.match(req);
-      if (hit && (url.pathname.startsWith('/assets/') || isFont)) return hit;
+      const c = await caches.open(CACHE);
+      const hit = await c.match(req);
+      if (hit && !CORE.includes(url.pathname)) return hit;
       try {
         const res = await fetch(req);
-        if (res.ok || res.type === 'opaque') { const c = await caches.open(CACHE); c.put(req, res.clone()); }
-        return res;
+        const valid = url.pathname.startsWith('/assets/')
+          ? await validAsset(res, url.pathname)
+          : res.ok && !res.headers.get('content-type')?.includes('text/html');
+        if (valid || (isFont && res.type === 'opaque')) {
+          await c.put(req, res.clone()).catch(() => {});
+        }
+        return valid || !hit ? res : hit;
       } catch {
         return hit || Response.error();
       }

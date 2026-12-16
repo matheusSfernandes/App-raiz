@@ -1,10 +1,11 @@
+import DateInput from '../ui/DateInput';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAppData } from '../../context/AppDataContext';
 import { sb } from '../../lib/supabaseClient';
 import { CATEGORIES, AREA_COLORS } from '../../lib/helpers';
 import { loadGoals, goalProgress, deadlineLabel, GOAL_STAGES, goalStage, stageFields, suggestedTitle } from '../../lib/goals';
 import WorkoutGoalFields, { emptyWorkoutGoal, workoutGoalFromRow, workoutGoalProblem, workoutGoalColumns } from '../ui/WorkoutGoalFields';
-import { CheckIcon, PencilIcon, TrashIcon } from '../ui/Icons';
+import { PlusIcon, CheckIcon, PencilIcon, TrashIcon } from '../ui/Icons';
 import { burstConfetti, playSuccessSound } from '../../lib/effects';
 
 export function GoalForm({ editing, onCancel, onSaved, workoutOnly = false, exerciseNames }) {
@@ -52,27 +53,41 @@ export function GoalForm({ editing, onCancel, onSaved, workoutOnly = false, exer
   return (
     <div className="add-form open">
       {!workoutOnly && (
-        <div className="segmented goal-kind">
-          <button type="button" className={`seg-btn ${!isWorkout ? 'active' : ''}`} onClick={() => setKind('etapas')}>Por etapas</button>
-          <button type="button" className={`seg-btn ${isWorkout ? 'active' : ''}`} onClick={() => { setKind('treino'); if (!editing && category === 'Geral') setCategory('Saúde'); }}>Treino automática</button>
+        <div className="segmented goal-kind" role="group" aria-label="Tipo de meta">
+          <button type="button" aria-pressed={!isWorkout} className={`seg-btn ${!isWorkout ? 'active' : ''}`} onClick={() => setKind('etapas')}>Por etapas</button>
+          <button type="button" aria-pressed={isWorkout} className={`seg-btn ${isWorkout ? 'active' : ''}`} onClick={() => { setKind('treino'); if (!editing && category === 'Geral') setCategory('Saúde'); }}>Meta automática de treino</button>
         </div>
       )}
       {isWorkout && <WorkoutGoalFields value={wg} onChange={setWg} exerciseNames={exerciseNames} />}
-      <input type="text" placeholder={isWorkout ? (autoTitle && !problem ? `Nome (opcional): ${autoTitle}` : 'Nome da meta (opcional)') : 'Qual é a meta?'} value={title} maxLength={120} onChange={e => setTitle(e.target.value)} />
-      <input type="text" placeholder="Por que ela importa (opcional)" value={notes} maxLength={200} onChange={e => setNotes(e.target.value)} />
-      <select value={category} onChange={e => setCategory(e.target.value)}>
-        {CATEGORIES.map(c => <option key={c} value={c}>{c === 'Geral' ? 'Área: Geral' : c}</option>)}
-      </select>
+      <label className="field">
+        <span>{isWorkout ? 'Nome da meta (opcional)' : 'Nome da meta'}</span>
+        <input type="text" placeholder={isWorkout ? (autoTitle && !problem ? `Nome (opcional): ${autoTitle}` : 'Nome da meta (opcional)') : 'Qual é a meta?'} value={title} maxLength={120} onChange={e => setTitle(e.target.value)} />
+      </label>
+      <label className="field">
+        <span>Motivação (opcional)</span>
+        <input type="text" placeholder="Por que ela importa (opcional)" value={notes} maxLength={200} onChange={e => setNotes(e.target.value)} />
+      </label>
+      <label className="field">
+        <span>Área</span>
+        <select value={category} onChange={e => setCategory(e.target.value)}>
+          {CATEGORIES.map(c => <option key={c} value={c}>{c === 'Geral' ? 'Área: Geral' : c}</option>)}
+        </select>
+      </label>
       <label className="flag-check">
         <input type="checkbox" checked={hasDate} onChange={e => setHasDate(e.target.checked)} />
         <span>Tem prazo</span>
       </label>
-      {hasDate && <div className="two"><input type="date" value={date} onChange={e => setDate(e.target.value)} /></div>}
+      {hasDate && <div className="two"><label className="field">
+        <span>Prazo</span>
+        <DateInput value={date} onChange={e => setDate(e.target.value)} />
+      </label></div>}
       {!editing && !isWorkout && (
         <>
-          <div className="form-label">Etapas (uma por linha, pode deixar para depois)</div>
-          <textarea className="goal-steps-input" rows={4} placeholder={'Ex:\nPesquisar cursos\nFazer a matrícula\nConcluir o módulo 1'}
-            value={stepsText} onChange={e => setStepsText(e.target.value)} />
+          <label className="field">
+            <span>Etapas (uma por linha, opcional)</span>
+            <textarea className="goal-steps-input" rows={4} placeholder={'Ex:\nPesquisar cursos\nFazer a matrícula\nConcluir o módulo 1'}
+              value={stepsText} onChange={e => setStepsText(e.target.value)} />
+          </label>
         </>
       )}
       {tried && (problem || !finalTitle) && <div className="form-hint" role="alert">{problem || 'Dê um nome à meta.'}</div>}
@@ -185,9 +200,12 @@ function GoalCard({ goal, open, onToggleOpen, onChanged, onEdit, board }) {
             </div>
           ))}
           {!goal.metric && <div className="goal-add-step">
-            <input type="text" placeholder="Nova etapa" value={newStep} maxLength={120}
-              onChange={e => setNewStep(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') addStep(); }} />
-            <button className="btn" onClick={addStep} disabled={!newStep.trim()} aria-label="Adicionar etapa">{board ? '+' : 'Adicionar'}</button>
+            <label className="field">
+              <span>Nova etapa</span>
+              <input type="text" value={newStep} maxLength={120}
+                onChange={e => setNewStep(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') addStep(); }} />
+            </label>
+            <button className="btn ghost" onClick={addStep} disabled={!newStep.trim()} aria-label="Adicionar etapa">{board ? '+' : 'Adicionar'}</button>
           </div>}
           {board && targets.length > 0 && (
             <div className="move-quick week-move">
@@ -238,22 +256,24 @@ export default function MetasView() {
   function closeForm() { setFormOpen(false); setEditing(null); }
   const card = (g, extra = {}) => (
     <GoalCard key={g.id} goal={g} open={openId === g.id} onToggleOpen={() => setOpenId(openId === g.id ? null : g.id)}
-      onChanged={reload} onEdit={() => { setEditing(g); setFormOpen(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }} {...extra} />
+      onChanged={reload} onEdit={() => { setEditing(g); setFormOpen(false); window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); }} {...extra} />
   );
 
   return (
     <div className="view active">
-      <div className="section-title">Metas <span className="count">{active.length} em aberto</span></div>
+      <div className="module-heading">
+        <div className="section-title"><span className="count">{active.length} {active.length === 1 ? 'meta' : 'metas'} em aberto</span></div>
 
-      <div className="segmented">
-        <button className={`seg-btn ${view === 'list' ? 'active' : ''}`} onClick={() => chooseView('list')}>Lista</button>
-        <button className={`seg-btn ${view === 'board' ? 'active' : ''}`} onClick={() => chooseView('board')}>Quadro</button>
+        <div className="segmented" role="group" aria-label="Visualização das metas">
+          <button aria-pressed={view === 'list'} className={`seg-btn ${view === 'list' ? 'active' : ''}`} onClick={() => chooseView('list')}>Lista</button>
+          <button aria-pressed={view === 'board'} className={`seg-btn ${view === 'board' ? 'active' : ''}`} onClick={() => chooseView('board')}>Quadro</button>
+        </div>
+
+        {!formOpen && !editing && <button type="button" className={`btn add-toggle${openId ? ' ghost' : ''}`} onClick={() => setFormOpen(true)}><PlusIcon />Nova meta</button>}
       </div>
-
       {(formOpen || editing) && (
         <GoalForm key={editing?.id || 'new'} editing={editing} onCancel={closeForm} onSaved={() => { closeForm(); reload(); }} />
       )}
-      {!formOpen && !editing && <button className="add-toggle" onClick={() => setFormOpen(true)}>+ Nova meta</button>}
 
       {view === 'board' ? (
         <div className="goal-board">
@@ -262,7 +282,7 @@ export default function MetasView() {
             return (
               <section key={st.key} className={`goal-col ${st.key}`}>
                 <div className="week-day-head">{st.label}<span className="week-count">{list.length}</span></div>
-                {list.length === 0 && <div className="goal-col-empty">{st.key === 'todo' ? 'Nada esperando.' : st.key === 'doing' ? 'Toque numa meta e mova para cá.' : 'Nenhuma ainda.'}</div>}
+                {list.length === 0 && <div className="goal-col-empty">{st.key === 'todo' ? 'Nenhuma meta na fila.' : st.key === 'doing' ? 'Nenhuma meta em andamento.' : 'Nenhuma meta concluída.'}</div>}
                 {list.map(g => card(g, { board: true }))}
               </section>
             );
@@ -271,7 +291,7 @@ export default function MetasView() {
       ) : (
         <>
           {active.length === 0 && !formOpen && (
-            <div className="empty">Nenhuma meta ainda. Escolha uma coisa de cada vez e divida em passos pequenos.</div>
+            <div className="empty">Nenhuma meta em aberto.</div>
           )}
           {active.map(g => card(g))}
 

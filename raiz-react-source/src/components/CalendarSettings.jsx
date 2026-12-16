@@ -49,7 +49,7 @@ export default function CalendarSettings() {
       await refresh();
       await runSync(false); // o banco já pediu o primeiro download ao gravar
     } catch (e) {
-      showToast(e.message || 'Não deu para salvar o link agora.');
+      showToast(e.message || 'Não deu para salvar o link agora.', undefined, { urgent: true });
     }
     setBusy('');
   }
@@ -99,10 +99,11 @@ export default function CalendarSettings() {
                 <li>No computador, abra <b>calendar.google.com</b>.</li>
                 <li>Em <b>Minhas agendas</b>, passe o mouse na sua agenda, clique nos três pontos e em <b>Configurações e compartilhamento</b>.</li>
                 <li>Role até <b>Integrar agenda</b> e copie o <b>Endereço secreto no formato iCal</b> (termina em .ics).</li>
-                <li>Cole aqui embaixo e toque em <b>Ligar agenda</b>.</li>
+                <li>Cole o endereço abaixo e selecione <b>Ligar agenda</b>.</li>
               </ol>
             )}
-            <input type="url" inputMode="url" autoComplete="off" spellCheck="false" placeholder="Cole aqui o endereço secreto iCal"
+            <label className="form-label" htmlFor="calendar-url">Endereço secreto iCal</label>
+            <input id="calendar-url" type="url" inputMode="url" autoComplete="off" spellCheck="false" placeholder="Cole aqui o endereço secreto iCal"
               value={url} onChange={e => setUrl(e.target.value)} onKeyDown={e => e.key === 'Enter' && connect()} />
             <div className="cal-note">Esse link é secreto: quem tiver ele vê sua agenda. O Raiz guarda o link protegido, não mostra de volta e só lê os eventos, nunca altera nada no Google.</div>
             <div className="btn-row">

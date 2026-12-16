@@ -22,7 +22,13 @@ Matheus usa mais de uma IA no mesmo repositório. Uma não lê a memória da out
 - **Dados fictícios para ver o resultado:** ao entregar uma tela nova, Claude coloca dados de exemplo na conta de teste `matheusnoem@gmail.com` (id 74e1d03f-08c5-46b1-bcc3-1d99542b814d) e não precisa apagar depois. Nunca na conta principal.
 - **Sem rolagem infinita:** toda lista nova mostra um limite (ex.: 7 itens) e um botão "Ver mais" ou paginação. Matheus pediu em 09/12.
 
-## Estado atual (14/12/2026)
+## Protocolo obrigatório de design
+
+Toda IA deve consultar [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md) antes de criar, modificar ou revisar qualquer interface do Raiz. O manual é a referência oficial do aplicativo. Seu cumprimento é requisito obrigatório de toda revisão de interface.
+
+Nenhuma IA pode substituir a identidade visual aprovada por suas preferências estéticas. Propostas que contrariem ou modifiquem o padrão oficial exigem autorização explícita de Matheus antes da implementação. Registre toda nova decisão aprovada no manual junto com a implementação.
+
+## Estado atual
 - **Treino, biblioteca:** 79 exercícios no app, todos com figura. Listas de 07/12 e 09/12 concluídas (inclui mergulho nas paralelas refeito).
 - **ABCDE (09/12):** o modelo e a conta principal de Matheus (matheus9130) usam as variações que ele faz: francês e testa na polia (A e E), rosca scott na máquina (B e E), remada baixa aberta (B). A conta matheusnoem@gmail.com não foi alterada.
 - **Revisão de figuras (09/12):** os 6 do Lote A foram corrigidos e estão na main (mergulho nas paralelas, abdutora, agachamento sumô, leg press, cadeira flexora, remada baixa aberta). Faltam, como detalhe e sem urgência, os do Lote B em `registro/etapa-9-treino-biblioteca/PROMPT-CORRECAO-VERMELHO.md`: búlgaro, afundo, stiff, tríceps coice, crucifixo inverso com halteres e supino inclinado (opcionais: supino inclinado com halteres e fly inclinado). Levantamento terra: a da main tem o vermelho certo mas roupa estranha; pedir de costas, com regata e bermuda. Mergulho nas paralelas: na miniatura o vermelho pode parecer ombro.
@@ -32,9 +38,42 @@ Matheus usa mais de uma IA no mesmo repositório. Uma não lê a memória da out
 - **Visual (14/12, Kafka, PRs #41 e #42 mergeadas):** revisão com a skill de terceiro apple-design-skill (dickwu, não oficial da Apple; guia em texto, instalar não é necessário para o Kafka aplicar), diagnóstico com itens 1 a 7 salvo no workspace do Kafka. PR #41 (merge 980a94e): contraste de texto acima de 4,5:1 e fim da grade de estatísticas repetida na Início. PR #42 (merge c70c1b8): itens 3 a 7 no app geral, lista com divisória nas seções secundárias, escala de letra curta com corpo maior, cor de área só no pontinho, textos vazios com voz própria e broto como elemento de assinatura. Decisões do Matheus, não desfazer: nada de arredondamento grande, cantos 14/10px, PR #40 (piloto estilo Muse) descartado e não aplicar; broto minimalista só de traço verde, sem flor e sem arte colorida infantil; botão destrutivo com cara de botão, não link de texto; seção "Seu dia" mantém fundo branco de cartão; fonte continua Inter por enquanto.
 - **API do Raiz v2 (11/12, Kafka, PR #38 mergeada; no ar, função versão 3):** Seu dia completo (tarefas, hábitos, estudos, treino com exercícios, compromissos e metas com data) e novos endpoints GET /v1/habits, POST /v1/habits/:id/done, POST /v1/habits/:id/progress, GET /v1/goals e GET /v1/study, no mesmo `supabase/functions/raiz-api/index.ts`; contrato em `docs/API.md`. Sequência de hábito recalculada dentro da função, com a mesma regra do front-end. Sem mudança de banco na v2 e sem chave nova: a chave kafka continua valendo.
 
+- **Refinamento visual, lote 1 (ChatGPT, ramo `chatgpt/refinamento-visual`):** CSS atualizado com paleta, contraste do calendário, botões, foco visível, tamanhos e espaçamentos. Aprovado por Matheus e publicado em 16/12.
+
+- **Refinamento visual, lote 2 (ChatGPT, mesmo ramo):** largura por módulo, grades semanais e quadro de metas adaptáveis, calendário limitado e gráfico de estudos ampliado. Aprovado por Matheus.
+- **Refinamento visual, lote 3 (ChatGPT, mesmo ramo):** rótulos, foco da ficha, calendário por teclado, botões e textos. Build OK, lint com os mesmos 3 avisos anteriores. Componentes testados no Chromium com dados simulados. Aprovado por Matheus.
+- **Lote 3.1 (15/12, ChatGPT, chatgpt/refinamento-visual):** calendário alinhado, autenticação por teclado, rótulos, títulos, abas, seletores de cor e textos. Build OK, mesmos 3 avisos de lint. Chromium local com dados fictícios, 44 capturas antes e 44 depois. Alinhamento com desvio de 0 px em 320/390/768/1366/1440 nos dois temas. Prévia externa ainda sem confirmação.
+- **Lote 4A (15/12, ChatGPT, chatgpt/refinamento-visual, cdcc2f1):** ações prioritárias em verde, abas sublinhadas, seletores locais segmentados, indicadores, estados vazios e consulta do Perfil. Build OK e mesmos 3 avisos de lint. Chromium local com dados simulados, teclado, toque emulado e temas claro e escuro. 66 pares de capturas contra 31fffed. Prévia externa sem confirmação.
+
+- **Lote 4B (15/12, ChatGPT, chatgpt/refinamento-visual, 854247a):** composição dos dez módulos por dispositivo, controles de toque e marcador do horário restrito à régua de Seu dia. Build OK, mesmos 3 avisos de lint. Chromium com dados fictícios e Inter via Fontsource, 320/390/768/1366/1440, dois temas e menu lateral aberto/recolhido no desktop. 102 comparações com cdcc2f1 no Drive. Prévia externa sem confirmação (proxy 403).
+
+- **Lote 4C aprovado visualmente por Matheus** em `chatgpt/refinamento-visual` (485fd21 a 921ff98). Selos, níveis, broto, ícones, mensagens e movimento validados em Chromium com dados fictícios. ZIP preservado, envio ao Drive pendente.
+- **Manual oficial criado** em [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md). Consulta obrigatória por todas as IAs. A auditoria do Lote 5 foi concluída sem alterações no aplicativo.
+
+- **Lote 5.1 (ChatGPT, `chatgpt/refinamento-visual`, e39294c)** A01 a A03 implementados em App.jsx, Sidebar.jsx e index.css. Menu móvel modal, foco e contraste dos campos (mínimos de 3,29:1 no claro e 4,15:1 no escuro). Chromium com dados fictícios nas cinco larguras e dois temas. Build OK e três avisos de lint preexistentes.
+
+- **Lote 5.2 (ChatGPT, `chatgpt/refinamento-visual`, 540bba8)** Matheus aprovou o 5.1. M01 a M04 e B01 implementados. Datas por extenso, erros e confirmações de autenticação, gráfico de saldo, avisos e toque nas grades. Build OK, mesmos três avisos de lint. Chromium com dados fictícios nas cinco larguras e dois temas, incluindo regressão do menu e contraste. Exceção de largura a 320 px registrada no manual. Pendentes Safari, aparelhos físicos e leitores de tela.
+
+- **Lote 5.4 (ChatGPT, `chatgpt/refinamento-visual`, 77de2a6)** Após auditoria 5.3, P01 corrigida no service worker e ícone maskable de R04 incluído. [Testes e limites](docs/PWA.md). Build e lint passaram com os avisos anteriores.
+
+- **Ajustes desktop, Parte 1 (ChatGPT, `chatgpt/ajustes-desktop`, base aeab0dd)** Coluna útil de 860 px, exceções para Semana e Quadro, Perfil, barra de nível, ações, carregamento e calendário claro. Desvio de 0 px entre títulos no Chromium a 1366 e 1536 px, nos dois temas e estados da lateral. Build OK e três avisos anteriores de lint.
+
+- **Ajustes desktop, Parte 2 (ChatGPT, `chatgpt/ajustes-desktop`)** Itens 5 a 11. Textos e barras de Finanças, horários de Rotina e Estudos, faixa móvel, Seu dia, Conquistas e alinhamento de Remover. Chromium com dados fictícios, dois temas e lateral aberta/recolhida no desktop. Build OK e três avisos anteriores de lint.
+
+- **Ajustes desktop, itens 12 a 14 (ChatGPT, `chatgpt/ajustes-desktop`)** Gráfico semanal com 8 px livres, cartão do dia e selo compartilhado de treino. Chromium com dados fictícios em cinco larguras e dois temas. Contraste mínimo de 9,17:1 nos selos. Build OK, três avisos anteriores de lint.
+
+- **Ajustes móveis, itens 15 e 16 (ChatGPT, `chatgpt/ajustes-desktop`)** Ficha acima das barras com fechamento sempre visível e etiqueta hábito inteira. Chromium com toque e área segura emulados, ficha em 390 × 667 e 390 × 844 e etiquetas em 320 e 390 px, ambos os temas. Build OK e três avisos anteriores de lint.
+
+- **Figuras do Treino (16/12, Claude, `claude/figuras-treino`, base 3fce665)** 36 figuras antigas com traço cinza fino reforçadas para o peso das novas (script `registro/etapa-9-treino-biblioteca/reforcar-tracos.py`). Cantos brancos no Safari corrigidos com recorte e isolamento do cartão. Cache de figuras v2. Inclui tudo de `chatgpt/ajustes-desktop`. Publicado em 16/12.
+
+- **Proporções (ChatGPT, `chatgpt/proporcoes`, base `e61de31` de `claude/figuras-treino`)** Menu, barras, ações compactas, agenda, Perfil e Conquistas. Desenho separado do alvo de toque. Inclui a correção das tarefas em horas seguidas no Seu dia (`37cd176`). Publicado em 16/12.
+
 ## Retomada (para qualquer IA continuar)
+- **Ajustes desktop:** Parte 1 aprovada por Matheus em `6eb6f5a`. Matheus aprovou a Parte 2 (`583092c`) e os itens 12 a 14 (`bd944cf`). Itens 15 e 16 aprovados por Matheus em `3fce665`. Publicado em 16/12.
 Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABORACAO.md no repositório matheusSfernandes/App-raiz, siga o Estado atual e a seção Retomada. Não trabalhe na main."*
-- **Próximo passo:** corrigir, se Matheus quiser, as figuras do Lote B acima (conferir uma a uma, ramo próprio, prévia). Senão, Matheus decide o próximo assunto (checklist do Raiz; Etapa 7, preparar para vender).
+- **Refinamento visual:** tudo na main desde 16/12, inclusive o 5.4 (modo sem internet). Pendência: o modo sem internet não apaga os arquivos de versões antigas do app. Pendentes PWA instalado e dispositivos físicos, inclusive o alvo Sair.
+- **Pendências:** validar em aparelhos físicos, Safari e leitores de tela. Conferir datas em pt-BR nas configurações regionais dos dispositivos. Um possível refinamento botânico das medalhas depende de proposta e aprovação futura.
+- **Outro assunto, fora do fluxo visual:** corrigir, se Matheus quiser, as figuras do Lote B acima (conferir uma a uma, ramo próprio, prévia). Senão, Matheus decide o próximo assunto (checklist do Raiz; Etapa 7, preparar para vender).
 - **API do Raiz v2:** no ar. Falta só o teste ponta a ponta com a chave (dia, hábitos, progresso, metas, estudos, criar e concluir tarefa), por quem alcançar o host do Supabase; depois apagar a tarefa de teste e desmarcar o hábito de teste pelo app.
 - **Quem não tem o Claude:** pode gerar figuras e conferir pelo prompt acima; mudanças no banco (Supabase) qualquer IA aplica se Matheus autorizar, e registra no Diário.
 - **Regras de Matheus:** figuras em traço preto sobre fundo branco, mesma pessoa, só o músculo principal em vermelho #D64541; no portal da ABS nunca alterar nada; sem travessões nos textos.
@@ -45,6 +84,9 @@ Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABOR
 
 ## Diário
 Formato: `### DD/MM · Quem · ramo`, 2 a 3 linhas.
+
+### 16/12 · Claude · chatgpt/proporcoes
+- Publicado na main com aprovação de Matheus: visual novo, ajustes 1 a 16, figuras do Treino, proporções, lote 5.4 e correção da agenda do Seu dia. Build OK, lint com os 3 avisos anteriores. Próximas melhorias partem da main.
 
 ### 14/12 · Kafka · kafka/contraste-inicio e kafka/visual-geral-apple
 - Visual novo na main: PR #41 (merge 980a94e) com contraste acima de 4,5:1 e sem a grade repetida da Início; PR #42 (merge c70c1b8) com os itens 3 a 7 da revisão feita com a apple-design-skill de terceiro (dickwu, não oficial da Apple), diagnóstico no workspace do Kafka. Detalhes e decisões do Matheus no Estado atual acima, não desfazer.

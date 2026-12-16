@@ -1,8 +1,10 @@
+import DateInput from './ui/DateInput';
+import { moveSelection } from './TabBar';
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import { useAppData } from '../context/AppDataContext';
 import { sb } from '../lib/supabaseClient';
 import { todayKey, formatKeyBR } from '../lib/helpers';
-import { TrashIcon, PencilIcon } from './ui/Icons';
+import { InlineIcon, FlameIcon, PlusIcon, TrashIcon, PencilIcon } from './ui/Icons';
 import TimeInput from './ui/TimeInput';
 import { REVIEW_DAYS, addMinutes, registerStudyPlan, SUBJECT_COLORS, STUDY_LIMITS, addDays, fmtMin, weekMinutes, parseReview, studyStreaks, daysStudied, weeklyBySubject } from '../lib/study';
 
@@ -48,11 +50,11 @@ function WeekSummary({ sessions }) {
       <div className="study-week-l">Esta semana</div>
       <div className="study-week-v">{fmtMin(cur)}</div>
       <div className="study-week-chips">
-        <span className="study-chip">{streak > 0 ? `🔥 ${streak} ${streak === 1 ? 'dia seguido' : 'dias seguidos'}` : 'Sem sequência hoje'}</span>
+        <span className="study-chip">{streak > 0 && <InlineIcon><FlameIcon /></InlineIcon>}{streak > 0 ? `${streak} ${streak === 1 ? 'dia seguido' : 'dias seguidos'}` : 'Sem sequência hoje'}</span>
         <span className="study-chip">{d30} de 30 dias estudados</span>
         {best > streak && <span className="study-chip">Recorde: {best} dias</span>}
       </div>
-      <div className="study-week-s">{prev === 0 && cur === 0 ? 'Nada registrado ainda.' : prev === 0 ? 'Semana passada: sem registro.' : `${diff >= 0 ? '+' : '−'}${fmtMin(Math.abs(diff))} vs semana passada (${fmtMin(prev)})`}</div>
+      <div className="study-week-s">{prev === 0 && cur === 0 ? 'Sem sessões nesta semana e na anterior.' : prev === 0 ? 'Semana passada: sem registro.' : `${diff >= 0 ? '+' : '−'}${fmtMin(Math.abs(diff))} vs semana passada (${fmtMin(prev)})`}</div>
     </div>
   );
 }
@@ -68,7 +70,7 @@ function ReviewItem({ r, sessionById, onDone }) {
         <div className="tx-date">Revisão de {info ? dayLabel(info.days) : ''}{ses ? ` · estudado em ${formatKeyBR(ses.date_key)}` : ''}{r.date_key < todayKey() ? ` · era para ${formatKeyBR(r.date_key)}` : ''}</div>
         {ses?.note && (
           <details className="rev-note">
-            <summary>Tente lembrar antes. Toque para ver o que você anotou</summary>
+            <summary>Tente lembrar antes. Abra para ver o que você anotou.</summary>
             <p>{ses.note}</p>
           </details>
         )}
@@ -136,7 +138,7 @@ function RegisterForm({ subjects, reload }) {
       await reload();
       refreshTasks();
     } catch {
-      showToast('Não consegui salvar. Tente de novo.');
+      showToast('Não consegui salvar. Tente de novo.', undefined, { urgent: true });
     }
     setSaving(false);
   }
@@ -145,22 +147,32 @@ function RegisterForm({ subjects, reload }) {
     <div className="study-form">
       <div className="rev-head" style={{ marginBottom: 0 }}>Registrar estudo</div>
       {active.length > 0 && (
-        <select value={subjectId} onChange={e => setSubjectId(e.target.value)} aria-label="Matéria">
-          <option value="">Escolha a matéria…</option>
-          {active.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-          <option value="__other">Outra (sem matéria cadastrada)</option>
-        </select>
+        <label className="field">
+          <span>Matéria</span>
+          <select value={subjectId} onChange={e => setSubjectId(e.target.value)}>
+            <option value="">Escolha a matéria…</option>
+            {active.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+            <option value="__other">Outra (sem matéria cadastrada)</option>
+          </select>
+        </label>
       )}
       {useFree && (
-        <input type="text" maxLength={80} placeholder="O que você estudou? (ex.: Macroeconomia, capítulo 3)" value={other}
-          onChange={e => setOther(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') save(); }} />
+        <label className="field">
+          <span>O que você estudou?</span>
+          <input type="text" maxLength={80} placeholder="Ex.: Macroeconomia, capítulo 3" value={other}
+            onChange={e => setOther(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') save(); }} />
+        </label>
       )}
-      <div className="study-min" role="radiogroup" aria-label="Duração">
+      <div className="sleep-lbl">Duração</div>
+      <div className="study-min" role="radiogroup" onKeyDown={moveSelection} aria-label="Duração">
         {MINUTES.map(m => (
-          <button type="button" key={m} role="radio" aria-checked={minutes === m} className={minutes === m ? 'on' : ''} onClick={() => setMinutes(m)}>{m} min</button>
+          <button type="button" key={m} role="radio" tabIndex={minutes === m ? 0 : -1} aria-checked={minutes === m} className={minutes === m ? 'on' : ''} onClick={() => setMinutes(m)}>{m} min</button>
         ))}
       </div>
-      <textarea className="study-note" maxLength={500} rows={3} placeholder="Anotação curta (opcional): o que você viu, o que ficou em dúvida. Ela aparece na hora da revisão." value={note} onChange={e => setNote(e.target.value)} />
+      <label className="field">
+        <span>Anotação curta (opcional)</span>
+        <textarea className="study-note" maxLength={500} rows={3} placeholder="Registre o que aprendeu e suas dúvidas para a revisão." value={note} onChange={e => setNote(e.target.value)} />
+      </label>
       <button type="button" className="btn" disabled={saving} onClick={save}>Registrar estudo</button>
       <div className="study-hint">Ao registrar, o app cria três tarefas de revisão, para 1, 7 e 30 dias depois. Revisar em intervalos ajuda a lembrar por mais tempo (Cepeda e colegas, 2006). Os intervalos fixos são uma escolha do app.</div>
     </div>
@@ -202,21 +214,27 @@ function PlanForm({ subjects, reload }) {
     <div className="study-form">
       <div className="rev-head" style={{ marginBottom: 0 }}>Agendar estudo</div>
       {subjects.length > 0 && (
-        <select value={subjectId} onChange={e => setSubjectId(e.target.value)} aria-label="Matéria">
-          <option value="">Escolha a matéria…</option>
-          {subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-          <option value="__other">Outra (sem matéria cadastrada)</option>
-        </select>
+        <label className="field">
+          <span>Matéria</span>
+          <select value={subjectId} onChange={e => setSubjectId(e.target.value)}>
+            <option value="">Escolha a matéria…</option>
+            {subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+            <option value="__other">Outra (sem matéria cadastrada)</option>
+          </select>
+        </label>
       )}
-      {useFree && <input type="text" maxLength={80} placeholder="O que vai estudar?" value={other} onChange={e => setOther(e.target.value)} />}
+      {useFree && <label className="field">
+        <span>O que vai estudar?</span>
+        <input type="text" maxLength={80} value={other} onChange={e => setOther(e.target.value)} />
+      </label>}
       <div className="study-grid">
-        <label><span className="sleep-lbl">Data</span><input type="date" min={todayKey()} value={date} onChange={e => setDate(e.target.value)} /></label>
-        <label><span className="sleep-lbl">Horário (opcional)</span><TimeInput value={time} onChange={setTime} label="Horário (opcional)" emptyLabel="Sem horário" /></label>
+        <label><span className="sleep-lbl">Data</span><DateInput min={todayKey()} value={date} onChange={e => setDate(e.target.value)} /></label>
+        <div><span className="sleep-lbl">Horário (opcional)</span><TimeInput value={time} onChange={setTime} label="Horário (opcional)" emptyLabel="Sem horário" /></div>
       </div>
       <div className="sleep-lbl" style={{ marginBottom: -4 }}>Duração prevista</div>
-      <div className="study-min" role="radiogroup" aria-label="Duração prevista">
+      <div className="study-min" role="radiogroup" onKeyDown={moveSelection} aria-label="Duração prevista">
         {MINUTES.map(m => (
-          <button type="button" key={m} role="radio" aria-checked={minutes === m} className={minutes === m ? 'on' : ''} onClick={() => setMinutes(m)}>{m} min</button>
+          <button type="button" key={m} role="radio" tabIndex={minutes === m ? 0 : -1} aria-checked={minutes === m} className={minutes === m ? 'on' : ''} onClick={() => setMinutes(m)}>{m} min</button>
         ))}
       </div>
       <button type="button" className="btn" disabled={saving} onClick={save}>Agendar estudo</button>
@@ -266,12 +284,18 @@ export function StudyToday({ data }) {
   if (!sessions) return <div className="loading-state" style={{ padding: 30 }}><div className="spinner" /></div>;
   return (
     <>
-      <WeekSummary sessions={sessions} />
-      <ReviewsCard reviews={reviews} sessions={sessions} reload={reload} />
-      <PlansCard plans={plans} reload={reload} />
-      <RegisterForm subjects={subjects} reload={reload} />
-      <div style={{ height: 12 }} />
-      <PlanForm subjects={subjects} reload={reload} />
+      <div className="study-today">
+        <div className="study-overview">
+          <WeekSummary sessions={sessions} />
+          <ReviewsCard reviews={reviews} sessions={sessions} reload={reload} />
+          <PlansCard plans={plans} reload={reload} />
+        </div>
+        <div className="study-entry">
+          <RegisterForm subjects={subjects} reload={reload} />
+          <div style={{ height: 12 }} />
+          <PlanForm subjects={subjects} reload={reload} />
+        </div>
+      </div>
     </>
   );
 }
@@ -296,16 +320,23 @@ function SubjectForm({ subject, onCancel, reload }) {
       if (r.error) throw r.error;
       await reload();
       onCancel();
-    } catch { showToast('Não consegui salvar a matéria.'); }
+    } catch { showToast('Não consegui salvar a matéria.', undefined, { urgent: true }); }
     setSaving(false);
   }
   return (
     <div className="add-form open">
-      <input type="text" maxLength={STUDY_LIMITS.name} placeholder="Nome da matéria (ex: Macroeconomia, TCC)" value={name} onChange={e => setName(e.target.value)} />
-      <div className="subj-colors" role="radiogroup" aria-label="Cor">
-        {SUBJECT_COLORS.map(c => <button type="button" key={c} role="radio" aria-checked={color === c} aria-label={`Cor ${c}`} className={color === c ? 'on' : ''} style={{ background: c }} onClick={() => setColor(c)} />)}
+      <label className="field">
+        <span>Nome da matéria</span>
+        <input type="text" maxLength={STUDY_LIMITS.name} placeholder="Ex.: Macroeconomia, TCC" value={name} onChange={e => setName(e.target.value)} />
+      </label>
+      <div className="form-label">Cor da matéria</div>
+      <div className="subj-colors" role="radiogroup" onKeyDown={moveSelection} aria-label="Cor">
+        {SUBJECT_COLORS.map(c => <button type="button" key={c} role="radio" tabIndex={color === c ? 0 : -1} aria-checked={color === c} aria-label={`Cor ${c}`} className={color === c ? 'on' : ''} style={{ background: c }} onClick={() => setColor(c)} />)}
       </div>
-      <input type="number" inputMode="decimal" min="0.5" max={STUDY_LIMITS.goalHours} step="0.5" placeholder="Meta por semana, em horas (opcional)" value={goal} onChange={e => setGoal(e.target.value)} />
+      <label className="field">
+        <span>Meta semanal em horas (opcional)</span>
+        <input type="number" inputMode="decimal" min="0.5" max={STUDY_LIMITS.goalHours} step="0.5" value={goal} onChange={e => setGoal(e.target.value)} />
+      </label>
       {tried && bad && <div className="form-hint" role="alert">{bad}</div>}
       <div className="btn-row">
         <button className="btn ghost" onClick={onCancel}>Cancelar</button>
@@ -330,7 +361,7 @@ function WeeksChart({ subjects, sessions }) {
       <div className="wchart" role="img" aria-label="Horas estudadas nas últimas 6 semanas, por matéria">
         {weeks.map(w => (
           <div className="wchart-col" key={w.weekStart}>
-            <div className="wchart-total">{w.total ? fmtMin(w.total) : ''}</div>
+            <div className="wchart-total">{w.total ? fmtMin(w.total).replace(/ (h|min)/g, '$1') : ''}</div>
             <div className="wchart-bar" style={{ height: `${(w.total / max) * 100}%` }}>
               {ids.filter(id => w.bySubject[id]).map(id => <div key={id} style={{ flex: w.bySubject[id], background: color(id) }} title={`${nameOf(id)}: ${fmtMin(w.bySubject[id])}`} />)}
             </div>
@@ -362,8 +393,8 @@ export function StudySubjects({ data }) {
         ? <SubjectForm key={editing === 'new' ? 'new' : editing.id} subject={editing === 'new' ? null : editing} onCancel={() => setEditing(null)} reload={reload} />
         : subjects.length >= STUDY_LIMITS.subjects
           ? <div className="empty">Limite de {STUDY_LIMITS.subjects} matérias.</div>
-          : <button className="add-toggle" onClick={() => setEditing('new')}>+ Nova matéria</button>}
-      {subjects.length === 0 && !editing && <div className="empty">Nenhuma matéria ainda. Cadastre a primeira para registrar suas sessões e acompanhar a meta da semana.</div>}
+          : <button type="button" className="btn add-toggle" onClick={() => setEditing('new')}><PlusIcon />Nova matéria</button>}
+      {subjects.length === 0 && !editing && <div className="empty">Adicione uma matéria para acompanhar a meta semanal.</div>}
       <WeeksChart subjects={subjects} sessions={sessions} />
       {subjects.map(s => {
         const wk = weekMinutes(sessions, today, s.id);
@@ -412,11 +443,11 @@ export function StudyHistory({ data }) {
     <>
       {subjects.length > 0 && (
         <div className="list-chips" style={{ marginBottom: 12 }}>
-          <button type="button" className={`list-chip ${filter === 'all' ? 'on' : ''}`} onClick={() => { setFilter('all'); setShown(PAGE); }}>Todas</button>
-          {subjects.map(s => <button type="button" key={s.id} className={`list-chip ${filter === s.id ? 'on' : ''}`} onClick={() => { setFilter(s.id); setShown(PAGE); }}>{s.name}</button>)}
+          <button type="button" aria-pressed={filter === 'all'} className={`list-chip ${filter === 'all' ? 'on' : ''}`} onClick={() => { setFilter('all'); setShown(PAGE); }}>Todas</button>
+          {subjects.map(s => <button type="button" key={s.id} aria-pressed={filter === s.id} className={`list-chip ${filter === s.id ? 'on' : ''}`} onClick={() => { setFilter(s.id); setShown(PAGE); }}>{s.name}</button>)}
         </div>
       )}
-      {list.length === 0 ? <div className="empty">Nenhuma sessão {filter === 'all' ? 'ainda. A primeira pode ser curta, de 25 minutos.' : 'nessa matéria ainda.'}</div> : (
+      {list.length === 0 ? <div className="empty">{filter === 'all' ? 'Nenhuma sessão registrada.' : 'Nenhuma sessão nesta matéria.'}</div> : (
         <>
           <div className="study-total">{list.length} {list.length === 1 ? 'sessão' : 'sessões'} · {fmtMin(total)} no total</div>
           {list.slice(0, shown).map(s => {

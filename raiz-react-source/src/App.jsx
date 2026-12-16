@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { sb, storedSession } from './lib/supabaseClient';
 import { clearOfflineData } from './lib/offline';
 import { sessionShouldEnd } from './lib/remember';
@@ -35,6 +35,8 @@ function AppShell() {
   });
   const [viewTab, setViewTab] = useState(() => new URLSearchParams(location.search).get('tab'));
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const menuButton = useRef(null);
+  const closeDrawer = useCallback(() => setDrawerOpen(false), []);
 
   // M5 (testes 24/11): a tela atual fica no endereço (?view=rotina), então recarregar mantém a tela
   // e o Voltar do navegador ou do Android volta para a tela anterior
@@ -82,12 +84,12 @@ function AppShell() {
 
   return (
     <div className="shell">
-      <Sidebar open={drawerOpen} onClose={() => setDrawerOpen(false)} view={view} onNavigate={navigate} />
-      <div className="main">
+      <Sidebar open={drawerOpen} onClose={closeDrawer} triggerRef={menuButton} view={view} onNavigate={navigate} />
+      <div className="main" data-view={view}>
         <div className="top">
           <div className="top-row">
-            <button className="hamburger-btn" onClick={() => setDrawerOpen(true)} aria-label="Menu"><HamburgerIcon /></button>
-            <button className="logout-btn" onClick={() => sb.auth.signOut()}>Sair</button>
+            <button ref={menuButton} className="hamburger-btn" onClick={() => setDrawerOpen(true)}
+              aria-label="Menu" aria-haspopup="dialog" aria-controls="sidebar-dialog" aria-expanded={drawerOpen}><HamburgerIcon /></button>
           </div>
           <div className="eyebrow">{DAY_NAMES[now.getDay()].toUpperCase()}, {now.toLocaleDateString('pt-BR')}</div>
           {isHome ? (

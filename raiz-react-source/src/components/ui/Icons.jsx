@@ -55,6 +55,10 @@ export function FlameIcon() {
 export function FlagIcon() {
   return (<svg {...S}><path d="M5 21V4M5 4h11l-2 4 2 4H5" /></svg>);
 }
+export function PlusIcon() {
+  return <svg {...S} aria-hidden="true" width="18" height="18"><path d="M5 12h14M12 5v14" /></svg>;
+}
+
 export function PencilIcon() {
   return (<svg {...S}><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" /></svg>);
 }
@@ -80,6 +84,18 @@ export function LogoMark({ size = 26 }) {
 export function MoreIcon() {
   return (<svg {...S}><circle cx="5" cy="12" r="1.2" /><circle cx="12" cy="12" r="1.2" /><circle cx="19" cy="12" r="1.2" /></svg>);
 }
+export function InlineIcon({ children }) {
+  return <span className="inline-icon" aria-hidden="true">{children}</span>;
+}
+
+export function FreezeIcon() {
+  return <svg {...S}><path d="M12 2v20M3 7l18 10M3 17L21 7M9 4l3 3 3-3M9 20l3-3 3 3M3 11l4-2-1-4M21 13l-4 2 1 4M3 13l4 2-1 4M21 11l-4-2 1-4" /></svg>;
+}
+
+export function CardIcon() {
+  return <svg {...S}><rect x="2" y="5" width="20" height="14" rx="3" /><path d="M2 10h20M6 15h4" /></svg>;
+}
+
 export function LockIcon() {
   return (<svg {...S}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 018 0v4" /></svg>);
 }

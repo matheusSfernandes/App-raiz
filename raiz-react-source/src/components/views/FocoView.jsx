@@ -1,3 +1,4 @@
+import { PanelTabs } from '../TabBar';
 import { useState, useEffect, useRef } from 'react';
 import { useStudyData, StudyToday, StudySubjects, StudyHistory } from '../StudySection';
 import { useAppData } from '../../context/AppDataContext';
@@ -39,7 +40,7 @@ export default function FocoView() {
     playSuccessSound();
     showToast(finishedMode === 'work' ? 'Foco concluído. Hora da pausa.' : 'Pausa concluída. Hora de focar.');
     if ('Notification' in window && Notification.permission === 'granted') {
-      new Notification('Raiz 🌱', { body: finishedMode === 'work' ? 'Sessão de foco concluída!' : 'Pausa concluída!', icon: 'icon.svg' });
+      new Notification('Raiz', { body: finishedMode === 'work' ? 'Sessão de foco concluída!' : 'Pausa concluída!', icon: 'icon.svg' });
     }
     const nextMode = finishedMode === 'work' ? 'break' : 'work';
     setMode(nextMode);
@@ -80,28 +81,24 @@ export default function FocoView() {
 
   return (
     <div className="view active">
-      <div className="section-title">Estudos</div>
-      <div className="segmented">
-        {[['hoje', 'Hoje'], ['cron', 'Cronômetro'], ['materias', 'Matérias'], ['hist', 'Histórico']].map(([id, label]) => (
-          <button key={id} className={`seg-btn ${tab === id ? 'active' : ''}`} onClick={() => setTab(id)}>{label}</button>
-        ))}
-      </div>
+      <PanelTabs label="Estudos" value={tab} onChange={setTab}
+        options={[['hoje', 'Hoje'], ['cron', 'Cronômetro'], ['materias', 'Matérias'], ['hist', 'Histórico']]}>
       {tab === 'hoje' && <StudyToday data={study} />}
       {tab === 'materias' && <StudySubjects data={study} />}
       {tab === 'hist' && <StudyHistory data={study} />}
       {tab === 'cron' && (
         <>
           <div className="notif-hint" style={{ marginBottom: 8 }}>Modo Foco: blocos de 25 minutos com pausa de 5. Ao terminar, registre o estudo na aba Hoje.</div>
-      <div className="focus-mode-toggle">
-        <button className={`focus-mode-btn ${mode === 'work' ? 'active' : ''}`} onClick={() => switchMode('work')}>Foco · 25 min</button>
-        <button className={`focus-mode-btn ${mode === 'break' ? 'active' : ''}`} onClick={() => switchMode('break')}>Pausa · 5 min</button>
+      <div className="segmented" role="group" aria-label="Modo do cronômetro">
+        <button aria-pressed={mode === 'work'} className={`seg-btn ${mode === 'work' ? 'active' : ''}`} onClick={() => switchMode('work')}>Foco · 25 min</button>
+        <button aria-pressed={mode === 'break'} className={`seg-btn ${mode === 'break' ? 'active' : ''}`} onClick={() => switchMode('break')}>Pausa · 5 min</button>
       </div>
       <div className="focus-timer-wrap">
         <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
           <circle className="focus-track" cx={cx} cy={cy} r={r} fill="none" strokeWidth={w} />
           <circle className={`focus-fill ${mode === 'break' ? 'break' : ''}`} cx={cx} cy={cy} r={r} fill="none" strokeWidth={w}
             strokeDasharray={circ} strokeDashoffset={offset} strokeLinecap="round"
-            transform={`rotate(-90 ${cx} ${cy})`} style={{ transition: 'stroke-dashoffset 1s linear' }} />
+            transform={`rotate(-90 ${cx} ${cy})`} />
           <text className="focus-time" x={cx} y={cy + 14} textAnchor="middle" fontSize="42">{mins}:{secs}</text>
         </svg>
       </div>
@@ -112,6 +109,7 @@ export default function FocoView() {
       <div className="focus-session-count">{sessions} {sessions === 1 ? 'sessão' : 'sessões'} de foco hoje</div>
         </>
       )}
+      </PanelTabs>
     </div>
   );
 }

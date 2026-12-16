@@ -35,7 +35,7 @@ function rangeLabel(a, b) {
     : `${da.getDate()} de ${m(da)} a ${db.getDate()} de ${m(db)}`;
 }
 
-function QuickAdd({ placeholder, onAdd }) {
+function QuickAdd({ destination, onAdd }) {
   const [text, setText] = useState('');
   const lock = useRef(false);
   async function submit() {
@@ -45,9 +45,12 @@ function QuickAdd({ placeholder, onAdd }) {
     try { await onAdd(title); setText(''); } finally { lock.current = false; }
   }
   return (
-    <input className="week-add" type="text" placeholder={placeholder} value={text}
-      onChange={e => setText(e.target.value)}
-      onKeyDown={e => e.key === 'Enter' && submit()} onBlur={submit} />
+    <label className="field">
+      <span>Nova tarefa</span>
+      <input className="week-add" type="text" aria-label={`Nova tarefa para ${destination}`} value={text}
+        onChange={e => setText(e.target.value)}
+        onKeyDown={e => e.key === 'Enter' && submit()} onBlur={submit} />
+    </label>
   );
 }
 
@@ -162,7 +165,7 @@ export default function SemanaPanel({ onNavigate }) {
       <>
         <div className={`week-task ${task.done ? 'done' : ''} ${isSel ? 'sel' : ''}`}>
           {withCheck && (
-            <button className={`check small ${task.done ? 'checked' : ''}`} aria-label={task.done ? 'Desmarcar' : 'Concluir'}
+            <button className={`check small ${task.done ? 'checked' : ''}`} aria-label={`Concluir tarefa: ${task.title}`} aria-pressed={task.done}
               onClick={e => handleToggle(task, e)}><CheckIcon /></button>
           )}
           <button className="week-task-title" disabled={task.done} onClick={() => setSelected(isSel ? null : task.id)}>
@@ -187,7 +190,7 @@ export default function SemanaPanel({ onNavigate }) {
         </div>
         <button className="cal-arrow" aria-label="Próxima semana" onClick={() => { setSelected(null); setStart(addDays(start, 7)); }}>›</button>
       </div>
-      <div className="notif-hint" style={{ marginBottom: 10 }}>Toque numa tarefa para mandá-la para outro dia ou para uma lista.</div>
+      {all.some(task => !task.done) && <div className="notif-hint" style={{ marginBottom: 10 }}>Selecione uma tarefa pendente para movê-la para outro dia ou lista.</div>}
 
       <div className="week-grid">
         {days.map(d => {
@@ -223,7 +226,7 @@ export default function SemanaPanel({ onNavigate }) {
                 );
               })()}
               {list.map(t => <TaskItem key={t.id} task={t} withCheck />)}
-              {d >= todayKey() && <QuickAdd placeholder="+ Nova" onAdd={title => addTask(title, { date_key: d })} />}
+              {d >= todayKey() && <QuickAdd destination={dayLabel(d)} onAdd={title => addTask(title, { date_key: d })} />}
             </div>
           );
         })}
@@ -238,7 +241,7 @@ export default function SemanaPanel({ onNavigate }) {
               {byList[h.key].length ? <span className="week-count">{byList[h.key].length}</span> : null}
             </div>
             {byList[h.key].map(t => <TaskItem key={t.id} task={t} />)}
-            <QuickAdd placeholder="+ Nova" onAdd={title => addTask(title, { date_key: null, horizon: h.key })} />
+            <QuickAdd destination={h.label} onAdd={title => addTask(title, { date_key: null, horizon: h.key })} />
           </div>
         ))}
       </div>

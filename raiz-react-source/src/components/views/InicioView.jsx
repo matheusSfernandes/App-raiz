@@ -35,48 +35,28 @@ function GoalCard({ profile }) {
 // Desenho em traço fino verde, sem preenchimento e sem flor, em 4 estágios,
 // seguindo a arte aprovada pelo Matheus. Usa só a porcentagem que o cartão
 // já calcula, sem dado novo. Traço na cor do tema, funciona no claro e no escuro.
-function SproutLeaf({ x, y, dir = 1, size = 1 }) {
-  // Folha em contorno saindo do caule em (x, y), apontando para dir (-1 esquerda, 1 direita).
-  const tipX = x + dir * 15 * size;
-  const tipY = y - 9 * size;
-  return (
-    <>
-      <path d={`M${x} ${y} C${x + dir * 2 * size} ${y - 8 * size}, ${x + dir * 8 * size} ${y - 11 * size}, ${tipX} ${tipY} C${x + dir * 10 * size} ${y - 1 * size}, ${x + dir * 4 * size} ${y + 1 * size}, ${x} ${y} Z`} />
-      <path d={`M${x + dir * 1.5 * size} ${y - 1.5 * size} C${x + dir * 6 * size} ${y - 4 * size}, ${x + dir * 10 * size} ${y - 6.5 * size}, ${tipX - dir * 2 * size} ${tipY + 1.5 * size}`} />
-    </>
-  );
-}
+// Cada par define a altura de inserção e a escala. O sinal indica o lado da folha.
+const sprouts = [
+  [[47, -.75], [45, .85]],
+  [[42, -1.05], [38, 1.1]],
+  [[44, -1.05], [38, 1.05], [30, -1], [25, 1]],
+  [[46, -1.05], [40, 1.05], [32, -1], [26, .85], [17, .95]],
+];
 
 function Sprout({ pct }) {
   const stage = pct >= 0.85 ? 4 : pct >= 0.5 ? 3 : pct >= 0.2 ? 2 : 1;
-  const topY = [44, 34, 22, 12][stage - 1];
+  const leaves = sprouts[stage - 1];
   return (
     <svg className="sprout" width="48" height="64" viewBox="0 0 48 64" role="img"
       fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
       aria-label={pct >= 1 ? 'Broto crescido: dia completo' : pct > 0 ? 'Broto crescendo com o dia' : 'Broto plantado para hoje'}>
       <path d="M7 59 Q24 54.5 41 59" />
-      <path d={`M24 58 Q${stage === 1 ? 23 : 21} ${(58 + topY) / 2} 24 ${topY}`} />
-      {stage === 1 && <>
-        <SproutLeaf x={24} y={47} dir={-1} size={0.75} />
-        <SproutLeaf x={24} y={45} dir={1} size={0.85} />
-      </>}
-      {stage === 2 && <>
-        <SproutLeaf x={23} y={42} dir={-1} size={1.05} />
-        <SproutLeaf x={24} y={38} dir={1} size={1.1} />
-      </>}
-      {stage === 3 && <>
-        <SproutLeaf x={23} y={44} dir={-1} size={1.05} />
-        <SproutLeaf x={24} y={38} dir={1} size={1.05} />
-        <SproutLeaf x={23.5} y={30} dir={-1} size={1} />
-        <SproutLeaf x={24} y={25} dir={1} size={1} />
-      </>}
-      {stage === 4 && <>
-        <SproutLeaf x={23} y={46} dir={-1} size={1.05} />
-        <SproutLeaf x={24} y={40} dir={1} size={1.05} />
-        <SproutLeaf x={23.5} y={32} dir={-1} size={1} />
-        <SproutLeaf x={24} y={26} dir={1} size={0.85} />
-        <SproutLeaf x={24} y={17} dir={1} size={0.95} />
-      </>}
+      <path d={`M24 57 V${leaves.at(-1)[0]}`} />
+      {sprouts.at(-1).map((_, i) => {
+        const [y, scale] = leaves[i] || [leaves.at(-1)[0], 0];
+        return <path key={i} d="M0 0Q3 -10 17 -12Q13 -1 0 0Z"
+          style={{ transform: `translate(24px, ${y}px) scale(${scale}, ${Math.abs(scale)})` }} />;
+      })}
     </svg>
   );
 }
@@ -105,8 +85,8 @@ function TodayCard({ habits, tasks, workout, maxStreak, balance }) {
             transform={`rotate(-90 ${c} ${c})`} />
           <text className="ring-pct" x={c} y={c + 6} textAnchor="middle" fontSize="18">{Math.round(overallPct * 100)}%</text>
         </svg>
+        <Sprout pct={overallPct} />
       </div>
-      <Sprout pct={overallPct} />
       <div className="today-lines">
         <div>
           <div className="today-line-top"><span>Hábitos</span><span>{habitsDone}/{habitsToday.length}</span></div>
@@ -199,7 +179,7 @@ export default function InicioView({ onNavigate }) {
       <div className="section-title">Áreas da vida</div>
       {Object.keys(byArea).length === 0 ? (
         <div className="empty">
-          Nada por aqui ainda. Comece com um hábito pequeno ou uma tarefa de hoje.
+          Nenhum hábito ou tarefa para hoje.
           <div className="empty-actions">
             <button className="btn ghost" onClick={() => onNavigate?.('habitos', 'novo')}>Criar hábito</button>
             <button className="btn ghost" onClick={() => onNavigate?.('rotina', 'novo')}>Criar tarefa</button>
@@ -258,7 +238,8 @@ function WeeklySummaryCard() {
     return () => { cancelled = true; };
   }, [habits, user]);
 
-  if (!state || state.thisWeek === null) return <div className="empty">A semana ainda está no começo. Registre um hábito ou uma tarefa e o resumo aparece aqui.</div>;
+  if (!state) return <div className="empty" role="status">Carregando resumo…</div>;
+  if (state.thisWeek === null) return <div className="empty">Nenhum hábito ou tarefa nos últimos sete dias.</div>;
   const delta = state.lastWeek !== null ? state.thisWeek - state.lastWeek : null;
   const cls = delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat';
   const arrow = delta > 0 ? '↑' : delta < 0 ? '↓' : '=';

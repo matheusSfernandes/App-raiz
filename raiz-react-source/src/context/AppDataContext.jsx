@@ -1,3 +1,4 @@
+import { InlineIcon, FreezeIcon } from '../components/ui/Icons';
 import { registerStudyPlan } from '../lib/study';
 import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { sb } from '../lib/supabaseClient';
@@ -47,9 +48,9 @@ export function AppDataProvider({ user, children }) {
   const [toasts, setToasts] = useState([]);
   const toastId = useRef(0);
 
-  const showToast = useCallback((msg, ms = 3400) => {
+  const showToast = useCallback((msg, ms = 3400, { urgent = false } = {}) => {
     const id = ++toastId.current;
-    setToasts(t => [...t, { id, msg }]);
+    setToasts(t => [...t, { id, msg, urgent }]);
     setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), ms);
   }, []);
 
@@ -74,7 +75,7 @@ export function AppDataProvider({ user, children }) {
         freezeLogChanged = true;
         await sb.from('habits').update({ last_done: prevScheduled }).eq('id', h.id);
         updated[i] = { ...h, last_done: prevScheduled };
-        showToast(`🧊 Sequência de "${h.name}" protegida com congelamento!`);
+        showToast(<><InlineIcon><FreezeIcon /></InlineIcon> Sequência de “{h.name}” protegida com congelamento.</>);
       } else if (h.streak !== 0) {
         await sb.from('habits').update({ streak: 0 }).eq('id', h.id);
         updated[i] = { ...h, streak: 0 };
