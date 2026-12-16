@@ -85,6 +85,9 @@ Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABOR
 ## Diário
 Formato: `### DD/MM · Quem · ramo`, 2 a 3 linhas.
 
+### 16/12 · Claude · claude/titulo-ao-lado e claude/barra-de-baixo
+- Publicado na main com aprovação de Matheus. Celular: fora do Início, o título fica ao lado do botão do menu e rola com a página (só o botão é fixo). Barra de baixo com cinco itens; o Perfil abre só pelo menu. Regras em `docs/DESIGN-SYSTEM.md`.
+
 ### 16/12 · Claude · claude/habito-raiz-topo
 - Publicado na main com aprovação de Matheus. O app passou a se chamar **Hábito Raiz** (login, menu, textos, ícone instalado). Exceções decididas por ele: a marca no topo do Início e os avisos do Supabase seguem "Raiz".
 - Celular: no Início, plantinha e "Raiz" centralizados e fixos; nas outras telas o título volta ao corpo e só o botão do menu fica fixo; ao rolar, desfoque gradual no topo. Substitui a barra com nome da tela (`claude/menu-e-metas`). Regras em `docs/DESIGN-SYSTEM.md`.

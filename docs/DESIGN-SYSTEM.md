@@ -62,6 +62,10 @@ Substitui as regras anteriores da faixa superior até 899 px.
 - **Outras telas.** O título (22 px) fica no corpo, ao lado do menu, e rola com o conteúdo. Só o botão redondo do menu permanece fixo.
 - **Rolagem.** A faixa é transparente. Ao rolar, o conteúdo se desfaz num desfoque gradual de 14 px sob o topo, sem linha divisória. A faixa não captura toques.
 
+## Barra inferior
+
+Cinco itens, por decisão de Matheus em 16/12: Início, Rotina, Hábitos, Finanças e Histórico. Perfil e as demais telas ficam no menu. Nomes em 12 px e abas de largura igual. Até 360 px, cada aba ocupa a largura do próprio nome (mínimo de 44 px).
+
 ## Proporções | aguardando aprovação de Matheus
 
 - Separe desenho e toque. Reserve pelo menos 44 × 44 px por ação, sem sobrepor alvos vizinhos. Filtros, Editar semana, Editar do Perfil e períodos do Treino têm 34 px visuais e fonte de 13 px. Deixe 10 px entre fileiras de filtros.

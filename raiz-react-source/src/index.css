@@ -1961,8 +1961,9 @@ button.cal-day:focus-visible, .field > :focus-visible {
 
 }
 @media (max-width: 360px) {
-  .tabbar { padding-inline: 0; }
-  .tabbar .tab { padding-inline: 0; }
+  /* Telas estreitas: cada aba ocupa o espaço do próprio nome, para os nomes não se encostarem. */
+  .tabbar { padding-inline: 4px; }
+  .tabbar .tab { flex: 1 1 auto; min-width: 44px; padding-inline: 0; }
   .main[data-view="financas"] .panel-tabs { display: grid; grid-template-columns: 1fr 1fr; }
   .main[data-view="financas"] .fin-stats { grid-template-columns: 1fr 1fr; }
   .main[data-view="financas"] .fin-stat:last-child { grid-column: 1 / -1; }

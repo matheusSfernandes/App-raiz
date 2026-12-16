@@ -8,7 +8,7 @@ export const NAV_ITEMS = [
   { view: 'historico', label: 'Histórico', rect: true, inTabbar: true },
   { view: 'conquistas', label: 'Conquistas', trophy: true, inTabbar: false },
   { view: 'foco', label: 'Estudos', target: true, inTabbar: false },
-  { view: 'perfil', label: 'Perfil', person: true, inTabbar: true },
+  { view: 'perfil', label: 'Perfil', person: true, inTabbar: false },
 ];
 
 export function NavIcon({ item }) {
