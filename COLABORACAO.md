@@ -38,7 +38,7 @@ Nenhuma IA pode substituir a identidade visual aprovada por suas preferências e
 - **Visual (14/12, Kafka, PRs #41 e #42 mergeadas):** revisão com a skill de terceiro apple-design-skill (dickwu, não oficial da Apple; guia em texto, instalar não é necessário para o Kafka aplicar), diagnóstico com itens 1 a 7 salvo no workspace do Kafka. PR #41 (merge 980a94e): contraste de texto acima de 4,5:1 e fim da grade de estatísticas repetida na Início. PR #42 (merge c70c1b8): itens 3 a 7 no app geral, lista com divisória nas seções secundárias, escala de letra curta com corpo maior, cor de área só no pontinho, textos vazios com voz própria e broto como elemento de assinatura. Decisões do Matheus, não desfazer: nada de arredondamento grande, cantos 14/10px, PR #40 (piloto estilo Muse) descartado e não aplicar; broto minimalista só de traço verde, sem flor e sem arte colorida infantil; botão destrutivo com cara de botão, não link de texto; seção "Seu dia" mantém fundo branco de cartão; fonte continua Inter por enquanto.
 - **API do Raiz v2 (11/12, Kafka, PR #38 mergeada; no ar, função versão 3):** Seu dia completo (tarefas, hábitos, estudos, treino com exercícios, compromissos e metas com data) e novos endpoints GET /v1/habits, POST /v1/habits/:id/done, POST /v1/habits/:id/progress, GET /v1/goals e GET /v1/study, no mesmo `supabase/functions/raiz-api/index.ts`; contrato em `docs/API.md`. Sequência de hábito recalculada dentro da função, com a mesma regra do front-end. Sem mudança de banco na v2 e sem chave nova: a chave kafka continua valendo.
 
-- **Refinamento visual, lote 1 (ChatGPT, ramo `chatgpt/refinamento-visual`, ainda fora da main):** CSS atualizado com paleta, contraste do calendário, botões, foco visível, tamanhos e espaçamentos. Lote 1 aprovado por Matheus. Não mergear sem aprovação.
+- **Refinamento visual, lote 1 (ChatGPT, ramo `chatgpt/refinamento-visual`):** CSS atualizado com paleta, contraste do calendário, botões, foco visível, tamanhos e espaçamentos. Aprovado por Matheus e publicado em 16/12.
 
 - **Refinamento visual, lote 2 (ChatGPT, mesmo ramo):** largura por módulo, grades semanais e quadro de metas adaptáveis, calendário limitado e gráfico de estudos ampliado. Aprovado por Matheus.
 - **Refinamento visual, lote 3 (ChatGPT, mesmo ramo):** rótulos, foco da ficha, calendário por teclado, botões e textos. Build OK, lint com os mesmos 3 avisos anteriores. Componentes testados no Chromium com dados simulados. Aprovado por Matheus.
@@ -64,14 +64,14 @@ Nenhuma IA pode substituir a identidade visual aprovada por suas preferências e
 
 - **Ajustes móveis, itens 15 e 16 (ChatGPT, `chatgpt/ajustes-desktop`)** Ficha acima das barras com fechamento sempre visível e etiqueta hábito inteira. Chromium com toque e área segura emulados, ficha em 390 × 667 e 390 × 844 e etiquetas em 320 e 390 px, ambos os temas. Build OK e três avisos anteriores de lint.
 
-- **Figuras do Treino (16/12, Claude, `claude/figuras-treino`, base 3fce665)** 36 figuras antigas com traço cinza fino reforçadas para o peso das novas (script `registro/etapa-9-treino-biblioteca/reforcar-tracos.py`). Cantos brancos no Safari corrigidos com recorte e isolamento do cartão. Cache de figuras v2. Inclui tudo de `chatgpt/ajustes-desktop`. Aguardando Matheus ver a prévia no iPhone.
+- **Figuras do Treino (16/12, Claude, `claude/figuras-treino`, base 3fce665)** 36 figuras antigas com traço cinza fino reforçadas para o peso das novas (script `registro/etapa-9-treino-biblioteca/reforcar-tracos.py`). Cantos brancos no Safari corrigidos com recorte e isolamento do cartão. Cache de figuras v2. Inclui tudo de `chatgpt/ajustes-desktop`. Publicado em 16/12.
 
-- **Proporções (ChatGPT, `chatgpt/proporcoes`, base `e61de31` de `claude/figuras-treino`)** Menu, barras, ações compactas, agenda, Perfil e Conquistas. Desenho separado do alvo de toque. Itens 1 a 12 aguardando aprovação de Matheus.
+- **Proporções (ChatGPT, `chatgpt/proporcoes`, base `e61de31` de `claude/figuras-treino`)** Menu, barras, ações compactas, agenda, Perfil e Conquistas. Desenho separado do alvo de toque. Inclui a correção das tarefas em horas seguidas no Seu dia (`37cd176`). Publicado em 16/12.
 
 ## Retomada (para qualquer IA continuar)
-- **Ajustes desktop:** Parte 1 aprovada por Matheus em `6eb6f5a`. Matheus aprovou a Parte 2 (`583092c`) e os itens 12 a 14 (`bd944cf`). Itens 15 e 16 aprovados por Matheus em `3fce665`. Não abrir PR nem integrar à main.
+- **Ajustes desktop:** Parte 1 aprovada por Matheus em `6eb6f5a`. Matheus aprovou a Parte 2 (`583092c`) e os itens 12 a 14 (`bd944cf`). Itens 15 e 16 aprovados por Matheus em `3fce665`. Publicado em 16/12.
 Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABORACAO.md no repositório matheusSfernandes/App-raiz, siga o Estado atual e a seção Retomada. Não trabalhe na main."*
-- **Refinamento visual:** aguardar aprovação de Matheus para o 5.4. Não iniciar outras correções, abrir PR ou integrar à main. Pendentes PWA instalado e dispositivos físicos, inclusive o alvo Sair.
+- **Refinamento visual:** tudo na main desde 16/12, inclusive o 5.4 (modo sem internet). Pendência: o modo sem internet não apaga os arquivos de versões antigas do app. Pendentes PWA instalado e dispositivos físicos, inclusive o alvo Sair.
 - **Pendências:** validar em aparelhos físicos, Safari e leitores de tela. Conferir datas em pt-BR nas configurações regionais dos dispositivos. Um possível refinamento botânico das medalhas depende de proposta e aprovação futura.
 - **Outro assunto, fora do fluxo visual:** corrigir, se Matheus quiser, as figuras do Lote B acima (conferir uma a uma, ramo próprio, prévia). Senão, Matheus decide o próximo assunto (checklist do Raiz; Etapa 7, preparar para vender).
 - **API do Raiz v2:** no ar. Falta só o teste ponta a ponta com a chave (dia, hábitos, progresso, metas, estudos, criar e concluir tarefa), por quem alcançar o host do Supabase; depois apagar a tarefa de teste e desmarcar o hábito de teste pelo app.
@@ -84,6 +84,9 @@ Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABOR
 
 ## Diário
 Formato: `### DD/MM · Quem · ramo`, 2 a 3 linhas.
+
+### 16/12 · Claude · chatgpt/proporcoes
+- Publicado na main com aprovação de Matheus: visual novo, ajustes 1 a 16, figuras do Treino, proporções, lote 5.4 e correção da agenda do Seu dia. Build OK, lint com os 3 avisos anteriores. Próximas melhorias partem da main.
 
 ### 14/12 · Kafka · kafka/contraste-inicio e kafka/visual-geral-apple
 - Visual novo na main: PR #41 (merge 980a94e) com contraste acima de 4,5:1 e sem a grade repetida da Início; PR #42 (merge c70c1b8) com os itens 3 a 7 da revisão feita com a apple-design-skill de terceiro (dickwu, não oficial da Apple), diagnóstico no workspace do Kafka. Detalhes e decisões do Matheus no Estado atual acima, não desfazer.
