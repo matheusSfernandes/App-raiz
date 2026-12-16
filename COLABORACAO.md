@@ -85,6 +85,10 @@ Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABOR
 ## Diário
 Formato: `### DD/MM · Quem · ramo`, 2 a 3 linhas.
 
+### 16/12 · Claude · claude/saudacao-inicio
+- Publicado na main com autorização de Matheus. No celular, data, saudação e frase do Início ficam no corpo da tela, não na barra (pedido dele); a barra do Início mostra a logo e "Raiz". Nas outras telas, o nome segue na barra.
+- **Demanda para depois (não começar sem ele pedir):** primeira carga lenta de Metas e outras telas; guardar cópia dos dados no celular, mostrar na hora e atualizar por trás.
+
 ### 16/12 · Claude · claude/menu-e-metas
 - Publicado na main com aprovação de Matheus. Celular: barra fixa com menu redondo e nome da tela, margem lateral de 20 px, letras de apoio menores e botões de criar em verde suave (fim de `index.css`); área vai na linha de baixo em Rotina e Hábitos. Matheus gosta do verde vivo e do contraste, mas achou o visual de 16/12 grande, apertado e com informação demais: manter o respiro.
 - Metas mostra a última leitura da memória e atualiza por trás (`cachedGoals` em `goals.js`). `sw.js`: com internet fraca, abre a versão guardada após 2,5 s.

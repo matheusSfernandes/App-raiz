@@ -8,7 +8,7 @@ import ResetPasswordScreen from './components/ResetPasswordScreen';
 import Sidebar from './components/Sidebar';
 import TabBar from './components/TabBar';
 import Toasts from './components/Toasts';
-import { HamburgerIcon, NAV_ITEMS } from './components/ui/Icons';
+import { HamburgerIcon, NAV_ITEMS, LogoMark } from './components/ui/Icons';
 import { AppDataProvider, useAppData } from './context/AppDataContext';
 
 import InicioView from './components/views/InicioView';
@@ -102,7 +102,7 @@ function AppShell() {
             <button ref={menuButton} className="hamburger-btn" onClick={() => setDrawerOpen(true)}
               aria-label="Menu" aria-haspopup="dialog" aria-controls="sidebar-dialog" aria-expanded={drawerOpen}><HamburgerIcon /></button>
             <div className="top-row-title" aria-hidden="true">
-              {isHome ? <>{greet}{nameSuffix}<small>{DAY_NAMES[now.getDay()]}, {now.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })}</small></> : viewLabel}
+              {isHome ? <><LogoMark size={26} />Raiz</> : viewLabel}
             </div>
           </div>
           <div className="eyebrow">{DAY_NAMES[now.getDay()].toUpperCase()}, {now.toLocaleDateString('pt-BR')}</div>
