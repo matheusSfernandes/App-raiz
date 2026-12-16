@@ -53,7 +53,7 @@ Matheus autorizou a implementação em `chatgpt/ajustes-desktop`. As alteraçõe
 - A ficha de exercício cobre a tela acima da barra inferior e da faixa superior, abaixo dos avisos. Apenas a ilustração e as instruções rolam. Mantenha × e Fechar visíveis, com alvos mínimos de 44 px e recuos para as áreas seguras.
 - Em Seu dia, a etiqueta “hábito” permanece inteira e passa para a linha seguinte quando faltar espaço após o nome.
 
-## Nome e topo no celular | em prévia, aguardando aprovação de Matheus
+## Nome e topo no celular | aprovado por Matheus em 16/12
 
 Substitui as regras anteriores da faixa superior até 899 px.
 
