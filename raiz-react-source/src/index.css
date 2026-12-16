@@ -1964,7 +1964,6 @@ button.cal-day:focus-visible, .field > :focus-visible {
   /* Telas estreitas: cada aba ocupa o espaço do próprio nome, para os nomes não se encostarem. */
   .tabbar { padding-inline: 4px; }
   .tabbar .tab { flex: 1 1 auto; min-width: 44px; padding-inline: 0; }
-  .tabbar .tab span { font-size: 11px; letter-spacing: -0.01em; }
   .main[data-view="financas"] .panel-tabs { display: grid; grid-template-columns: 1fr 1fr; }
   .main[data-view="financas"] .fin-stats { grid-template-columns: 1fr 1fr; }
   .main[data-view="financas"] .fin-stat:last-child { grid-column: 1 / -1; }

@@ -62,9 +62,9 @@ Substitui as regras anteriores da faixa superior até 899 px.
 - **Outras telas.** O título fica no corpo, abaixo do menu, e rola com o conteúdo. Só o botão redondo do menu permanece fixo.
 - **Rolagem.** A faixa é transparente. Ao rolar, o conteúdo se desfaz num desfoque gradual de 14 px sob o topo, sem linha divisória. A faixa não captura toques.
 
-## Barra inferior em telas estreitas
+## Barra inferior
 
-Até 360 px, os nomes das abas têm 11 px e cada aba ocupa a largura do próprio nome (mínimo de 44 px), com pelo menos 14 px entre os nomes. Acima disso, 12 px e abas de largura igual.
+Cinco itens, por decisão de Matheus em 16/12: Início, Rotina, Hábitos, Finanças e Histórico. Perfil e as demais telas ficam no menu. Nomes em 12 px e abas de largura igual. Até 360 px, cada aba ocupa a largura do próprio nome (mínimo de 44 px).
 
 ## Proporções | aguardando aprovação de Matheus
 
