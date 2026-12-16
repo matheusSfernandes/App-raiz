@@ -81,10 +81,13 @@ Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABOR
 ## Em andamento
 | Quem | Ramo | Arquivos | Desde |
 |---|---|---|---|
-| Claude | `claude/erro-ao-salvar` (aguardando aprovação) | `AppDataContext.jsx`, formulários das telas, `lib/must.js` | 16/12 |
 
 ## Diário
 Formato: `### DD/MM · Quem · ramo`, 2 a 3 linhas.
+
+### 16/12 · Claude · claude/erro-ao-salvar
+- Publicado na main com aprovação de Matheus. Formulários avisam e ficam abertos, com o texto, se o servidor recusar o salvamento (`must()` em `lib/must.js`).
+- **Demanda para depois:** marcar como feito, apagar e mudar a data ainda não avisam quando o servidor recusa.
 
 ### 16/12 · Claude · claude/carregamento-rapido
 - Publicado na main com aprovação de Matheus, que testou no iPhone. Telas baixadas sob demanda e guardadas para uso sem internet (`docs/PWA.md`), fonte Inter em `public/fonts`, rascunho dos formulários (`lib/draft.js`), foco no campo com erro (`ui/FormHelp.jsx`) e tecla Enter do celular (`lib/enterKey.js`). Regras no manual, seção "Toque no celular e revisão de telas".
