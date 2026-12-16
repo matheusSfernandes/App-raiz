@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useAppData } from '../../context/AppDataContext';
 import { sb } from '../../lib/supabaseClient';
 import { todayKey, formatKeyBR, dateToKey } from '../../lib/helpers';
-import { InlineIcon, NavIcon, PlusIcon, CheckIcon, TrashIcon, PencilIcon } from '../ui/Icons';
+import { DumbbellIcon, InlineIcon, NavIcon, PlusIcon, CheckIcon, TrashIcon, PencilIcon } from '../ui/Icons';
 import { LIMITS, toNum, maxMsg } from '../../lib/validate';
 import { burstConfetti, playSuccessSound, primeRestAudio, playRestDoneAlert } from '../../lib/effects';
 import TimeInput from '../ui/TimeInput';
@@ -270,14 +270,37 @@ function ExRow({ name, sets, reps, repsMax, customGroup, rest, onInfo }) {
   );
 }
 
+function WorkoutBadge({ letter, color, rest = false }) {
+  return (
+    <span className={color ? 'workout-badge has-color' : 'workout-badge'} aria-hidden="true" style={color ? { '--pc': color } : undefined}>
+      {rest ? (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+          <path d="M20.6 14.2A9 9 0 0 1 9.8 3.4a9 9 0 1 0 10.8 10.8Z" />
+        </svg>
+      ) : letter || <DumbbellIcon />}
+    </span>
+  );
+}
+
+function workoutLabel(name) {
+  const match = name.match(/^([A-Za-z]):\s*(\S.*)$/);
+  if (!match) return { title: name };
+  return {
+    letter: match[1],
+    title: <><span className="sr-only">{match[1]}: </span>{match[2]}</>,
+  };
+}
+
 function PlanCard({ p, open, onToggle, onStart, onEdit, onRemove, onInfo }) {
   const groups = groupsOf(p.exercises);
   const n = p.exercises.length;
+  const { letter, title } = workoutLabel(p.name);
   return (
-    <div className={`tr-card ${open ? 'open' : ''} ${p.color ? 'has-color' : ''}`} style={p.color ? { '--pc': planColor(p) } : undefined}>
+    <div className={`tr-card ${open ? 'open' : ''}`}>
       <button type="button" className="tr-card-head" aria-expanded={open} onClick={onToggle}>
+        <WorkoutBadge letter={letter} color={planColor(p)} />
         <div className="grow">
-          <div className="tr-card-title">{p.name}</div>
+          <div className="tr-card-title">{title}</div>
           <div className="tr-card-meta">{groups.length ? `${groups.join(', ')} · ` : ''}{n} exercício{n === 1 ? '' : 's'}{p.start_time ? ` · ${p.start_time}` : ''}</div>
         </div>
         <span className="tr-chev" aria-hidden="true">⌄</span>
@@ -585,26 +608,48 @@ function WeekHome({ plans, schedule, slots, sessions, sets, onStart, onNewWorkou
     </div>
   );
 
-  let card;
-  if (todaySessions.length) {
-    card = (
-      <div className="next-task-card wk-today">
+  const done = todaySessions[0];
+  const plan = done ? planById[done.plan_id] : todayPlan;
+  const rest = !done && !todayPlan;
+  const name = done ? done.plan_name || 'Treino' : todayPlan?.name;
+  const { letter, title } = workoutLabel(name || '');
+  const slot = todayPlan && slotFor(slots[todayWd], todayPlan);
+  const groups = todayPlan ? groupsOf(todayPlan.exercises) : [];
+  const nextDay = WEEK_ORDER.map((_, i) => (todayWd + i + 1) % 7).find(wd => plannedFor(wd));
+  const restMessage = nextDay !== undefined
+    ? `Próximo: ${plannedFor(nextDay).name}, ${WD_LONG[nextDay].toLowerCase()}`
+    : 'Se quiser, pode treinar mesmo assim.';
+
+  const card = (
+    <div className="next-task-card wk-today">
+      <WorkoutBadge letter={letter} color={planColor(plan)} rest={rest} />
+      <div className="wk-description">
         <div className="next-task-label">Treino de hoje · {WD_LONG[todayWd]}</div>
-        <div className="next-task-title">Feito: {todaySessions.map(x => x.plan_name || 'Treino').join(' + ')}</div>
-        <div className="next-task-meta">Bom trabalho. Quer treinar mais alguma coisa?</div>
-        <div className="tr-actions"><button className="btn ghost" onClick={() => setOther(o => !o)}>{other ? 'Fechar' : 'Fazer outro treino'}</button></div>
-        {otherList}
+        {done ? (
+          <>
+            <div className="next-task-title">Feito: {title}{todaySessions.slice(1).map(s => ` + ${s.plan_name || 'Treino'}`)}</div>
+            <div className="next-task-meta">Bom trabalho. Quer treinar mais alguma coisa?</div>
+          </>
+        ) : todayPlan ? (
+          <>
+            <div className="next-task-title">{title}{slot.start && <span className="wk-time"> · {slot.start} às {slot.end}</span>}</div>
+            <div className="next-task-meta">{groups.length ? `${groups.join(', ')} · ` : ''}{todayPlan.exercises.length} exercícios</div>
+          </>
+        ) : (
+          <>
+            <div className="next-task-title">{hasSchedule ? 'Hoje é descanso' : 'Monte sua semana de treino'}</div>
+            <div className="next-task-meta">{hasSchedule ? restMessage : 'Escolha o treino de cada dia e ele aparece aqui.'}</div>
+          </>
+        )}
       </div>
-    );
-  } else if (todayPlan) {
-    const groups = groupsOf(todayPlan.exercises);
-    card = (
-      <div className="next-task-card wk-today">
-        <div className="next-task-label">Treino de hoje · {WD_LONG[todayWd]}</div>
-        {(() => { const sl = slotFor(slots[todayWd], todayPlan); return (
-          <div className="next-task-title">{todayPlan.name}{sl.start ? <span className="wk-time"> · {sl.start} às {sl.end}</span> : null}</div>
-        ); })()}
-        <div className="next-task-meta">{groups.length ? `${groups.join(', ')} · ` : ''}{todayPlan.exercises.length} exercícios</div>
+      <div className="tr-actions">
+        <button className="btn ghost" onClick={() => setOther(o => !o)}>
+          {other ? 'Fechar' : done ? 'Fazer outro treino' : todayPlan ? 'Trocar treino' : 'Treinar mesmo assim'}
+        </button>
+        {!done && todayPlan && <button className="btn" onClick={() => onStart(todayPlan)}>Iniciar</button>}
+        {rest && !hasSchedule && <button className="btn" onClick={() => setEditing(true)}>Montar semana</button>}
+      </div>
+      {!done && todayPlan && (
         <div className="wk-thumbs">
           {todayPlan.exercises.slice(0, 6).map(e => (
             <button type="button" key={e.id} className="tr-thumb wk-thumb" aria-label={`Como fazer: ${e.name}`} title={e.name} aria-haspopup="dialog" onClick={event => setInfo({ name: e.name, trigger: event.currentTarget })}>
@@ -613,27 +658,10 @@ function WeekHome({ plans, schedule, slots, sessions, sets, onStart, onNewWorkou
           ))}
           {todayPlan.exercises.length > 6 && <span className="wk-more">+{todayPlan.exercises.length - 6}</span>}
         </div>
-        <div className="tr-actions">
-          <button className="btn ghost" onClick={() => setOther(o => !o)}>{other ? 'Fechar' : 'Trocar treino'}</button>
-          <button className="btn" onClick={() => onStart(todayPlan)}>Iniciar</button>
-        </div>
-        {otherList}
-      </div>
-    );
-  } else {
-    card = (
-      <div className="next-task-card wk-today">
-        <div className="next-task-label">Treino de hoje · {WD_LONG[todayWd]}</div>
-        <div className="next-task-title">{hasSchedule ? 'Hoje é descanso' : 'Monte sua semana de treino'}</div>
-        <div className="next-task-meta">{hasSchedule ? 'Se quiser, pode treinar mesmo assim.' : 'Escolha o treino de cada dia e ele aparece aqui.'}</div>
-        <div className="tr-actions">
-          <button className="btn ghost" onClick={() => setOther(o => !o)}>{other ? 'Fechar' : 'Treinar mesmo assim'}</button>
-          {!hasSchedule && <button className="btn" onClick={() => setEditing(true)}>Montar semana</button>}
-        </div>
-        {otherList}
-      </div>
-    );
-  }
+      )}
+      {otherList}
+    </div>
+  );
 
   return (
     <>

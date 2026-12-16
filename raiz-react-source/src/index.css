@@ -1285,7 +1285,14 @@ a.setting-row { text-decoration: none; color: inherit; }
 .cal-actions { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 2px 0 4px 2px; }
 
 /* Treino: semana flexível (Etapa 9, parte 1) */
-.wk-today .tr-actions { margin-top: 12px; }
+.next-task-card.wk-today {
+  display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 12px;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.wk-today .tr-actions, .wk-today .wk-thumbs, .wk-today .wk-other { grid-column: 1 / -1; }
+.wk-today .tr-actions { grid-row: 3; margin-top: 12px; flex-wrap: wrap; }
+.wk-today .wk-thumbs { grid-row: 2; }
 .wk-today .tr-actions .btn.ghost { background: var(--surface); }
 .wk-thumbs { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
 .wk-thumb { width: 56px; height: 56px; border: 0; cursor: pointer; background: var(--surface); color: var(--ink); }
@@ -1426,7 +1433,15 @@ a.setting-row { text-decoration: none; color: inherit; }
 }
 .color-dot::before { content: ''; box-sizing: border-box; width: 32px; height: 32px; border-radius: 50%; border: 2px solid transparent; background: var(--pc); cursor: pointer; padding: 0; box-shadow: inset 0 0 0 2px var(--surface); }
 .color-dot.on::before { border-color: var(--ink); }
-.tr-card.has-color { border-left: 4px solid var(--pc); }
+.workout-badge {
+  display: grid; place-items: center; flex: 0 0 40px; width: 40px; height: 40px;
+  border-radius: var(--radius-sm); background: var(--surface-2); color: var(--ink);
+  font-size: 18px; font-weight: 700;
+}
+.workout-badge.has-color { background: color-mix(in srgb, var(--pc) 25%, var(--surface)); }
+.workout-badge svg { width: 22px; height: 22px; }
+.tr-card-head:has(.workout-badge) { gap: 12px; }
+.tr-card-title, .wk-description { overflow-wrap: anywhere; }
 .wk-time { font-weight: 500; opacity: .75; }
 .wk-dot.has-color { background: var(--pc); }
 .wk-row.wk-today .wk-dot.has-color, .wk-today .wk-dot.has-color { background: var(--pc); box-shadow: 0 0 0 3px var(--accent-soft); }
@@ -1686,11 +1701,12 @@ a.setting-row { text-decoration: none; color: inherit; }
 .rev-note { margin-top: 6px; font-size: 14px; }
 .rev-note summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 .rev-note p { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
-.wchart { display: flex; gap: 8px; height: 150px; align-items: flex-end; margin-top: 4px; padding-top: 18px; }
-.wchart-col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; min-width: 0; }
-.wchart-total { font-size: 12px; color: var(--ink-soft); white-space: nowrap; height: 14px; }
-.wchart-bar { width: 100%; max-width: 34px; display: flex; flex-direction: column-reverse; border-radius: 6px 6px 0 0; overflow: hidden; min-height: 0; }
-.wchart-lbl { font-size: 12px; color: var(--ink-soft); margin-top: 4px; }
+/* Duas linhas de 16 px e 8 px de respiro acima das barras. Datas fora da escala. */
+.wchart { display: flex; gap: 4px; height: 150px; align-items: flex-end; margin-top: 4px; padding-block: 40px 20px; }
+.wchart-col { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; min-width: 0; }
+.wchart-total { font-size: 12px; color: var(--ink-soft); line-height: 16px; text-align: center; margin-bottom: 8px; flex: none; }
+.wchart-bar { flex: none; width: 100%; max-width: 34px; display: flex; flex-direction: column-reverse; border-radius: 6px 6px 0 0; overflow: hidden; min-height: 0; }
+.wchart-lbl { position: absolute; top: 100%; line-height: 16px; font-size: 12px; color: var(--ink-soft); margin-top: 4px; }
 .wchart-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; font-size: 12px; color: var(--ink-soft); }
 .wchart-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
 @media (min-width: 700px) { .study-note { font-size: 14px; } }
@@ -1961,8 +1977,7 @@ button.cal-day:focus-visible, .field > :focus-visible {
   }
   .next-task-card:not(.wk-today) .next-task-meta { grid-column: 2; grid-row: 1 / 3; align-self: center; font-weight: 600; }
   .wk-thumb { width: 72px; height: 72px; }
-  .wk-today .tr-actions { justify-content: flex-end; }
-  .wk-today .tr-actions .btn { flex: 0 1 160px; }
+
   .balance-summary { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 24px; align-items: center; }
   .balance-summary > * { margin: 0; }
   .balance-summary .fin-proj { border: 0; }
@@ -1974,6 +1989,9 @@ button.cal-day:focus-visible, .field > :focus-visible {
   .study-week-s { grid-column: 1 / -1; }
 }
 @media (min-width: 900px) {
+  .next-task-card.wk-today { grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; }
+  .wk-today .tr-actions { grid-area: 1 / 3; margin-top: 0; justify-content: flex-end; }
+  .wk-today .wk-thumbs { grid-column: 2 / -1; }
   .quit-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
   .quit-card > * { grid-column: 1 / -1; }
   .quit-card > :is(.btn-row, .quit-slip-btn) { grid-column: 1; }

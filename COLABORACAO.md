@@ -60,8 +60,10 @@ Nenhuma IA pode substituir a identidade visual aprovada por suas preferências e
 
 - **Ajustes desktop, Parte 2 (ChatGPT, `chatgpt/ajustes-desktop`)** Itens 5 a 11. Textos e barras de Finanças, horários de Rotina e Estudos, faixa móvel, Seu dia, Conquistas e alinhamento de Remover. Chromium com dados fictícios, dois temas e lateral aberta/recolhida no desktop. Build OK e três avisos anteriores de lint.
 
+- **Ajustes desktop, itens 12 a 14 (ChatGPT, `chatgpt/ajustes-desktop`)** Gráfico semanal com 8 px livres, cartão do dia e selo compartilhado de treino. Chromium com dados fictícios em cinco larguras e dois temas. Contraste mínimo de 9,17:1 nos selos. Build OK, três avisos anteriores de lint.
+
 ## Retomada (para qualquer IA continuar)
-- **Ajustes desktop:** Parte 1 aprovada por Matheus em `6eb6f5a`. Parte 2 aguardando aprovação de Matheus. Não abrir PR nem integrar à main.
+- **Ajustes desktop:** Parte 1 aprovada por Matheus em `6eb6f5a`. Parte 2 e itens 12 a 14 aguardando aprovação de Matheus. Não abrir PR nem integrar à main.
 Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABORACAO.md no repositório matheusSfernandes/App-raiz, siga o Estado atual e a seção Retomada. Não trabalhe na main."*
 - **Refinamento visual:** aguardar aprovação de Matheus para o 5.4. Não iniciar outras correções, abrir PR ou integrar à main. Pendentes PWA instalado e dispositivos físicos, inclusive o alvo Sair.
 - **Pendências:** validar em aparelhos físicos, Safari e leitores de tela. Conferir datas em pt-BR nas configurações regionais dos dispositivos. Um possível refinamento botânico das medalhas depende de proposta e aprovação futura.

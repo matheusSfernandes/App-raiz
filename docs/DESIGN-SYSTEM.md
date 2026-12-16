@@ -42,6 +42,12 @@ Matheus autorizou a implementação em `chatgpt/ajustes-desktop`. As alteraçõe
 - **A partir de 900 px.** Em Para largar, mantenha Remover à direita na linha das ações. Reserve linhas separadas para a confirmação e o formulário de deslize. Preserve a disposição móvel e o estilo destrutivo.
 - **Estudos.** Em Agendar estudo, exiba “Sem horário” inteiro. Data e horário passam a ocupar linhas distintas quando o espaço do formulário não comporta duas colunas de 16 rem com 12 px de intervalo.
 
+## Ajustes desktop, itens 12 a 14 | aguardando aprovação de Matheus
+
+- **Estudos.** Em Horas por semana, reserve duas linhas de 16 px para os totais e 8 px livres até a barra. Em colunas estreitas, quebre entre horas e minutos. A escala é comum às seis semanas, com datas fora da área proporcional.
+- **Treino de hoje.** Nos estados planejado, feito e descanso, use fundo `--surface`, borda `--line`, raio `--radius` e sombra `--shadow`. Selo à esquerda, miniaturas abaixo do texto. Ações à direita a partir de 900 px e abaixo no celular. Iniciar é a ação principal. Trocar treino e Treinar mesmo assim são secundárias. No descanso, mostre a lua linear sobre fundo neutro e indique o próximo treino da agenda semanal, inclusive na virada da semana.
+- **Selo de treino.** Compartilhe `WorkoutBadge` entre o cartão do dia e os modelos pessoais. Use 40 × 40 px, raio de 10 px e distância mínima de 12 px do texto. Misture 25% da cor do plano com 75% de `--surface` ou use `--surface-2` se não houver cor. Letra em `--ink`, contraste mínimo de 4,5:1. Para “A: Peito e tríceps”, exiba A no selo e o restante no título, mantendo o nome completo acessível e salvo. Nos demais formatos, use o halter e preserve o título inteiro. As barras de horário na agenda continuam inalteradas.
+
 ## Cor e temas
 
 Use as variáveis de [index.css](../raiz-react-source/src/index.css), incluindo os ajustes finais da cascata. [theme.js](../raiz-react-source/src/lib/theme.js) guarda `raiz_theme` no aparelho. Claro e Escuro definem `data-theme` como `light` e `dark`. Automático (`auto`) remove o atributo e acompanha `prefers-color-scheme`. A barra do navegador acompanha o fundo. Respeite a escolha mesmo quando contrariar o sistema.

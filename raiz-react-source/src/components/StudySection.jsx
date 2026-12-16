@@ -361,7 +361,7 @@ function WeeksChart({ subjects, sessions }) {
       <div className="wchart" role="img" aria-label="Horas estudadas nas últimas 6 semanas, por matéria">
         {weeks.map(w => (
           <div className="wchart-col" key={w.weekStart}>
-            <div className="wchart-total">{w.total ? fmtMin(w.total) : ''}</div>
+            <div className="wchart-total">{w.total ? fmtMin(w.total).replace(/ (h|min)/g, '$1') : ''}</div>
             <div className="wchart-bar" style={{ height: `${(w.total / max) * 100}%` }}>
               {ids.filter(id => w.bySubject[id]).map(id => <div key={id} style={{ flex: w.bySubject[id], background: color(id) }} title={`${nameOf(id)}: ${fmtMin(w.bySubject[id])}`} />)}
             </div>
