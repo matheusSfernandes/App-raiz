@@ -215,10 +215,10 @@ function HabitRow({ habit, onEdit, onOpen }) {
             aria-label={`Concluir hábito: ${habit.name}`} aria-pressed={done} onClick={handleToggle}><CheckIcon /></button>
         )}
         <button className="row-body row-link" onClick={() => onOpen(habit)}>
-          <div className="title"><span className="category-tag">{habit.category || 'Geral'}</span>{habit.name}</div>
+          <div className="title">{habit.name}</div>
           <div className="meta">
             {numeric && <b className="amount-now">{formatAmount(habit.progress_today, null)}/{formatAmount(habit.target, habit.unit)} · </b>}
-            {meta}
+            {meta} · {habit.category || 'Geral'}
           </div>
         </button>
         <div className={`streak-pill ${habit.streak >= 3 ? 'hot' : ''}`} title={flex ? 'Semanas seguidas' : 'Dias seguidos'}>

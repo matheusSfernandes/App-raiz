@@ -65,10 +65,10 @@ function AppShell() {
   // No celular quem rola é a página: cada tela começa do topo (roda depois de o menu devolver a rolagem)
   useLayoutEffect(() => { window.scrollTo(0, 0); }, [view]);
 
-  // Ao rolar, o nome da tela passa para a barra de cima, ao lado do menu
+  // Ao rolar, a barra de cima (menu e nome da tela) ganha uma linha que a separa do conteúdo
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
-    const onScroll = () => { if (!document.body.classList.contains('drawer-locked')) setScrolled(window.scrollY > 44); };
+    const onScroll = () => { if (!document.body.classList.contains('drawer-locked')) setScrolled(window.scrollY > 4); };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -101,7 +101,9 @@ function AppShell() {
           <div className={`top-row ${scrolled ? 'scrolled' : ''}`}>
             <button ref={menuButton} className="hamburger-btn" onClick={() => setDrawerOpen(true)}
               aria-label="Menu" aria-haspopup="dialog" aria-controls="sidebar-dialog" aria-expanded={drawerOpen}><HamburgerIcon /></button>
-            <span className="top-row-title" aria-hidden="true">{viewLabel}</span>
+            <div className="top-row-title" aria-hidden="true">
+              {isHome ? <>{greet}{nameSuffix}<small>{DAY_NAMES[now.getDay()]}, {now.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })}</small></> : viewLabel}
+            </div>
           </div>
           <div className="eyebrow">{DAY_NAMES[now.getDay()].toUpperCase()}, {now.toLocaleDateString('pt-BR')}</div>
           {isHome ? (
