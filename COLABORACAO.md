@@ -85,6 +85,9 @@ Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABOR
 ## Diário
 Formato: `### DD/MM · Quem · ramo`, 2 a 3 linhas.
 
+### 16/12 · Claude · claude/ajuste-iphone
+- Publicado na main com aprovação de Matheus: contorno de foco some no toque e continua no teclado (`data-input` em `main.jsx`); no celular, topo, título, barra inferior e Seu dia recolhido mais compactos (fim de `index.css`). Não voltar às medidas antigas.
+
 ### 16/12 · Claude · chatgpt/proporcoes
 - Publicado na main com aprovação de Matheus: visual novo, ajustes 1 a 16, figuras do Treino, proporções, lote 5.4 e correção da agenda do Seu dia. Build OK, lint com os 3 avisos anteriores. Próximas melhorias partem da main.
 
