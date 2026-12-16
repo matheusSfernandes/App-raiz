@@ -30,7 +30,7 @@ export function workoutGoalColumns(v) {
   };
 }
 
-export default function WorkoutGoalFields({ value, onChange, exerciseNames = [] }) {
+export default function WorkoutGoalFields({ value, onChange, exerciseNames = [], at = () => ({}) }) {
   const set = patch => onChange({ ...value, ...patch });
   const names = [...new Set([...exerciseNames, ...EXERCISES.map(e => e.name)])];
   const m = METRICS.find(x => x.key === value.metric) || METRICS[0];
@@ -45,7 +45,7 @@ export default function WorkoutGoalFields({ value, onChange, exerciseNames = [] 
       {value.metric === 'treinos' && (
         <div className="wg-line">
           <span>Fazer</span>
-          <input type="number" inputMode="numeric" min="1" max={MAX.treinos} placeholder="50" aria-label="Quantidade de treinos" value={value.target} onChange={e => set({ target: e.target.value })} />
+          <input type="number" inputMode="numeric" min="1" max={MAX.treinos} placeholder="50" aria-label="Quantidade de treinos" {...at('target')} value={value.target} onChange={e => set({ target: e.target.value })} />
           <span>treinos</span>
         </div>
       )}
@@ -53,7 +53,7 @@ export default function WorkoutGoalFields({ value, onChange, exerciseNames = [] 
         <div className="wg-line">
           <input type="number" inputMode="numeric" min="1" max="7" aria-label="Treinos por semana" value={value.perWeek} onChange={e => set({ perWeek: e.target.value })} />
           <span>treinos por semana durante</span>
-          <input type="number" inputMode="numeric" min="1" max={MAX.semanas} placeholder="8" aria-label="Quantidade de semanas" value={value.target} onChange={e => set({ target: e.target.value })} />
+          <input type="number" inputMode="numeric" min="1" max={MAX.semanas} placeholder="8" aria-label="Quantidade de semanas" {...at('target')} value={value.target} onChange={e => set({ target: e.target.value })} />
           <span>semanas</span>
         </div>
       )}
@@ -61,12 +61,12 @@ export default function WorkoutGoalFields({ value, onChange, exerciseNames = [] 
         <>
           <label className="field">
             <span>Exercício</span>
-            <input type="text" list="wg-exercises" placeholder="Ex.: Supino reto" aria-label="Exercício" value={value.exercise} onChange={e => set({ exercise: e.target.value })} />
+            <input type="text" list="wg-exercises" placeholder="Ex.: Supino reto" aria-label="Exercício" {...at('exercise')} value={value.exercise} onChange={e => set({ exercise: e.target.value })} />
           </label>
           <datalist id="wg-exercises">{names.map(n => <option key={n} value={n} />)}</datalist>
           <div className="wg-line">
             <span>Chegar a</span>
-            <input type="number" inputMode="decimal" step="0.5" min="0.5" max={MAX.carga} placeholder="80" aria-label="Carga alvo em kg" value={value.target} onChange={e => set({ target: e.target.value })} />
+            <input type="number" inputMode="decimal" step="0.5" min="0.5" max={MAX.carga} placeholder="80" aria-label="Carga alvo em kg" {...at('target')} value={value.target} onChange={e => set({ target: e.target.value })} />
             <span>kg</span>
           </div>
         </>

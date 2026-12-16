@@ -1,5 +1,6 @@
 import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { sb, storedSession } from './lib/supabaseClient';
+import { clearDrafts } from './lib/draft';
 import { clearOfflineData } from './lib/offline';
 import { sessionShouldEnd } from './lib/remember';
 import OfflineBar from './components/OfflineBar';
@@ -158,7 +159,7 @@ export default function App() {
       setSession(data.session || (error ? storedSession() : offlineFallback()));
     })();
     const { data: listener } = sb.auth.onAuthStateChange((event, s) => {
-      if (event === 'SIGNED_OUT') clearOfflineData();
+      if (event === 'SIGNED_OUT') { clearOfflineData(); clearDrafts(); }
       if (!s && event === 'INITIAL_SESSION') { const f = storedSession(); if (f && !navigator.onLine) { setSession(f); return; } }
       setSession(s);
       if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true);

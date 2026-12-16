@@ -4,6 +4,8 @@ import { isStudyMarker, cleanNotes } from '../../lib/study';
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import TimeInput from '../ui/TimeInput';
 import { useAppData } from '../../context/AppDataContext';
+import { DraftNote, useFormError } from '../ui/FormHelp';
+import { useDraft } from '../../lib/draft';
 import { sb } from '../../lib/supabaseClient';
 import { CATEGORIES, DAY_LETTERS, DAY_NAMES, categorizeTask, todayKey, dateToKey } from '../../lib/helpers';
 import { loadRecurring, materializeRecurring, describeRecurrence } from '../../lib/recurring';
@@ -42,15 +44,21 @@ function TaskForm({ editing, defaultDate, defaultHorizon, noDateMode, onCancel, 
   const [tried, setTried] = useState(false);
   const sMin = timeToMin(start), eMin = timeToMin(end);
   const over = hasDate && sMin !== null && eMin !== null && eMin <= sMin ? 'O fim precisa ser depois do início.' : '';
-  const missing = !title.trim() ? 'Dê um título à tarefa.'
-    : hasDate && !date ? 'Escolha a data.'
-    : !editing && hasDate && repeat === 'weekly' && !repeatDays.length ? 'Marque pelo menos um dia da semana.'
-    : '';
-  const hint = over || (tried ? missing : '');
+  const [missing, missingField] = !title.trim() ? ['Dê um título à tarefa.', 'title']
+    : hasDate && !date ? ['Escolha a data.', 'date']
+    : !editing && hasDate && repeat === 'weekly' && !repeatDays.length ? ['Marque pelo menos um dia da semana.', 'days']
+    : ['', ''];
+  const badField = over ? 'end' : missingField;
+  const err = useFormError(over || (tried ? missing : ''), badField);
+  const draft = useDraft(`${user.id}:tarefa:${editing?.id || 'nova'}`, {
+    title: [title, setTitle], notes: [notes, setNotes], hasDate: [hasDate, setHasDate], date: [date, setDate], start: [start, setStart], end: [end, setEnd],
+    category: [category, setCategory], priority: [priority, setPriority], flagged: [flagged, setFlagged], horizon: [horizon, setHorizon],
+    repeat: [repeat, setRepeat], repeatDays: [repeatDays, setRepeatDays],
+  }, { needs: editing ? undefined : ['title', 'notes'], stamp: editing ? JSON.stringify([editing.title, editing.notes, editing.date_key, editing.start_time, editing.end_time, editing.category, editing.priority, editing.flagged, editing.horizon]) : '' });
 
   async function handleSave() {
     if (lock.current) return;
-    if (over || missing) { setTried(true); return; }
+    if (over || missing) { setTried(true); err.focus(badField); return; }
     lock.current = true;
     setSaving(true);
     const finalDate = hasDate ? date : null;
@@ -80,14 +88,16 @@ function TaskForm({ editing, defaultDate, defaultHorizon, noDateMode, onCancel, 
         });
       }
     } finally { lock.current = false; setSaving(false); }
+    draft.clear();
     onSaved(finalDate, horizon);
   }
 
   return (
     <div className="add-form open">
+      <DraftNote draft={draft} />
       <label className="field">
         <span>Título</span>
-        <input type="text" value={title} onChange={e => setTitle(e.target.value)} />
+        <input type="text" {...err.at('title')} value={title} onChange={e => setTitle(e.target.value)} />
       </label>
       {!marker && <label className="field">
         <span>Notas (opcional)</span>
@@ -111,12 +121,12 @@ function TaskForm({ editing, defaultDate, defaultHorizon, noDateMode, onCancel, 
         <>
           <div className="two"><label className="field">
             <span>Data</span>
-            <DateInput value={date} onChange={e => setDate(e.target.value)} />
+            <DateInput {...err.at('date')} value={date} onChange={e => setDate(e.target.value)} />
           </label></div>
           <div className="form-label">Início</div>
           <TimeInput value={start} onChange={setStart} label="Início" />
           <div className="form-label">Fim (opcional)</div>
-          <TimeInput value={end} onChange={setEnd} label="Fim" />
+          <TimeInput value={end} onChange={setEnd} label="Fim" fieldProps={err.at('end')} />
           {!editing && (
             <label className="field">
               <span>Repetição</span>
@@ -131,7 +141,7 @@ function TaskForm({ editing, defaultDate, defaultHorizon, noDateMode, onCancel, 
           {!editing && repeat === 'weekly' && (
             <div className="day-picker" role="group" aria-label="Dias da semana">
               {DAY_LETTERS.map((letter, i) => (
-                <button type="button" key={i} className={`day-chip ${repeatDays.includes(i) ? 'on' : ''}`}
+                <button type="button" key={i} {...(i === 0 ? err.mark('days') : {})} className={`day-chip ${repeatDays.includes(i) ? 'on' : ''}`}
                   aria-label={DAY_NAMES[i]} aria-pressed={repeatDays.includes(i)} title={DAY_NAMES[i]}
                   onClick={() => setRepeatDays(p => p.includes(i) ? p.filter(x => x !== i) : [...p, i])}>{letter}</button>
               ))}
@@ -158,9 +168,9 @@ function TaskForm({ editing, defaultDate, defaultHorizon, noDateMode, onCancel, 
         <input type="checkbox" checked={flagged} onChange={e => setFlagged(e.target.checked)} />
         <span>Fixar esta tarefa</span>
       </label>
-      {hint && <div className="form-hint" role="alert">{hint}</div>}
+      {err.hint}
       <div className="btn-row">
-        <button className="btn ghost" onClick={onCancel}>Cancelar</button>
+        <button className="btn ghost" onClick={() => { draft.clear(); onCancel(); }}>Cancelar</button>
         <button className="btn" onClick={handleSave} disabled={saving}>{saving ? 'Salvando…' : 'Salvar'}</button>
       </div>
     </div>

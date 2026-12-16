@@ -3,6 +3,8 @@ import { useAppData } from '../context/AppDataContext';
 import { MOODS, loadJournal, saveJournal } from '../lib/journal';
 import MoodFace from './ui/MoodFace';
 import { todayKey, formatKeyBR, dateToKey } from '../lib/helpers';
+import { DraftNote } from './ui/FormHelp';
+import { useDraft } from '../lib/draft';
 import TimeInput from './ui/TimeInput';
 import { ChevronIcon } from './ui/Icons';
 import { sleepHours, sleepSummary, formatHours } from '../lib/sleep';
@@ -27,6 +29,7 @@ export default function JournalCard({ dateKey = todayKey(), title, onSaved }) {
   const [entry, setEntry] = useState(null);
   const [note, setNote] = useState('');
   const [loaded, setLoaded] = useState(false);
+  const [loadedKey, setLoadedKey] = useState(null);
   const [saving, setSaving] = useState(false);
   const [open, setOpen] = useState(false);
   const [extra, setExtra] = useState(EMPTY_EXTRA);
@@ -43,6 +46,7 @@ export default function JournalCard({ dateKey = todayKey(), title, onSaved }) {
       const saved = readOpen();
       setOpen(saved === null ? EXTRA_KEYS.some(k => rows[0]?.[k]) : saved);
       setLoaded(true);
+      setLoadedKey(dateKey);
     });
     return () => { cancelled = true; };
   }, [user, dateKey]);
@@ -67,6 +71,14 @@ export default function JournalCard({ dateKey = todayKey(), title, onSaved }) {
     setSaving(false);
   }
 
+  const savedExtra = extraFrom(entry);
+  const draft = useDraft(loaded && loadedKey === dateKey ? `${user.id}:diario:${dateKey}` : null, {
+    note: [note, setNote, entry?.note || ''], extra: [extra, setExtra, savedExtra],
+  }, { stamp: JSON.stringify([entry?.note || '', savedExtra]) });
+  // Havia detalhes sem salvar: abre a parte recolhida para a pessoa ver
+  const extraRestored = draft.restored && JSON.stringify(extra) !== JSON.stringify(savedExtra);
+  useEffect(() => { if (extraRestored) setOpen(true); }, [extraRestored]);
+
   const extraChanged = EXTRA_KEYS.some(k => extra[k].trim() !== (entry?.[k] || ''));
   const extraFilled = EXTRA_KEYS.some(k => (entry?.[k] || '').trim());
   function saveExtra() {
@@ -85,6 +97,7 @@ export default function JournalCard({ dateKey = todayKey(), title, onSaved }) {
         <span>{title || (isToday ? 'Como foi seu dia?' : `Diário de ${formatKeyBR(dateKey)}`)}</span>
         {entry?.mood && <span className="journal-saved">salvo</span>}
       </div>
+      <DraftNote draft={draft} />
       <div className="mood-row" role="radiogroup" aria-label="Humor do dia">
         {MOODS.map(m => (
           <button key={m.v} role="radio" aria-checked={entry?.mood === m.v} disabled={!loaded || saving}

@@ -1,6 +1,8 @@
 import { PlusIcon } from './ui/Icons';
 import { useEffect, useState, useCallback } from 'react';
 import { useAppData } from '../context/AppDataContext';
+import { DraftNote, useFormError } from './ui/FormHelp';
+import { useDraft } from '../lib/draft';
 import { sb } from '../lib/supabaseClient';
 import { todayKey } from '../lib/helpers';
 import { quitStats, QUIT_LIMITS } from '../lib/quit';
@@ -14,22 +16,28 @@ function QuitForm({ onCancel, onSaved }) {
   const [limit, setLimit] = useState('3');
   const [saving, setSaving] = useState(false);
 
+  const [tried, setTried] = useState(false);
+  const err = useFormError(tried && !name.trim() ? 'Dê um nome para o que você quer largar.' : '', 'name');
+  const draft = useDraft(`${user.id}:largar`, { name: [name, setName], mode: [mode, setMode], limit: [limit, setLimit] }, { needs: ['name'] });
+
   async function save() {
     const n = name.trim();
-    if (!n) { showToast('Dê um nome para o que você quer largar.'); return; }
+    if (!n) { setTried(true); err.focus('name'); return; }
     const lim = mode === 'reduce' ? Math.max(0, parseInt(limit, 10) || 0) : null;
     setSaving(true);
     const { error } = await sb.from('quit_habits').insert({ user_id: user.id, name: n, mode, daily_limit: lim, started_on: todayKey() });
     setSaving(false);
     if (error) { showToast('Não consegui salvar. Tente de novo.', undefined, { urgent: true }); return; }
+    draft.clear();
     onSaved();
   }
 
   return (
     <div className="quit-form">
+      <DraftNote draft={draft} />
       <label className="field">
         <span>Hábito a largar</span>
-        <input type="text" maxLength={QUIT_LIMITS.name} placeholder="Ex.: refrigerante" value={name} onChange={e => setName(e.target.value)} />
+        <input type="text" maxLength={QUIT_LIMITS.name} placeholder="Ex.: refrigerante" {...err.at('name')} value={name} onChange={e => setName(e.target.value)} />
       </label>
       <div className="quit-modes" role="radiogroup" aria-label="Tipo">
         <button type="button" role="radio" aria-checked={mode === 'stop'} className={mode === 'stop' ? 'on' : ''} onClick={() => setMode('stop')}>Parar de vez</button>
@@ -41,8 +49,9 @@ function QuitForm({ onCancel, onSaved }) {
         </label>
       )}
       <div className="quit-note">Serve para costumes do dia a dia. Dependência de álcool, drogas ou jogo precisa de acompanhamento profissional, e o app não substitui isso.</div>
+      {err.hint}
       <div className="btn-row">
-        <button type="button" className="btn ghost" onClick={onCancel}>Cancelar</button>
+        <button type="button" className="btn ghost" onClick={() => { draft.clear(); onCancel(); }}>Cancelar</button>
         <button type="button" className="btn" disabled={saving} onClick={save}>Começar</button>
       </div>
     </div>

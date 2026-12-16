@@ -7,12 +7,14 @@ import { ALL_DAYS, isFlexible, isNumeric, bestStreak, formatAmount, weekStartKey
 import { PlusIcon, CheckIcon, FlameIcon, PencilIcon } from '../ui/Icons';
 import { burstConfetti, playSuccessSound } from '../../lib/effects';
 import { LIMITS, toNum, maxMsg } from '../../lib/validate';
+import { DraftNote, useFormError } from '../ui/FormHelp';
+import { useDraft } from '../../lib/draft';
 import QuitSection from '../QuitSection';
 
 /* ---------- Formulário ---------- */
 
 function HabitForm({ editing, onCancel }) {
-  const { saveHabit, deleteHabit } = useAppData();
+  const { saveHabit, deleteHabit, user } = useAppData();
   const [name, setName] = useState(editing?.name || '');
   const [time, setTime] = useState(editing?.time || '');
   const [category, setCategory] = useState(editing?.category || 'Geral');
@@ -32,15 +34,20 @@ function HabitForm({ editing, onCancel }) {
   const [tried, setTried] = useState(false);
   const t = toNum(target);
   const over = kind === 'amount' && t > LIMITS.habitTarget ? maxMsg('Meta', LIMITS.habitTarget) : '';
-  const missing = !name.trim() ? 'Dê um nome ao hábito.'
-    : kind === 'amount' && !(t > 0) ? 'Informe a meta, ex: 2000.'
-    : freq === 'fixed' && !days.length ? 'Marque pelo menos um dia da semana.'
-    : '';
-  const hint = over || (tried ? missing : '');
+  const [missing, missingField] = !name.trim() ? ['Dê um nome ao hábito.', 'name']
+    : kind === 'amount' && !(t > 0) ? ['Informe a meta, ex: 2000.', 'target']
+    : freq === 'fixed' && !days.length ? ['Marque pelo menos um dia da semana.', 'days']
+    : ['', ''];
+  const badField = over ? 'target' : missingField;
+  const err = useFormError(over || (tried ? missing : ''), badField);
+  const draft = useDraft(`${user.id}:habito:${editing?.id || 'novo'}`, {
+    name: [name, setName], time: [time, setTime], category: [category, setCategory], freq: [freq, setFreq], days: [days, setDays],
+    weekly: [weekly, setWeekly], kind: [kind, setKind], target: [target, setTarget], unit: [unit, setUnit],
+  }, { needs: editing ? undefined : ['name', 'target', 'unit'], stamp: editing ? JSON.stringify([editing.name, editing.time, editing.category, editing.days_of_week, editing.weekly_target, editing.target, editing.unit]) : '' });
 
   async function handleSave() {
     if (lock.current) return;
-    if (over || missing) { setTried(true); return; }
+    if (over || missing) { setTried(true); err.focus(badField); return; }
     lock.current = true;
     setSaving(true);
     try {
@@ -52,14 +59,16 @@ function HabitForm({ editing, onCancel }) {
         unit: kind === 'amount' ? (unit.trim() || null) : null,
       });
     } finally { lock.current = false; setSaving(false); }
+    draft.clear();
     onCancel();
   }
 
   return (
     <div className="add-form open">
+      <DraftNote draft={draft} />
       <label className="field">
         <span>Nome do hábito</span>
-        <input type="text" placeholder="Ex.: Beber água" value={name} onChange={e => setName(e.target.value)} />
+        <input type="text" {...err.at('name')} placeholder="Ex.: Beber água" value={name} onChange={e => setName(e.target.value)} />
       </label>
       <div className="form-label">Horário do lembrete</div>
       <TimeInput value={time} onChange={setTime} label="Horário do lembrete" />
@@ -79,7 +88,7 @@ function HabitForm({ editing, onCancel }) {
         <div className="two">
           <label className="field">
             <span>Meta</span>
-            <input type="number" inputMode="decimal" placeholder="Ex.: 2000" min="0" max={LIMITS.habitTarget} value={target} onChange={e => setTarget(e.target.value)} />
+            <input type="number" inputMode="decimal" {...err.at('target')} placeholder="Ex.: 2000" min="0" max={LIMITS.habitTarget} value={target} onChange={e => setTarget(e.target.value)} />
           </label>
           <label className="field">
             <span>Unidade</span>
@@ -96,7 +105,7 @@ function HabitForm({ editing, onCancel }) {
       {freq === 'fixed' ? (
         <div className="day-picker" role="group" aria-label="Dias da semana">
           {DAY_LETTERS.map((letter, i) => (
-            <button type="button" key={i} className={`day-chip ${days.includes(i) ? 'on' : ''}`} aria-label={DAY_NAMES[i]} aria-pressed={days.includes(i)} title={DAY_NAMES[i]} onClick={() => toggleDay(i)}>{letter}</button>
+            <button type="button" key={i} {...(i === 0 ? err.mark('days') : {})} className={`day-chip ${days.includes(i) ? 'on' : ''}`} aria-label={DAY_NAMES[i]} aria-pressed={days.includes(i)} title={DAY_NAMES[i]} onClick={() => toggleDay(i)}>{letter}</button>
           ))}
         </div>
       ) : (
@@ -111,14 +120,14 @@ function HabitForm({ editing, onCancel }) {
         </>
       )}
 
-      {hint && <div className="form-hint" role="alert">{hint}</div>}
+      {err.hint}
       <div className="btn-row">
-        <button className="btn ghost" onClick={onCancel}>Cancelar</button>
+        <button className="btn ghost" onClick={() => { draft.clear(); onCancel(); }}>Cancelar</button>
         <button className="btn" onClick={handleSave} disabled={saving}>{saving ? 'Salvando…' : 'Salvar'}</button>
       </div>
       {editing && (
         <button type="button" className="link-btn danger-link" onClick={() => {
-          if (confirm(`Apagar o hábito "${editing.name}"? Isso também apaga o histórico dele.`)) { deleteHabit(editing.id); onCancel(); }
+          if (confirm(`Apagar o hábito "${editing.name}"? Isso também apaga o histórico dele.`)) { deleteHabit(editing.id); draft.clear(); onCancel(); }
         }}>Apagar hábito</button>
       )}
     </div>

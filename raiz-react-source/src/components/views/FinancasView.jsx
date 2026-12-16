@@ -9,6 +9,8 @@ import {
 } from '../../lib/finance';
 import { invoicesOf, projection, splitInstallments, shiftDateKey, CARD_LIMITS } from '../../lib/cards';
 import { InlineIcon, CardIcon, PlusIcon, TrashIcon, PencilIcon } from '../ui/Icons';
+import { DraftNote, useFormError } from '../ui/FormHelp';
+import { useDraft } from '../../lib/draft';
 import { LIMITS, toNum, moneyProblem } from '../../lib/validate';
 
 // Valor que se ajusta ao espaço (M3)
@@ -20,7 +22,7 @@ function Money({ v, className = '', compactFrom, noCents }) {
 // ---------- Formulários ----------
 
 function TxForm({ tx, defaultDate, onCancel }) {
-  const { addTx, addTxs, updateTx, cards } = useAppData();
+  const { addTx, addTxs, updateTx, cards, user } = useAppData();
   const [desc, setDesc] = useState(tx?.description || '');
   const [amount, setAmount] = useState(tx ? String(tx.amount) : '');
   const [type, setType] = useState(tx?.type || 'out');
@@ -36,14 +38,21 @@ function TxForm({ tx, defaultDate, onCancel }) {
   const [tried, setTried] = useState(false);
   const amt = toNum(amount);
   const over = amt > LIMITS.money ? moneyProblem(amount) : '';
-  const missing = !desc.trim() ? 'Escreva uma descrição, ex: Mercado.'
-    : moneyProblem(amount) || (n > CARD_LIMITS.maxInstallments ? `No máximo ${CARD_LIMITS.maxInstallments} parcelas.` : '');
-  const hint = over || (tried ? missing : '');
+  const [missing, missingField] = !desc.trim() ? ['Escreva uma descrição, ex: Mercado.', 'desc']
+    : moneyProblem(amount) ? [moneyProblem(amount), 'amount']
+    : n > CARD_LIMITS.maxInstallments ? [`No máximo ${CARD_LIMITS.maxInstallments} parcelas.`, 'inst']
+    : ['', ''];
+  const badField = over ? 'amount' : missingField;
+  const err = useFormError(over || (tried ? missing : ''), badField);
+  const draft = useDraft(`${user.id}:movimentacao:${tx?.id || 'nova'}`, {
+    desc: [desc, setDesc], amount: [amount, setAmount], type: [type, setType], category: [category, setCategory],
+    date: [date, setDate], cardId: [cardId, setCardId], inst: [inst, setInst],
+  }, { needs: tx ? undefined : ['desc', 'amount'], stamp: tx ? JSON.stringify([tx.description, tx.amount, tx.type, tx.category, tx.date_key, tx.card_id]) : '' });
   const cardField = type === 'out' && cardId ? cardId : null;
 
   async function handleSave() {
     if (lock.current) return;
-    if (over || missing) { setTried(true); return; }
+    if (over || missing) { setTried(true); err.focus(badField); return; }
     lock.current = true;
     setSaving(true);
     const total = Math.round(amt * 100) / 100;
@@ -59,19 +68,21 @@ function TxForm({ tx, defaultDate, onCancel }) {
         })));
       } else await addTx(fields);
     } finally { lock.current = false; setSaving(false); }
+    draft.clear();
     onCancel();
   }
 
   return (
     <div className="add-form open">
+      <DraftNote draft={draft} />
       <label className="field">
         <span>Descrição</span>
-        <input type="text" value={desc} onChange={e => setDesc(e.target.value)} />
+        <input type="text" {...err.at('desc')} value={desc} onChange={e => setDesc(e.target.value)} />
       </label>
       <div className="two">
         <label className="field">
           <span>Valor (R$)</span>
-          <input type="number" inputMode="decimal" step="0.01" min="0" max={LIMITS.money} value={amount} onChange={e => setAmount(e.target.value)} />
+          <input type="number" inputMode="decimal" step="0.01" min="0" max={LIMITS.money} {...err.at('amount')} value={amount} onChange={e => setAmount(e.target.value)} />
         </label>
         <label className="field">
           <span>Tipo</span>
@@ -105,16 +116,16 @@ function TxForm({ tx, defaultDate, onCancel }) {
           </label>
           {!tx && <label className="field">
             <span>Parcelas</span>
-            <input type="number" inputMode="numeric" min="1" max={CARD_LIMITS.maxInstallments} step="1" value={inst} onChange={e => setInst(e.target.value)} aria-label="Número de parcelas" />
+            <input type="number" inputMode="numeric" min="1" max={CARD_LIMITS.maxInstallments} step="1" {...err.at('inst')} value={inst} onChange={e => setInst(e.target.value)} aria-label="Número de parcelas" />
           </label>}
         </div>
       )}
       {!tx && type === 'out' && n > 1 && amt > 0 && (
         <div className="form-note">{n}x de {brl(splitInstallments(amt, n)[0])}. O valor acima é o total; as parcelas aparecem como previstas nos meses seguintes{cardId ? ', cada uma na fatura do mês' : ''}.</div>
       )}
-      {hint && <div className="form-hint" role="alert">{hint}</div>}
+      {err.hint}
       <div className="btn-row">
-        <button className="btn ghost" onClick={onCancel}>Cancelar</button>
+        <button className="btn ghost" onClick={() => { draft.clear(); onCancel(); }}>Cancelar</button>
         <button className="btn" onClick={handleSave} disabled={saving}>{saving ? 'Salvando…' : tx ? 'Salvar alterações' : 'Salvar'}</button>
       </div>
     </div>
@@ -122,7 +133,7 @@ function TxForm({ tx, defaultDate, onCancel }) {
 }
 
 function BillForm({ bill, onCancel }) {
-  const { saveFixedBill } = useAppData();
+  const { saveFixedBill, user } = useAppData();
   const [desc, setDesc] = useState(bill?.description || '');
   const [amount, setAmount] = useState(bill ? String(bill.amount) : '');
   const [type, setType] = useState(bill?.type || 'out');
@@ -135,35 +146,43 @@ function BillForm({ bill, onCancel }) {
   const amt = toNum(amount);
   const d = parseInt(day, 10);
   const over = amt > LIMITS.money ? moneyProblem(amount) : '';
-  const missing = !desc.trim() ? 'Dê um nome à conta, ex: Aluguel.'
-    : moneyProblem(amount) || (!(d >= 1 && d <= 31) ? 'Informe o dia do mês, de 1 a 31.' : '');
-  const hint = over || (tried ? missing : '');
+  const [missing, missingField] = !desc.trim() ? ['Dê um nome à conta, ex: Aluguel.', 'desc']
+    : moneyProblem(amount) ? [moneyProblem(amount), 'amount']
+    : !(d >= 1 && d <= 31) ? ['Informe o dia do mês, de 1 a 31.', 'day']
+    : ['', ''];
+  const badField = over ? 'amount' : missingField;
+  const err = useFormError(over || (tried ? missing : ''), badField);
+  const draft = useDraft(`${user.id}:conta-fixa:${bill?.id || 'nova'}`, {
+    desc: [desc, setDesc], amount: [amount, setAmount], type: [type, setType], category: [category, setCategory], day: [day, setDay],
+  }, { needs: bill ? undefined : ['desc', 'amount', 'day'], stamp: bill ? JSON.stringify([bill.description, bill.amount, bill.type, bill.category, bill.day_of_month]) : '' });
 
   async function handleSave() {
     if (lock.current) return;
-    if (over || missing) { setTried(true); return; }
+    if (over || missing) { setTried(true); err.focus(badField); return; }
     lock.current = true;
     setSaving(true);
     try {
       await saveFixedBill(bill?.id, { description: desc.trim(), amount: Math.round(amt * 100) / 100, type, category: category || null, day_of_month: d });
     } finally { lock.current = false; setSaving(false); }
+    draft.clear();
     onCancel();
   }
 
   return (
     <div className="add-form open">
+      <DraftNote draft={draft} />
       <label className="field">
         <span>Nome</span>
-        <input type="text" placeholder="Ex.: Aluguel, Internet, Salário" value={desc} onChange={e => setDesc(e.target.value)} />
+        <input type="text" placeholder="Ex.: Aluguel, Internet, Salário" {...err.at('desc')} value={desc} onChange={e => setDesc(e.target.value)} />
       </label>
       <div className="two">
         <label className="field">
           <span>Valor (R$)</span>
-          <input type="number" inputMode="decimal" step="0.01" min="0" max={LIMITS.money} value={amount} onChange={e => setAmount(e.target.value)} />
+          <input type="number" inputMode="decimal" step="0.01" min="0" max={LIMITS.money} {...err.at('amount')} value={amount} onChange={e => setAmount(e.target.value)} />
         </label>
         <label className="field">
           <span>Dia do mês</span>
-          <input type="number" inputMode="numeric" min="1" max="31" value={day} onChange={e => setDay(e.target.value)} />
+          <input type="number" inputMode="numeric" min="1" max="31" {...err.at('day')} value={day} onChange={e => setDay(e.target.value)} />
         </label>
       </div>
       <div className="two">
@@ -182,9 +201,9 @@ function BillForm({ bill, onCancel }) {
           </select>
         </label>
       </div>
-      {hint && <div className="form-hint" role="alert">{hint}</div>}
+      {err.hint}
       <div className="btn-row">
-        <button className="btn ghost" onClick={onCancel}>Cancelar</button>
+        <button className="btn ghost" onClick={() => { draft.clear(); onCancel(); }}>Cancelar</button>
         <button className="btn" onClick={handleSave} disabled={saving}>{saving ? 'Salvando…' : bill ? 'Salvar alterações' : 'Salvar conta'}</button>
       </div>
     </div>
@@ -439,42 +458,47 @@ const INV_LABEL = { open: 'Aberta', closed: 'Fechada', late: 'Vencida', paid: 'P
 const PAGE_INV = 3;
 
 function CardForm({ card, onCancel }) {
-  const { saveCard } = useAppData();
+  const { saveCard, user } = useAppData();
   const [name, setName] = useState(card?.name || '');
   const [closing, setClosing] = useState(card ? String(card.closing_day) : '');
   const [due, setDue] = useState(card ? String(card.due_day) : '');
   const [saving, setSaving] = useState(false);
   const [tried, setTried] = useState(false);
   const c = parseInt(closing, 10), d = parseInt(due, 10);
-  const missing = !name.trim() ? 'Dê um nome ao cartão, ex: Nubank.'
-    : !(c >= 1 && c <= 31) ? 'Informe o dia do fechamento, de 1 a 31.'
-    : !(d >= 1 && d <= 31) ? 'Informe o dia do vencimento, de 1 a 31.' : '';
+  const [missing, badField] = !name.trim() ? ['Dê um nome ao cartão, ex: Nubank.', 'name']
+    : !(c >= 1 && c <= 31) ? ['Informe o dia do fechamento, de 1 a 31.', 'closing']
+    : !(d >= 1 && d <= 31) ? ['Informe o dia do vencimento, de 1 a 31.', 'due'] : ['', ''];
+  const err = useFormError(tried ? missing : '', badField);
+  const draft = useDraft(`${user.id}:cartao:${card?.id || 'novo'}`, { name: [name, setName], closing: [closing, setClosing], due: [due, setDue] },
+    { needs: card ? undefined : ['name', 'closing', 'due'], stamp: card ? JSON.stringify([card.name, card.closing_day, card.due_day]) : '' });
   async function save() {
-    if (missing) { setTried(true); return; }
+    if (missing) { setTried(true); err.focus(badField); return; }
     setSaving(true);
     try { await saveCard(card?.id, { name: name.trim(), closing_day: c, due_day: d }); } finally { setSaving(false); }
+    draft.clear();
     onCancel();
   }
   return (
     <div className="add-form open">
+      <DraftNote draft={draft} />
       <label className="field">
         <span>Nome do cartão</span>
-        <input type="text" maxLength={CARD_LIMITS.name} placeholder="Ex.: Nubank" value={name} onChange={e => setName(e.target.value)} />
+        <input type="text" maxLength={CARD_LIMITS.name} placeholder="Ex.: Nubank" {...err.at('name')} value={name} onChange={e => setName(e.target.value)} />
       </label>
       <div className="two">
         <label className="field">
           <span>Dia de fechamento</span>
-          <input type="number" inputMode="numeric" min="1" max="31" value={closing} onChange={e => setClosing(e.target.value)} aria-label="Dia do fechamento" />
+          <input type="number" inputMode="numeric" min="1" max="31" {...err.at('closing')} value={closing} onChange={e => setClosing(e.target.value)} aria-label="Dia do fechamento" />
         </label>
         <label className="field">
           <span>Dia de vencimento</span>
-          <input type="number" inputMode="numeric" min="1" max="31" value={due} onChange={e => setDue(e.target.value)} aria-label="Dia do vencimento" />
+          <input type="number" inputMode="numeric" min="1" max="31" {...err.at('due')} value={due} onChange={e => setDue(e.target.value)} aria-label="Dia do vencimento" />
         </label>
       </div>
       <div className="form-note">Compras feitas depois do dia de fechamento entram na fatura do mês seguinte.</div>
-      {tried && missing && <div className="form-hint" role="alert">{missing}</div>}
+      {err.hint}
       <div className="btn-row">
-        <button className="btn ghost" onClick={onCancel}>Cancelar</button>
+        <button className="btn ghost" onClick={() => { draft.clear(); onCancel(); }}>Cancelar</button>
         <button className="btn" onClick={save} disabled={saving}>{saving ? 'Salvando…' : card ? 'Salvar alterações' : 'Salvar cartão'}</button>
       </div>
     </div>

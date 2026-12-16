@@ -10,6 +10,8 @@ import { getTheme, setTheme } from '../../lib/theme';
 import { downloadBackup } from '../../lib/backup';
 import { forgetEmail } from '../../lib/remember';
 import { isOnline } from '../../lib/offline';
+import { DraftNote } from '../ui/FormHelp';
+import { useDraft } from '../../lib/draft';
 import { PencilIcon } from '../ui/Icons';
 import CalendarSettings from '../CalendarSettings';
 import { pushSupport, currentSubscription, enablePush, disablePush, sendTestPush } from '../../lib/push';
@@ -72,11 +74,15 @@ export default function PerfilView({ onNavigate }) {
     })();
   }, [habits, transactions, profile, user]);
 
+  const saved = emptyDraft(profile);
+  const unsaved = useDraft(isEditing ? `${user.id}:perfil` : null, { draft: [draft, setDraft] }, { stamp: JSON.stringify(saved) });
+
   function startEditing() {
     setDraft(emptyDraft(profile));
     setIsEditing(true);
   }
   function cancelEditing() {
+    unsaved.clear();
     setDraft(emptyDraft(profile));
     setIsEditing(false);
   }
@@ -89,6 +95,7 @@ export default function PerfilView({ onNavigate }) {
       goal_date: draft.goalDate || null,
       budget_limit: draft.budgetLimit ? parseFloat(draft.budgetLimit) : null,
     });
+    unsaved.clear();
     setIsEditing(false);
   }
   function setField(key, value) {
@@ -161,6 +168,7 @@ export default function PerfilView({ onNavigate }) {
             </>
           ) : (
             <>
+              <DraftNote draft={unsaved} />
               <div className="profile-field"><label htmlFor="profile-name">Nome</label><input id="profile-name" type="text" value={draft.name} onChange={e => setField('name', e.target.value)} /></div>
               <div className="profile-field"><label htmlFor="profile-goal">Objetivo principal</label><input id="profile-goal" type="text" value={draft.goal} onChange={e => setField('goal', e.target.value)} placeholder="Ex: Saúde, Estudos, Finanças" /></div>
               <div className="profile-field"><label htmlFor="profile-quote">Frase favorita</label><input id="profile-quote" type="text" value={draft.quote} onChange={e => setField('quote', e.target.value)} placeholder="Sua motivação" /></div>
