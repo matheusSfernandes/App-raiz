@@ -55,7 +55,7 @@ function QuickAdd({ destination, onAdd }) {
 }
 
 export default function SemanaPanel({ onNavigate }) {
-  const { user, toggleTask, rescheduleTask, saveTask, refreshTasks } = useAppData();
+  const { user, toggleTask, rescheduleTask, saveTask, refreshTasks, showToast } = useAppData();
   const [start, setStart] = useState(todayKey());
   const days = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(start, i)), [start]);
   const [dated, setDated] = useState([]);
@@ -125,7 +125,7 @@ export default function SemanaPanel({ onNavigate }) {
   async function moveToList(task, key) {
     setSelected(null);
     const fields = { date_key: null, start_time: '', end_time: '', horizon: key };
-    await saveTask(task.id, fields);
+    try { await saveTask(task.id, fields); } catch { showToast('Não consegui salvar. Tente de novo.', undefined, { urgent: true }); return; }
     setDated(list => list.filter(t => t.id !== task.id));
     setUndated(list => [...list.filter(t => t.id !== task.id), { ...task, ...fields }]);
   }
@@ -135,7 +135,7 @@ export default function SemanaPanel({ onNavigate }) {
       user_id: user.id, done: false, title, notes: null, category: 'Geral', priority: 'none', flagged: false,
       start_time: '', end_time: '', ...fields,
     }).select().single();
-    if (!data) return;
+    if (!data) { showToast(`Não consegui salvar “${title}”. Tente de novo.`, undefined, { urgent: true }); return; }
     if (data.date_key) {
       setDated(list => [...list, data]);
       if (data.date_key === todayKey()) await refreshTasks();

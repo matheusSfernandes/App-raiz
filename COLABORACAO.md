@@ -81,6 +81,7 @@ Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABOR
 ## Em andamento
 | Quem | Ramo | Arquivos | Desde |
 |---|---|---|---|
+| Claude | `claude/erro-ao-salvar` (aguardando aprovação) | `AppDataContext.jsx`, formulários das telas, `lib/must.js` | 16/12 |
 
 ## Diário
 Formato: `### DD/MM · Quem · ramo`, 2 a 3 linhas.

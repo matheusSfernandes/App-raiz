@@ -7,7 +7,7 @@ import { CheckIcon } from './ui/Icons';
 // aparece no Início de uma conta nova até a pessoa concluir os passos ou tocar em "Pular guia".
 // A escolha fica no perfil (onboarding_done), então não volta em outro aparelho.
 export default function WelcomeGuide({ onNavigate }) {
-  const { user, profile, habits, tasks, transactions, saveProfile } = useAppData();
+  const { user, profile, habits, tasks, transactions, saveProfile, showToast } = useAppData();
   const [hasTask, setHasTask] = useState(tasks.length > 0);
   const [name, setName] = useState('');
   const [savingName, setSavingName] = useState(false);
@@ -38,7 +38,7 @@ export default function WelcomeGuide({ onNavigate }) {
     const v = name.trim();
     if (!v || savingName) return;
     setSavingName(true);
-    await saveProfile({ name: v.slice(0, 60) });
+    try { await saveProfile({ name: v.slice(0, 60) }); } catch { showToast('Não consegui salvar. Tente de novo.', undefined, { urgent: true }); }
     setSavingName(false);
   }
 

@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import TimeInput from '../ui/TimeInput';
 import { useAppData } from '../../context/AppDataContext';
+import { SAVE_FAILED } from '../../lib/must';
 import { sb } from '../../lib/supabaseClient';
 import { CATEGORIES, DAY_LETTERS, DAY_NAMES, todayKey, dateToKey } from '../../lib/helpers';
 import { ALL_DAYS, isFlexible, isNumeric, bestStreak, formatAmount, weekStartKey, createdKey } from '../../lib/habits';
@@ -14,7 +15,7 @@ import QuitSection from '../QuitSection';
 /* ---------- Formulário ---------- */
 
 function HabitForm({ editing, onCancel }) {
-  const { saveHabit, deleteHabit, user } = useAppData();
+  const { saveHabit, deleteHabit, user, showToast } = useAppData();
   const [name, setName] = useState(editing?.name || '');
   const [time, setTime] = useState(editing?.time || '');
   const [category, setCategory] = useState(editing?.category || 'Geral');
@@ -58,7 +59,7 @@ function HabitForm({ editing, onCancel }) {
         target: kind === 'amount' ? t : null,
         unit: kind === 'amount' ? (unit.trim() || null) : null,
       });
-    } finally { lock.current = false; setSaving(false); }
+    } catch { showToast(SAVE_FAILED, undefined, { urgent: true }); return; } finally { lock.current = false; setSaving(false); }
     draft.clear();
     onCancel();
   }
