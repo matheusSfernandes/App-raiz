@@ -109,13 +109,14 @@ export default function SemanaPanel({ onNavigate }) {
   async function handleToggle(task, evt) {
     const rect = evt.currentTarget.getBoundingClientRect();
     const willBeDone = await toggleTask(task);
+    if (willBeDone === null) return;
     if (willBeDone) { burstConfetti(rect.x, rect.y); playSuccessSound(); }
     setDated(list => list.map(t => (t.id === task.id ? { ...t, done: willBeDone } : t)));
   }
 
   async function moveToDay(task, day) {
     setSelected(null);
-    await rescheduleTask(task.id, day);
+    if (await rescheduleTask(task.id, day) === null) return;
     const moved = { ...task, date_key: day };
     setUndated(list => list.filter(t => t.id !== task.id));
     setDated(list => (days.includes(day)

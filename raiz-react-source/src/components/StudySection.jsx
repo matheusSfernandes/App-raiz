@@ -5,6 +5,7 @@ import { useAppData } from '../context/AppDataContext';
 import { DraftNote, useFormError } from './ui/FormHelp';
 import { useDraft } from '../lib/draft';
 import { sb } from '../lib/supabaseClient';
+import { must, DELETE_FAILED } from '../lib/must';
 import { todayKey, formatKeyBR } from '../lib/helpers';
 import { InlineIcon, FlameIcon, PlusIcon, TrashIcon, PencilIcon } from './ui/Icons';
 import TimeInput from './ui/TimeInput';
@@ -82,7 +83,7 @@ function ReviewItem({ r, sessionById, onDone }) {
 }
 
 function ReviewsCard({ reviews, sessions, reload }) {
-  const { refreshTasks, showToast } = useAppData();
+  const { refreshTasks, showToast, attempt } = useAppData();
   const today = todayKey();
   const [shown, setShown] = useState(5);
   const sessionById = useMemo(() => Object.fromEntries((sessions || []).map(s => [s.id, s])), [sessions]);
@@ -91,7 +92,7 @@ function ReviewsCard({ reviews, sessions, reload }) {
   const late = open.filter(r => r.date_key < today).sort((a, b) => a.date_key.localeCompare(b.date_key));
   const next = open.filter(r => r.date_key > today)[0];
   async function done(r) {
-    await sb.from('tasks').update({ done: true }).eq('id', r.id);
+    if (await attempt(() => must(sb.from('tasks').update({ done: true }).eq('id', r.id))) === null) return;
     showToast('Revisão feita.');
     await reload();
     refreshTasks();
@@ -262,19 +263,19 @@ function PlanForm({ subjects, reload }) {
 }
 
 function PlansCard({ plans, reload }) {
-  const { user, showToast, refreshTasks } = useAppData();
+  const { user, showToast, refreshTasks, attempt } = useAppData();
   const [shown, setShown] = useState(5);
   const open = plans.filter(p => !p.done).sort((a, b) => a.date_key.localeCompare(b.date_key) || (a.start_time || '').localeCompare(b.start_time || ''));
   if (!open.length) return null;
   async function done(p) {
-    await sb.from('tasks').update({ done: true }).eq('id', p.id);
+    if (await attempt(() => must(sb.from('tasks').update({ done: true }).eq('id', p.id))) === null) return;
     try { await registerStudyPlan(user.id, p); showToast('Estudo registrado. Criei as revisões de 1, 7 e 30 dias.'); } catch { showToast('Marquei como feito, mas não consegui registrar o estudo.'); }
     await reload();
     refreshTasks();
   }
   async function remove(p) {
     if (!confirm('Apagar este estudo agendado?')) return;
-    await sb.from('tasks').delete().eq('id', p.id);
+    if (await attempt(() => must(sb.from('tasks').delete().eq('id', p.id)), DELETE_FAILED) === null) return;
     await reload();
     refreshTasks();
   }
@@ -400,13 +401,13 @@ function WeeksChart({ subjects, sessions }) {
 
 export function StudySubjects({ data }) {
   const { subjects, sessions, reload } = data;
-  const { showToast } = useAppData();
+  const { showToast, attempt } = useAppData();
   const [editing, setEditing] = useState(null);
   if (!sessions) return <div className="loading-state" style={{ padding: 30 }}><div className="spinner" /></div>;
   const today = todayKey();
   async function remove(s) {
     if (!confirm(`Apagar a matéria "${s.name}"? As sessões já registradas continuam no histórico.`)) return;
-    await sb.from('study_subjects').delete().eq('id', s.id);
+    if (await attempt(() => must(sb.from('study_subjects').delete().eq('id', s.id)), DELETE_FAILED) === null) return;
     showToast('Matéria apagada.');
     reload();
   }
@@ -449,7 +450,7 @@ export function StudySubjects({ data }) {
 
 export function StudyHistory({ data }) {
   const { subjects, sessions, reviews, reload } = data;
-  const { refreshTasks } = useAppData();
+  const { refreshTasks, attempt } = useAppData();
   const [filter, setFilter] = useState('all');
   const [shown, setShown] = useState(PAGE);
   if (!sessions) return <div className="loading-state" style={{ padding: 30 }}><div className="spinner" /></div>;
@@ -457,8 +458,11 @@ export function StudyHistory({ data }) {
   const total = list.reduce((a, s) => a + s.minutes, 0);
   async function remove(s) {
     if (!confirm('Apagar esta sessão e as revisões que ainda não foram feitas?')) return;
-    await sb.from('tasks').delete().eq('user_id', s.user_id).eq('done', false).like('notes', `study:${s.id}:%`);
-    await sb.from('study_sessions').delete().eq('id', s.id);
+    const removed = await attempt(async () => {
+      await must(sb.from('tasks').delete().eq('user_id', s.user_id).eq('done', false).like('notes', `study:${s.id}:%`));
+      await must(sb.from('study_sessions').delete().eq('id', s.id));
+    }, DELETE_FAILED);
+    if (removed === null) return;
     await reload();
     refreshTasks();
   }

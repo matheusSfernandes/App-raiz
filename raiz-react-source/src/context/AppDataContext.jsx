@@ -2,7 +2,7 @@ import { InlineIcon, FreezeIcon } from '../components/ui/Icons';
 import { registerStudyPlan } from '../lib/study';
 import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { sb } from '../lib/supabaseClient';
-import { must } from '../lib/must';
+import { must, ACTION_FAILED, DELETE_FAILED, MOVE_FAILED } from '../lib/must';
 import { isOnline } from '../lib/offline';
 import { todayKey, previousScheduledDate } from '../lib/helpers';
 import { materializeRecurring } from '../lib/recurring';
@@ -12,10 +12,12 @@ const AppDataContext = createContext(null);
 
 // Recalcula sequência e último dia feito a partir do registro de hábitos
 // (dias protegidos por congelamento contam como feitos)
-async function recomputeHabitRow(habit, freezeLog) {
+async function recomputeHabitRow(habit, freezeLog, strict = false) {
   // Sem internet o registro guardado pode estar incompleto: recalcula depois de sincronizar
   if (!isOnline()) return habit;
-  const { data: logs } = await sb.from('habit_logs').select('date_key').eq('habit_id', habit.id).order('date_key', { ascending: false }).limit(1000);
+  const { data: logs, error } = await sb.from('habit_logs').select('date_key').eq('habit_id', habit.id).order('date_key', { ascending: false }).limit(1000);
+  // sem o registro não dá para calcular: nunca zerar a sequência por causa de uma leitura que falhou
+  if (error) { if (strict) throw error; return habit; }
   const ok = new Set((logs || []).map(l => l.date_key));
   (freezeLog || []).forEach(entry => {
     const [date, hid] = String(entry).split('|');
@@ -25,7 +27,8 @@ async function recomputeHabitRow(habit, freezeLog) {
   const streak = currentStreak(habit, ok);
   const lastDone = [...ok].filter(k => k <= today).sort().pop() || null;
   if (streak !== habit.streak || lastDone !== habit.last_done) {
-    await sb.from('habits').update({ streak, last_done: lastDone }).eq('id', habit.id);
+    const { error: e2 } = await sb.from('habits').update({ streak, last_done: lastDone }).eq('id', habit.id);
+    if (e2 && strict) throw e2;
   }
   // aproveita a mesma leitura para a contagem da semana (sem nova consulta)
   const weekStart = weekStartKey(today);
@@ -54,6 +57,11 @@ export function AppDataProvider({ user, children }) {
     setToasts(t => [...t, { id, msg, urgent }]);
     setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), ms);
   }, []);
+
+  // Ação de um toque: avisa se não salvar e devolve null (senão, o retorno da ação, ou true)
+  const attempt = useCallback(async (action, msg = ACTION_FAILED) => {
+    try { return (await action()) ?? true; } catch { showToast(msg, undefined, { urgent: true }); return null; }
+  }, [showToast]);
 
   const checkStreakBreaks = useCallback(async (habitsList, currentProfile) => {
     let freezeLog = currentProfile.freeze_log || [];
@@ -211,14 +219,14 @@ export function AppDataProvider({ user, children }) {
     }
     await after(refreshHabits);
   };
-  const recomputeHabit = (habit) => recomputeHabitRow(habit, profile.freeze_log);
-  const setHabitDone = async (id, dateKey, done) => {
+  const recomputeHabit = (habit) => recomputeHabitRow(habit, profile.freeze_log, true);
+  const markHabit = async (id, dateKey, done) => {
     const h = habits.find(x => x.id === id);
     if (!h) return false;
     if (done) {
-      await sb.from('habit_logs').upsert({ user_id: user.id, habit_id: id, date_key: dateKey }, { onConflict: 'habit_id,date_key' });
+      await must(sb.from('habit_logs').upsert({ user_id: user.id, habit_id: id, date_key: dateKey }, { onConflict: 'habit_id,date_key' }));
     } else {
-      await sb.from('habit_logs').delete().eq('habit_id', id).eq('date_key', dateKey);
+      await must(sb.from('habit_logs').delete().eq('habit_id', id).eq('date_key', dateKey));
     }
     if (isOnline()) {
       // a releitura do registro deste hábito já traz sequência, último dia e semana
@@ -230,30 +238,33 @@ export function AppDataProvider({ user, children }) {
     }
     return done;
   };
+  const setHabitDone = (id, dateKey, done) => attempt(() => markHabit(id, dateKey, done));
   // Soma (ou tira) quantidade no progresso do dia; conclui ao bater a meta
-  const addHabitProgress = async (id, amount, dateKey = todayKey()) => {
+  const addHabitProgress = (id, amount, dateKey = todayKey()) => attempt(async () => {
     const h = habits.find(x => x.id === id);
     if (!h || !isNumeric(h)) return false;
-    const { data: row } = await sb.from('habit_progress').select('value').eq('habit_id', id).eq('date_key', dateKey).maybeSingle();
+    const { data: row } = await must(sb.from('habit_progress').select('value').eq('habit_id', id).eq('date_key', dateKey).maybeSingle());
     const before = Number(row?.value || 0);
     const value = Math.min(1000000, Math.max(0, before + Number(amount)));
-    await sb.from('habit_progress').upsert({ user_id: user.id, habit_id: id, date_key: dateKey, value, updated_at: new Date().toISOString() }, { onConflict: 'habit_id,date_key' });
+    await must(sb.from('habit_progress').upsert({ user_id: user.id, habit_id: id, date_key: dateKey, value, updated_at: new Date().toISOString() }, { onConflict: 'habit_id,date_key' }));
     if (dateKey === todayKey()) setHabits(list => list.map(x => (x.id === id ? { ...x, progress_today: value } : x)));
     const target = Number(h.target);
-    const wasDone = before >= target, isDone = value >= target;
-    if (wasDone !== isDone) { await setHabitDone(id, dateKey, isDone); return isDone && !wasDone; }
+    const isDone = value >= target;
+    // se a meta já tinha sido batida mas a conclusão de hoje não salvou, tenta concluir de novo
+    const wasDone = before >= target && !(isDone && dateKey === todayKey() && h.last_done !== dateKey);
+    if (wasDone !== isDone) { await markHabit(id, dateKey, isDone); return isDone && !wasDone; }
     await after();
     return false;
-  };
+  });
   const toggleHabit = async (id) => {
     const h = habits.find(x => x.id === id);
     return setHabitDone(id, todayKey(), h.last_done !== todayKey());
   };
-  const deleteHabit = async (id) => {
-    await sb.from('habits').delete().eq('id', id);
+  const deleteHabit = (id) => attempt(async () => {
+    await must(sb.from('habits').delete().eq('id', id));
     setHabits(list => list.filter(x => x.id !== id));
     await after();
-  };
+  }, DELETE_FAILED);
 
   // ---- Tasks ----
   const saveTask = async (editId, fields) => {
@@ -264,9 +275,9 @@ export function AppDataProvider({ user, children }) {
     }
     await after(refreshTasks);
   };
-  const toggleTask = async (task) => {
+  const toggleTask = (task) => attempt(async () => {
     const willBeDone = !task.done;
-    await sb.from('tasks').update({ done: willBeDone }).eq('id', task.id);
+    await must(sb.from('tasks').update({ done: willBeDone }).eq('id', task.id));
     setTasks(list => list.map(t => (t.id === task.id ? { ...t, done: willBeDone } : t)));
     if (willBeDone && /^plan:/.test(task.notes || '')) {
       try {
@@ -275,18 +286,18 @@ export function AppDataProvider({ user, children }) {
     }
     await after();
     return willBeDone;
-  };
-  const deleteTask = async (id) => {
-    await sb.from('tasks').delete().eq('id', id);
+  });
+  const deleteTask = (id) => attempt(async () => {
+    await must(sb.from('tasks').delete().eq('id', id));
     setTasks(list => list.filter(t => t.id !== id));
     setSubtasksByTask(m => { const n = { ...m }; delete n[id]; return n; });
     await after();
-  };
-  const rescheduleTask = async (id, newDateKey) => {
-    await sb.from('tasks').update({ date_key: newDateKey }).eq('id', id);
+  }, DELETE_FAILED);
+  const rescheduleTask = (id, newDateKey) => attempt(async () => {
+    await must(sb.from('tasks').update({ date_key: newDateKey }).eq('id', id));
     if (newDateKey === todayKey()) await after(refreshTasks); // entrou na lista de hoje
     else { setTasks(list => list.filter(t => t.id !== id)); await after(); }
-  };
+  }, MOVE_FAILED);
 
   // ---- Subtasks ----
   const patchSub = (id, fn) => setSubtasksByTask(m => {
@@ -294,26 +305,26 @@ export function AppDataProvider({ user, children }) {
     for (const [k, arr] of Object.entries(m)) n[k] = fn(arr);
     return n;
   });
-  const addSubtask = async (taskId, title) => {
-    await sb.from('subtasks').insert({ user_id: user.id, task_id: taskId, title, done: false });
+  const addSubtask = (taskId, title) => attempt(async () => {
+    await must(sb.from('subtasks').insert({ user_id: user.id, task_id: taskId, title, done: false }));
     await after(refreshTasks);
-  };
-  const toggleSubtask = async (id) => {
+  });
+  const toggleSubtask = (id) => attempt(async () => {
     let found = null;
     for (const arr of Object.values(subtasksByTask)) {
       const s = arr.find(x => x.id === id);
       if (s) { found = s; break; }
     }
     if (!found) return;
-    await sb.from('subtasks').update({ done: !found.done }).eq('id', id);
+    await must(sb.from('subtasks').update({ done: !found.done }).eq('id', id));
     patchSub(id, arr => arr.map(s => (s.id === id ? { ...s, done: !found.done } : s)));
     await after();
-  };
-  const deleteSubtask = async (id) => {
-    await sb.from('subtasks').delete().eq('id', id);
+  });
+  const deleteSubtask = (id) => attempt(async () => {
+    await must(sb.from('subtasks').delete().eq('id', id));
     patchSub(id, arr => arr.filter(s => s.id !== id));
     await after();
-  };
+  }, DELETE_FAILED);
 
   // ---- Transactions ----
   const addTx = async (fields) => {
@@ -325,11 +336,11 @@ export function AppDataProvider({ user, children }) {
     if ('date_key' in fields) await after(refreshTx); // muda a ordem da lista
     else { setTransactions(list => list.map(t => (t.id === id ? { ...t, ...fields } : t))); await after(); }
   };
-  const deleteTx = async (id) => {
-    await sb.from('transactions').delete().eq('id', id);
+  const deleteTx = (id, msg = DELETE_FAILED) => attempt(async () => {
+    await must(sb.from('transactions').delete().eq('id', id));
     setTransactions(list => list.filter(t => t.id !== id));
     await after();
-  };
+  }, msg);
 
   // Várias movimentações de uma vez (parcelas)
   const addTxs = async (rows) => {
@@ -345,24 +356,24 @@ export function AppDataProvider({ user, children }) {
     await after(refreshCards);
   };
   // Cartão com compras é arquivado (as faturas continuam); sem compras é apagado
-  const removeCard = async (card) => {
+  const removeCard = (card) => attempt(async () => {
     const used = transactions.some(t => t.card_id === card.id || t.pays_card === card.id);
-    if (used) await sb.from('credit_cards').update({ active: false }).eq('id', card.id);
-    else await sb.from('credit_cards').delete().eq('id', card.id);
+    if (used) await must(sb.from('credit_cards').update({ active: false }).eq('id', card.id));
+    else await must(sb.from('credit_cards').delete().eq('id', card.id));
     await after(refreshCards);
     return used ? 'archived' : 'deleted';
-  };
+  }, 'Não consegui remover o cartão. Tente de novo.');
   // Paga uma fatura: vira uma saída no caixa ligada à fatura
-  const payInvoice = async (card, inv, amount, dateKey) => {
-    const { data: already } = await sb.from('transactions').select('id').eq('pays_card', card.id).eq('pays_invoice', inv).limit(1);
+  const payInvoice = (card, inv, amount, dateKey) => attempt(async () => {
+    const { data: already } = await must(sb.from('transactions').select('id').eq('pays_card', card.id).eq('pays_invoice', inv).limit(1));
     if (!already?.length) {
-      await sb.from('transactions').insert({
+      await must(sb.from('transactions').insert({
         user_id: user.id, description: `Fatura ${card.name}`, amount, type: 'out', category: 'Fatura do cartão',
         date_key: dateKey, pays_card: card.id, pays_invoice: inv,
-      });
+      }));
     }
     await after(refreshTx);
-  };
+  });
 
   // ---- Contas fixas ----
   const saveFixedBill = async (editId, fields) => {
@@ -373,25 +384,25 @@ export function AppDataProvider({ user, children }) {
     }
     await after(refreshBills);
   };
-  const deleteFixedBill = async (id) => {
-    await sb.from('fixed_bills').delete().eq('id', id);
+  const deleteFixedBill = (id) => attempt(async () => {
+    await must(sb.from('fixed_bills').delete().eq('id', id));
     setFixedBills(list => list.filter(b => b.id !== id));
     // no banco as movimentações dela perdem o vínculo (on delete set null)
     setTransactions(list => list.map(t => (t.fixed_id === id ? { ...t, fixed_id: null } : t)));
     await after();
-  };
+  }, DELETE_FAILED);
   // Marca como paga no mês: cria a movimentação ligada à conta
-  const payFixedBill = async (bill, dateKey) => {
-    const { data: already } = await sb.from('transactions').select('id').eq('fixed_id', bill.id)
-      .gte('date_key', dateKey.slice(0, 7) + '-01').lte('date_key', dateKey.slice(0, 7) + '-31').limit(1);
+  const payFixedBill = (bill, dateKey) => attempt(async () => {
+    const { data: already } = await must(sb.from('transactions').select('id').eq('fixed_id', bill.id)
+      .gte('date_key', dateKey.slice(0, 7) + '-01').lte('date_key', dateKey.slice(0, 7) + '-31').limit(1));
     if (!already?.length) {
-      await sb.from('transactions').insert({
+      await must(sb.from('transactions').insert({
         user_id: user.id, fixed_id: bill.id, description: bill.description, amount: bill.amount,
         type: bill.type, category: bill.category, date_key: dateKey,
-      });
+      }));
       await after(refreshTx);
     } else await after();
-  };
+  });
 
   // ---- Profile ----
   const saveProfile = async (fields) => {
@@ -401,7 +412,7 @@ export function AppDataProvider({ user, children }) {
 
   const value = {
     user, profile, habits, tasks, transactions, subtasksByTask, loading,
-    toasts, showToast, refreshAll, refreshTasks,
+    toasts, showToast, attempt, refreshAll, refreshTasks,
     saveHabit, toggleHabit, setHabitDone, addHabitProgress, deleteHabit,
     saveTask, toggleTask, deleteTask, rescheduleTask,
     addSubtask, toggleSubtask, deleteSubtask,

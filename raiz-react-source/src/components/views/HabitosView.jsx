@@ -127,8 +127,8 @@ function HabitForm({ editing, onCancel }) {
         <button className="btn" onClick={handleSave} disabled={saving}>{saving ? 'Salvando…' : 'Salvar'}</button>
       </div>
       {editing && (
-        <button type="button" className="link-btn danger-link" onClick={() => {
-          if (confirm(`Apagar o hábito "${editing.name}"? Isso também apaga o histórico dele.`)) { deleteHabit(editing.id); draft.clear(); onCancel(); }
+        <button type="button" className="link-btn danger-link" onClick={async () => {
+          if (confirm(`Apagar o hábito "${editing.name}"? Isso também apaga o histórico dele.`) && await deleteHabit(editing.id) !== null) { draft.clear(); onCancel(); }
         }}>Apagar hábito</button>
       )}
     </div>
@@ -166,7 +166,7 @@ function ProgressPanel({ habit, onClose }) {
     const rect = evt?.currentTarget?.getBoundingClientRect();
     const reached = await addHabitProgress(habit.id, amount);
     if (reached && rect) { burstConfetti(rect.x, rect.y); playSuccessSound(); }
-    setCustom('');
+    if (reached !== null) setCustom('');
     setBusy(false);
   }
 

@@ -81,6 +81,7 @@ Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABOR
 ## Em andamento
 | Quem | Ramo | Arquivos | Desde |
 |---|---|---|---|
+| Claude | `claude/erro-ao-marcar` (pronto, em prévia, aguarda aprovação de Matheus) | `AppDataContext.jsx`, `lib/must.js`, `QuitSection`, `StudySection`, `WeeklyReview` e as telas Rotina, Semana, Hábitos, Finanças, Metas e Treino: aviso quando marcar, apagar ou mudar a data não salva | 16/12 |
 
 ## Diário
 Formato: `### DD/MM · Quem · ramo`, 2 a 3 linhas.

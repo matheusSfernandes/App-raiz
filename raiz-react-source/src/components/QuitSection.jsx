@@ -4,6 +4,7 @@ import { useAppData } from '../context/AppDataContext';
 import { DraftNote, useFormError } from './ui/FormHelp';
 import { useDraft } from '../lib/draft';
 import { sb } from '../lib/supabaseClient';
+import { must, DELETE_FAILED } from '../lib/must';
 import { todayKey } from '../lib/helpers';
 import { quitStats, QUIT_LIMITS } from '../lib/quit';
 
@@ -74,7 +75,7 @@ function QuitCard({ habit, events, reload }) {
 
   const registerSlip = () => run(async () => {
     const today = todayKey();
-    await sb.from('quit_habits').update({ best_days: Math.max(habit.best_days || 0, s.current) }).eq('id', habit.id);
+    await must(sb.from('quit_habits').update({ best_days: Math.max(habit.best_days || 0, s.current) }).eq('id', habit.id));
     const { error } = await sb.from('quit_events').insert({ user_id: user.id, quit_id: habit.id, date_key: today, kind: 'slip', trigger_note: note.trim() || null });
     if (error) throw error;
     setSlipOpen(false); setNote('');
@@ -87,9 +88,9 @@ function QuitCard({ habit, events, reload }) {
   const undoUse = () => run(async () => {
     const mine = events.filter(e => e.quit_id === habit.id && e.kind === 'use' && e.date_key === todayKey())
       .sort((a, b) => (a.created_at < b.created_at ? 1 : -1))[0];
-    if (mine) await sb.from('quit_events').delete().eq('id', mine.id);
+    if (mine) await must(sb.from('quit_events').delete().eq('id', mine.id));
   });
-  const remove = () => run(async () => { await sb.from('quit_habits').delete().eq('id', habit.id); });
+  const remove = () => run(async () => { await must(sb.from('quit_habits').delete().eq('id', habit.id)); }, DELETE_FAILED);
 
   const reduce = s.mode === 'reduce';
   const over = reduce && s.usesToday > s.limit;

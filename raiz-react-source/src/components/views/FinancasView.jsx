@@ -2,7 +2,7 @@ import DateInput from '../ui/DateInput';
 import { PanelTabs } from '../TabBar';
 import { useState, useMemo, useRef } from 'react';
 import { useAppData } from '../../context/AppDataContext';
-import { SAVE_FAILED } from '../../lib/must';
+import { SAVE_FAILED, ACTION_FAILED } from '../../lib/must';
 import { todayKey, formatKeyBR } from '../../lib/helpers';
 import {
   brl, brlShort, moneyFit, catsFor, catOf, NO_CAT, currentMonth, shiftMonth, monthLabel, monthShort,
@@ -337,7 +337,7 @@ function BillRow({ bill, month, onEdit }) {
 
   async function toggle() {
     setBusy(true);
-    if (bill.paidTx) await deleteTx(bill.paidTx.id);
+    if (bill.paidTx) await deleteTx(bill.paidTx.id, ACTION_FAILED);
     else await payFixedBill(bill, month === currentMonth() ? todayKey() : bill.due);
     setBusy(false);
   }
@@ -515,12 +515,14 @@ function InvoiceRow({ card, invoice }) {
   async function pay() {
     if (!confirm(`Pagar a fatura de ${brl(i.total)} do cartão ${card.name}? O valor sai do saldo hoje.`)) return;
     setBusy(true);
-    try { await payInvoice(card, i.inv, Math.round(i.total * 100) / 100, todayKey()); showToast('Fatura marcada como paga.'); } finally { setBusy(false); }
+    if (await payInvoice(card, i.inv, Math.round(i.total * 100) / 100, todayKey()) !== null) showToast('Fatura marcada como paga.');
+    setBusy(false);
   }
   async function undo() {
     if (!confirm('Desfazer o pagamento dessa fatura? O valor volta para o saldo.')) return;
     setBusy(true);
-    try { await deleteTx(i.paidTx.id); } finally { setBusy(false); }
+    await deleteTx(i.paidTx.id, ACTION_FAILED);
+    setBusy(false);
   }
   return (
     <div className={`inv-row ${i.status}`}>
@@ -559,6 +561,7 @@ function CardBlock({ card, onEdit }) {
     const used = transactions.some(t => t.card_id === card.id || t.pays_card === card.id);
     if (!confirm(used ? `O cartão ${card.name} tem compras. Ele será arquivado (some da lista e das opções), e as faturas continuam no histórico.` : `Apagar o cartão ${card.name}?`)) return;
     const r = await removeCard(card);
+    if (r === null) return;
     showToast(r === 'archived' ? 'Cartão arquivado.' : 'Cartão apagado.');
   }
   return (
