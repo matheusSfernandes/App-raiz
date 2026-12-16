@@ -61,6 +61,7 @@ Substitui as regras anteriores da faixa superior até 899 px.
 - **Início.** `LogoMark` de 26 px com “Raiz” ao lado, centralizados e fixos na altura do menu. Aqui a marca continua “Raiz”, por decisão de Matheus. Data, saudação e frase ficam no corpo.
 - **Outras telas.** O título (22 px) fica no corpo, ao lado do menu, e rola com o conteúdo. Só o botão redondo do menu permanece fixo.
 - **Rolagem.** A faixa é transparente. Ao rolar, o conteúdo se desfaz num desfoque gradual de 14 px sob o topo, sem linha divisória. A faixa não captura toques.
+- **iOS 26.** Mantenha `.top-edge`, faixa fixa e opaca de 12 px em `--bg` no topo. Sem ela, o sistema borra a logo e o menu no app instalado. Nada fixo pode cobrir os primeiros 4 px.
 
 ## Barra inferior
 

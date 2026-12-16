@@ -2091,15 +2091,24 @@ html[data-input="touch"] .cal-day:focus-visible { outline: none; }
   .top { padding-top: calc(var(--mobile-bar) + 4px); padding-bottom: 0; }
   /* Topo fixo e transparente: só o menu e, no Início, a marca ao centro. Ao rolar, o conteúdo passa
      por baixo e se desfaz num desfoque gradual. A faixa não recebe toque; só o botão recebe. */
-  .top-row { background: none; pointer-events: none; justify-content: flex-start; }
+  .top-row {
+    top: calc(env(safe-area-inset-top, 0px) + 6px); height: 44px; padding-top: 0;
+    background: none; pointer-events: none; justify-content: flex-start;
+  }
   .top-row > .hamburger-btn { position: relative; pointer-events: auto; }
-  .top-row::before {
-    content: ""; position: absolute; inset: 0 0 -20px; opacity: 0; transition: opacity .2s ease;
-    background: linear-gradient(color-mix(in srgb, var(--bg) 88%, transparent) 35%, transparent);
+  /* iOS 26: no app instalado, o sistema borra o topo por cima de tudo, inclusive da logo. Ele só desliga isso
+     quando encontra, 4 px abaixo do topo e no centro, um elemento fixo, opaco, sem desfoque e da largura da tela.
+     É o papel de .top-edge. Não remover, não deixar translúcido e não pôr nada fixo sobre esses 4 px
+     (por isso .top-row começa em 6 px e o desfoque do app fica num elemento separado). */
+  .top-edge { position: fixed; inset: 0 0 auto; height: 12px; z-index: 1499; background-color: var(--bg); pointer-events: none; }
+  .top-blur {
+    position: fixed; inset: 0 0 auto; height: calc(var(--mobile-bar) + 20px); z-index: 1498; pointer-events: none;
+    opacity: 0; transition: opacity .2s ease;
+    background: linear-gradient(var(--bg) 12px, color-mix(in srgb, var(--bg) 85%, transparent) 40%, transparent);
     -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
     -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent);
   }
-  .top-row.scrolled::before { opacity: 1; }
+  .top-blur.on { opacity: 1; }
   .hamburger-btn {
     flex: none; margin-left: -2px; border: 2px solid transparent; border-radius: 50%;
     background: var(--surface-2) padding-box; box-shadow: none;
@@ -2108,7 +2117,7 @@ html[data-input="touch"] .cal-day:focus-visible { outline: none; }
   .hamburger-btn svg { width: 20px; height: 20px; }
   /* Marca do Início: logo e "Raiz" lado a lado, no centro da tela e na altura do menu. */
   .top-brand {
-    position: absolute; left: 50%; top: env(safe-area-inset-top, 0px); bottom: 0; transform: translateX(-50%);
+    position: absolute; left: 50%; top: 0; bottom: 0; transform: translateX(-50%);
     display: flex; align-items: center; gap: 9px; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap;
   }
   .top .greeting { font-size: 24px; }
@@ -2132,3 +2141,4 @@ html[data-input="touch"] .cal-day:focus-visible { outline: none; }
   .tabbar { padding-block: 0 max(4px, calc(env(safe-area-inset-bottom, 0px) - 8px)); }
 }
 @media (max-width: 360px) { .content, .top { padding-inline: 16px; --menu-inset: 16px; } }
+@media (min-width: 900px) { .top-blur, .top-edge { display: none; } }
