@@ -1,6 +1,7 @@
 import { PanelTabs, moveSelection } from '../TabBar';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useAppData } from '../../context/AppDataContext';
+import { must, SAVE_FAILED } from '../../lib/must';
 import { sb } from '../../lib/supabaseClient';
 import { todayKey, formatKeyBR, dateToKey } from '../../lib/helpers';
 import { DumbbellIcon, InlineIcon, NavIcon, PlusIcon, CheckIcon, TrashIcon, PencilIcon } from '../ui/Icons';
@@ -78,7 +79,8 @@ function RestSelect({ value, onChange, label = 'Descanso' }) {
 const newRow = (name, group = null, custom = false) => ({ key: Math.random().toString(36).slice(2), name, group, custom, sets: 3, reps: '10 a 12', rest: null });
 
 function PlanForm({ editing, plans = [], onCancel, onSaved }) {
-  const { user } = useAppData();
+  const { user, showToast } = useAppData();
+  const createdId = useRef(null);
   const [name, setName] = useState(editing?.name || '');
   const [color, setColor] = useState(editing?.color || nextFreeColor(plans));
   const [startTime, setStartTime] = useState(editing?.start_time || '');
@@ -128,30 +130,30 @@ function PlanForm({ editing, plans = [], onCancel, onSaved }) {
     if (over || missing) { setTried(true); err.focus(errField); return; }
     lock.current = true;
     setSaving(true);
-    let planId = editing?.id;
-    if (planId) {
-      await sb.from('workout_plans').update({ name: name.trim(), color, start_time: startTime || null }).eq('id', planId);
-      await sb.from('workout_plan_exercises').delete().eq('plan_id', planId);
-    } else {
-      const { data } = await sb.from('workout_plans').insert({ user_id: user.id, name: name.trim(), color, start_time: startTime || null }).select().single();
-      planId = data?.id;
-    }
-    if (planId) {
-      await sb.from('workout_plan_exercises').insert(clean.map((r, i) => {
-        const p = parseReps(r.reps);
-        return {
-          user_id: user.id, plan_id: planId, name: r.name.trim(),
-          target_sets: Math.max(1, parseInt(r.sets, 10) || 1),
-          target_reps: Math.max(1, p.min || 1),
-          target_reps_max: p.max,
-          muscle_group: r.custom ? (r.group || null) : null,
-          rest_seconds: r.rest ?? null,
-          position: i,
-        };
-      }));
-    }
-    lock.current = false;
-    setSaving(false);
+    try {
+      let planId = editing?.id || createdId.current;
+      if (planId) {
+        await must(sb.from('workout_plans').update({ name: name.trim(), color, start_time: startTime || null }).eq('id', planId));
+        await must(sb.from('workout_plan_exercises').delete().eq('plan_id', planId));
+      } else {
+        const { data } = await must(sb.from('workout_plans').insert({ user_id: user.id, name: name.trim(), color, start_time: startTime || null }).select().single());
+        planId = createdId.current = data.id; // nova tentativa aproveita o mesmo treino
+      }
+      if (planId) {
+        await must(sb.from('workout_plan_exercises').insert(clean.map((r, i) => {
+          const p = parseReps(r.reps);
+          return {
+            user_id: user.id, plan_id: planId, name: r.name.trim(),
+            target_sets: Math.max(1, parseInt(r.sets, 10) || 1),
+            target_reps: Math.max(1, p.min || 1),
+            target_reps_max: p.max,
+            muscle_group: r.custom ? (r.group || null) : null,
+            rest_seconds: r.rest ?? null,
+            position: i,
+          };
+        })));
+      }
+    } catch { showToast(SAVE_FAILED, undefined, { urgent: true }); return; } finally { lock.current = false; setSaving(false); }
     draft.clear();
     onSaved();
   }
@@ -494,7 +496,7 @@ function WeekEditor({ plans, schedule, slots, onCancel, onSaved }) {
     if (!error) {
       // Guarda no histórico leve quantos dias têm treino a partir desta semana
       const days = WEEK_ORDER.filter(wd => pick[wd]).length;
-      await saveProfile({ workout_week_log: nextWeekLog(profile.workout_week_log, mondayKey(todayKey()), days) });
+      await saveProfile({ workout_week_log: nextWeekLog(profile.workout_week_log, mondayKey(todayKey()), days) }).catch(() => {}); // só histórico: a semana já foi salva
     }
     setSaving(false);
     if (error) { showToast('Não deu para salvar a semana. Tente de novo.', undefined, { urgent: true }); return; }

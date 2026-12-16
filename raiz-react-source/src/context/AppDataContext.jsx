@@ -2,6 +2,7 @@ import { InlineIcon, FreezeIcon } from '../components/ui/Icons';
 import { registerStudyPlan } from '../lib/study';
 import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { sb } from '../lib/supabaseClient';
+import { must } from '../lib/must';
 import { isOnline } from '../lib/offline';
 import { todayKey, previousScheduledDate } from '../lib/helpers';
 import { materializeRecurring } from '../lib/recurring';
@@ -204,9 +205,9 @@ export function AppDataProvider({ user, children }) {
   // ---- Habits ----
   const saveHabit = async (editId, fields) => {
     if (editId) {
-      await sb.from('habits').update(fields).eq('id', editId);
+      await must(sb.from('habits').update(fields).eq('id', editId));
     } else {
-      await sb.from('habits').insert({ user_id: user.id, streak: 0, last_done: null, ...fields });
+      await must(sb.from('habits').insert({ user_id: user.id, streak: 0, last_done: null, ...fields }));
     }
     await after(refreshHabits);
   };
@@ -257,9 +258,9 @@ export function AppDataProvider({ user, children }) {
   // ---- Tasks ----
   const saveTask = async (editId, fields) => {
     if (editId) {
-      await sb.from('tasks').update(fields).eq('id', editId);
+      await must(sb.from('tasks').update(fields).eq('id', editId));
     } else {
-      await sb.from('tasks').insert({ user_id: user.id, done: false, date_key: todayKey(), ...fields });
+      await must(sb.from('tasks').insert({ user_id: user.id, done: false, date_key: todayKey(), ...fields }));
     }
     await after(refreshTasks);
   };
@@ -316,11 +317,11 @@ export function AppDataProvider({ user, children }) {
 
   // ---- Transactions ----
   const addTx = async (fields) => {
-    await sb.from('transactions').insert({ user_id: user.id, date_key: todayKey(), ...fields });
+    await must(sb.from('transactions').insert({ user_id: user.id, date_key: todayKey(), ...fields }));
     await after(refreshTx);
   };
   const updateTx = async (id, fields) => {
-    await sb.from('transactions').update(fields).eq('id', id);
+    await must(sb.from('transactions').update(fields).eq('id', id));
     if ('date_key' in fields) await after(refreshTx); // muda a ordem da lista
     else { setTransactions(list => list.map(t => (t.id === id ? { ...t, ...fields } : t))); await after(); }
   };
@@ -339,8 +340,8 @@ export function AppDataProvider({ user, children }) {
 
   // ---- Cartões de crédito ----
   const saveCard = async (editId, fields) => {
-    if (editId) await sb.from('credit_cards').update(fields).eq('id', editId);
-    else await sb.from('credit_cards').insert({ user_id: user.id, ...fields });
+    if (editId) await must(sb.from('credit_cards').update(fields).eq('id', editId));
+    else await must(sb.from('credit_cards').insert({ user_id: user.id, ...fields }));
     await after(refreshCards);
   };
   // Cartão com compras é arquivado (as faturas continuam); sem compras é apagado
@@ -366,9 +367,9 @@ export function AppDataProvider({ user, children }) {
   // ---- Contas fixas ----
   const saveFixedBill = async (editId, fields) => {
     if (editId) {
-      await sb.from('fixed_bills').update(fields).eq('id', editId);
+      await must(sb.from('fixed_bills').update(fields).eq('id', editId));
     } else {
-      await sb.from('fixed_bills').insert({ user_id: user.id, start_month: todayKey().slice(0, 7), ...fields });
+      await must(sb.from('fixed_bills').insert({ user_id: user.id, start_month: todayKey().slice(0, 7), ...fields }));
     }
     await after(refreshBills);
   };
@@ -394,7 +395,7 @@ export function AppDataProvider({ user, children }) {
 
   // ---- Profile ----
   const saveProfile = async (fields) => {
-    await sb.from('profiles').update(fields).eq('id', user.id);
+    await must(sb.from('profiles').update(fields).eq('id', user.id));
     setProfile(p => ({ ...p, ...fields }));
   };
 

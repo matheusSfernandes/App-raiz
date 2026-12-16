@@ -11,6 +11,7 @@ import { downloadBackup } from '../../lib/backup';
 import { forgetEmail } from '../../lib/remember';
 import { isOnline } from '../../lib/offline';
 import { DraftNote } from '../ui/FormHelp';
+import { SAVE_FAILED } from '../../lib/must';
 import { useDraft } from '../../lib/draft';
 import { PencilIcon } from '../ui/Icons';
 import CalendarSettings from '../CalendarSettings';
@@ -87,14 +88,14 @@ export default function PerfilView({ onNavigate }) {
     setIsEditing(false);
   }
   async function handleSave() {
-    await saveProfile({
+    try { await saveProfile({
       name: draft.name,
       goal: draft.goal,
       quote: draft.quote,
       goal_label: draft.goalLabel,
       goal_date: draft.goalDate || null,
       budget_limit: draft.budgetLimit ? parseFloat(draft.budgetLimit) : null,
-    });
+    }); } catch { showToast(SAVE_FAILED, undefined, { urgent: true }); return; }
     unsaved.clear();
     setIsEditing(false);
   }
@@ -126,7 +127,7 @@ export default function PerfilView({ onNavigate }) {
     setPushBusy(false);
   }
   function toggleKind(field) {
-    saveProfile({ [field]: profile[field] === false });
+    saveProfile({ [field]: profile[field] === false }).catch(() => showToast('Não consegui salvar. Tente de novo.', undefined, { urgent: true }));
   }
 
   function toggleSound() {

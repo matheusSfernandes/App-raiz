@@ -1,6 +1,7 @@
 import DateInput from '../ui/DateInput';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAppData } from '../../context/AppDataContext';
+import { must, SAVE_FAILED } from '../../lib/must';
 import { sb } from '../../lib/supabaseClient';
 import { CATEGORIES, AREA_COLORS } from '../../lib/helpers';
 import { loadGoals, cachedGoals, goalProgress, deadlineLabel, GOAL_STAGES, goalStage, stageFields, suggestedTitle } from '../../lib/goals';
@@ -11,7 +12,8 @@ import { PlusIcon, CheckIcon, PencilIcon, TrashIcon } from '../ui/Icons';
 import { burstConfetti, playSuccessSound } from '../../lib/effects';
 
 export function GoalForm({ editing, onCancel, onSaved, workoutOnly = false, exerciseNames }) {
-  const { user } = useAppData();
+  const { user, showToast } = useAppData();
+  const createdId = useRef(null);
   const [kind, setKind] = useState(workoutOnly || editing?.metric ? 'treino' : 'etapas');
   const [wg, setWg] = useState(() => (editing?.metric ? workoutGoalFromRow(editing) : emptyWorkoutGoal()));
   const [tried, setTried] = useState(false);
@@ -46,17 +48,19 @@ export function GoalForm({ editing, onCancel, onSaved, workoutOnly = false, exer
       title: finalTitle, notes: notes.trim() || null, category, target_date: hasDate && date ? date : null,
       ...(isWorkout ? workoutGoalColumns(wg) : { metric: null, metric_target: null, metric_per_week: null, metric_exercise: null }),
     };
-    if (editing) {
-      await sb.from('goals').update(fields).eq('id', editing.id);
-    } else {
-      const { data: g } = await sb.from('goals').insert({ ...fields, user_id: user.id }).select().single();
-      const steps = isWorkout ? [] : stepsText.split('\n').map(s => s.trim()).filter(Boolean);
-      if (g && steps.length) {
-        await sb.from('goal_steps').insert(steps.map((t, i) => ({ goal_id: g.id, user_id: user.id, title: t, sort: i })));
+    try {
+      if (editing) {
+        await must(sb.from('goals').update(fields).eq('id', editing.id));
+      } else {
+        // Se a meta entrou e as etapas não, a nova tentativa aproveita a mesma meta
+        if (createdId.current) await must(sb.from('goals').update(fields).eq('id', createdId.current));
+        else createdId.current = (await must(sb.from('goals').insert({ ...fields, user_id: user.id }).select().single())).data.id;
+        const steps = isWorkout ? [] : stepsText.split('\n').map(s => s.trim()).filter(Boolean);
+        if (steps.length) {
+          await must(sb.from('goal_steps').insert(steps.map((t, i) => ({ goal_id: createdId.current, user_id: user.id, title: t, sort: i }))));
+        }
       }
-    }
-    lock.current = false;
-    setSaving(false);
+    } catch { showToast(SAVE_FAILED, undefined, { urgent: true }); return; } finally { lock.current = false; setSaving(false); }
     draft.clear();
     onSaved();
   }
@@ -140,7 +144,8 @@ function GoalCard({ goal, open, onToggleOpen, onChanged, onEdit, board }) {
     if (!t) return;
     setNewStep('');
     const sort = goal.steps.length ? Math.max(...goal.steps.map(s => s.sort)) + 1 : 0;
-    await sb.from('goal_steps').insert({ goal_id: goal.id, user_id: user.id, title: t, sort });
+    try { await must(sb.from('goal_steps').insert({ goal_id: goal.id, user_id: user.id, title: t, sort })); }
+    catch { setNewStep(t); showToast(SAVE_FAILED, undefined, { urgent: true }); return; }
     onChanged();
   }
 

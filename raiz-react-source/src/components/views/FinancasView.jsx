@@ -2,6 +2,7 @@ import DateInput from '../ui/DateInput';
 import { PanelTabs } from '../TabBar';
 import { useState, useMemo, useRef } from 'react';
 import { useAppData } from '../../context/AppDataContext';
+import { SAVE_FAILED } from '../../lib/must';
 import { todayKey, formatKeyBR } from '../../lib/helpers';
 import {
   brl, brlShort, moneyFit, catsFor, catOf, NO_CAT, currentMonth, shiftMonth, monthLabel, monthShort,
@@ -22,7 +23,7 @@ function Money({ v, className = '', compactFrom, noCents }) {
 // ---------- Formulários ----------
 
 function TxForm({ tx, defaultDate, onCancel }) {
-  const { addTx, addTxs, updateTx, cards, user } = useAppData();
+  const { addTx, addTxs, updateTx, cards, user, showToast } = useAppData();
   const [desc, setDesc] = useState(tx?.description || '');
   const [amount, setAmount] = useState(tx ? String(tx.amount) : '');
   const [type, setType] = useState(tx?.type || 'out');
@@ -67,7 +68,7 @@ function TxForm({ tx, defaultDate, onCancel }) {
           inst_group: group, inst_no: i + 1, inst_total: n,
         })));
       } else await addTx(fields);
-    } finally { lock.current = false; setSaving(false); }
+    } catch { showToast(SAVE_FAILED, undefined, { urgent: true }); return; } finally { lock.current = false; setSaving(false); }
     draft.clear();
     onCancel();
   }
@@ -133,7 +134,7 @@ function TxForm({ tx, defaultDate, onCancel }) {
 }
 
 function BillForm({ bill, onCancel }) {
-  const { saveFixedBill, user } = useAppData();
+  const { saveFixedBill, user, showToast } = useAppData();
   const [desc, setDesc] = useState(bill?.description || '');
   const [amount, setAmount] = useState(bill ? String(bill.amount) : '');
   const [type, setType] = useState(bill?.type || 'out');
@@ -163,7 +164,7 @@ function BillForm({ bill, onCancel }) {
     setSaving(true);
     try {
       await saveFixedBill(bill?.id, { description: desc.trim(), amount: Math.round(amt * 100) / 100, type, category: category || null, day_of_month: d });
-    } finally { lock.current = false; setSaving(false); }
+    } catch { showToast(SAVE_FAILED, undefined, { urgent: true }); return; } finally { lock.current = false; setSaving(false); }
     draft.clear();
     onCancel();
   }
@@ -458,7 +459,7 @@ const INV_LABEL = { open: 'Aberta', closed: 'Fechada', late: 'Vencida', paid: 'P
 const PAGE_INV = 3;
 
 function CardForm({ card, onCancel }) {
-  const { saveCard, user } = useAppData();
+  const { saveCard, user, showToast } = useAppData();
   const [name, setName] = useState(card?.name || '');
   const [closing, setClosing] = useState(card ? String(card.closing_day) : '');
   const [due, setDue] = useState(card ? String(card.due_day) : '');
@@ -474,7 +475,7 @@ function CardForm({ card, onCancel }) {
   async function save() {
     if (missing) { setTried(true); err.focus(badField); return; }
     setSaving(true);
-    try { await saveCard(card?.id, { name: name.trim(), closing_day: c, due_day: d }); } finally { setSaving(false); }
+    try { await saveCard(card?.id, { name: name.trim(), closing_day: c, due_day: d }); } catch { showToast(SAVE_FAILED, undefined, { urgent: true }); return; } finally { setSaving(false); }
     draft.clear();
     onCancel();
   }

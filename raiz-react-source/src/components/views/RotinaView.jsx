@@ -4,6 +4,7 @@ import { isStudyMarker, cleanNotes } from '../../lib/study';
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import TimeInput from '../ui/TimeInput';
 import { useAppData } from '../../context/AppDataContext';
+import { must, SAVE_FAILED } from '../../lib/must';
 import { DraftNote, useFormError } from '../ui/FormHelp';
 import { useDraft } from '../../lib/draft';
 import { sb } from '../../lib/supabaseClient';
@@ -24,7 +25,7 @@ function formatDateLabel(dateKey) {
 }
 
 function TaskForm({ editing, defaultDate, defaultHorizon, noDateMode, onCancel, onSaved }) {
-  const { saveTask, user, refreshTasks } = useAppData();
+  const { saveTask, user, refreshTasks, showToast } = useAppData();
   const [repeat, setRepeat] = useState('none');
   const [repeatDays, setRepeatDays] = useState(() => [new Date((editing?.date_key || defaultDate || todayKey()) + 'T12:00:00').getDay()]);
   const [title, setTitle] = useState(editing?.title || '');
@@ -65,13 +66,13 @@ function TaskForm({ editing, defaultDate, defaultHorizon, noDateMode, onCancel, 
     try {
       if (!editing && hasDate && repeat !== 'none') {
         const d = new Date(date + 'T12:00:00');
-        const { data: rule } = await sb.from('recurring_tasks').insert({
+        const { data: rule } = await must(sb.from('recurring_tasks').insert({
           user_id: user.id, title: title.trim(), notes: notes.trim() || null, category, priority,
           start_time: start, end_time: end, rule: repeat,
           days_of_week: repeat === 'weekly' ? repeatDays : null,
           day_of_month: repeat === 'monthly' ? d.getDate() : null,
           start_date: date,
-        }).select().single();
+        }).select().single());
         if (rule) await materializeRecurring(user.id, date < todayKey() ? todayKey() : date, [rule]);
         if (rule && date <= todayKey()) await refreshTasks(); // a de hoje aparece no Início
       } else {
@@ -87,7 +88,7 @@ function TaskForm({ editing, defaultDate, defaultHorizon, noDateMode, onCancel, 
           ...(hasDate ? {} : { horizon }),
         });
       }
-    } finally { lock.current = false; setSaving(false); }
+    } catch { showToast(SAVE_FAILED, undefined, { urgent: true }); return; } finally { lock.current = false; setSaving(false); }
     draft.clear();
     onSaved(finalDate, horizon);
   }
@@ -178,7 +179,7 @@ function TaskForm({ editing, defaultDate, defaultHorizon, noDateMode, onCancel, 
 }
 
 function SubtaskPanel({ task, subs, onChanged }) {
-  const { user } = useAppData();
+  const { user, showToast } = useAppData();
   const [newTitle, setNewTitle] = useState('');
   const [adding, setAdding] = useState(false);
   const addLock = useRef(false);
@@ -188,9 +189,9 @@ function SubtaskPanel({ task, subs, onChanged }) {
     addLock.current = true;
     setAdding(true);
     try {
-      await sb.from('subtasks').insert({ user_id: user.id, task_id: task.id, title: newTitle.trim(), done: false });
+      await must(sb.from('subtasks').insert({ user_id: user.id, task_id: task.id, title: newTitle.trim(), done: false }));
       setNewTitle('');
-    } finally { addLock.current = false; setAdding(false); }
+    } catch { showToast(SAVE_FAILED, undefined, { urgent: true }); return; } finally { addLock.current = false; setAdding(false); }
     onChanged({ subsOf: task.id });
   }
   async function toggle(s) {
@@ -258,7 +259,7 @@ async function stopRecurring(ruleId) {
 }
 
 function TaskRow({ task, subs, rule, showReschedule, showListTag, onEdit, onChanged }) {
-  const { toggleTask, deleteTask, rescheduleTask, saveTask } = useAppData();
+  const { toggleTask, deleteTask, rescheduleTask, saveTask, showToast } = useAppData();
   const [subOpen, setSubOpen] = useState(false);
   const [rescheduling, setRescheduling] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -277,12 +278,12 @@ function TaskRow({ task, subs, rule, showReschedule, showListTag, onEdit, onChan
   }
   async function handleToList(key) {
     const fields = { date_key: null, start_time: '', end_time: '', horizon: key };
-    await saveTask(task.id, fields);
+    try { await saveTask(task.id, fields); } catch { showToast('Não consegui salvar. Tente de novo.', undefined, { urgent: true }); return; }
     setRescheduling(false);
     onChanged({ id: task.id, ...fields });
   }
   async function handleToggleFlag() {
-    await saveTask(task.id, { flagged: !task.flagged });
+    try { await saveTask(task.id, { flagged: !task.flagged }); } catch { showToast('Não consegui salvar. Tente de novo.', undefined, { urgent: true }); return; }
     onChanged({ id: task.id, flagged: !task.flagged });
   }
 
