@@ -26,7 +26,7 @@ As [telas da Etapa 6](2-telas.md) e as seções visuais do [guia de design e dep
 
 ### Referências e limites
 
-Aplique as [Human Interface Guidelines da Apple](https://developer.apple.com/design/human-interface-guidelines/) como orientação de experiência. Consulte também [acessibilidade](https://developer.apple.com/design/human-interface-guidelines/accessibility), [layout](https://developer.apple.com/design/human-interface-guidelines/layout) e [tipografia](https://developer.apple.com/design/human-interface-guidelines/typography). A skill `apple-design-skill` de terceiros é material auxiliar independente, sem autoridade oficial da Apple.
+Aplique as [Human Interface Guidelines da Apple](https://developer.apple.com/design/human-interface-guidelines/) como orientação de experiência. Consulte também [acessibilidade](https://developer.apple.com/design/human-interface-guidelines/accessibility), [layout](https://developer.apple.com/design/human-interface-guidelines/layout) e [tipografia](https://developer.apple.com/design/human-interface-guidelines/typography). A skill `apple-design-skill` de terceiros é material auxiliar independente, sem autoridade oficial da Apple. Também são auxiliares as skills `mobile-native` (Emil Kowalski) e `web-design-guidelines` (Vercel), guardadas em [.claude/skills](../.claude/skills). Em qualquer conflito, este manual prevalece.
 
 No Raiz, clareza significa nomear a ação e mostrar o resultado. Consistência significa manter navegação, rótulos e controles equivalentes entre módulos. Simplicidade significa revelar detalhes quando necessários. Hierarquia vem da ordem, espaço e peso tipográfico. Adapte esses princípios à web com Inter, elementos HTML semânticos, medidas em pixels CSS e suporte a toque e teclado. A referência de acessibilidade é a [WCAG 2.2 do W3C](https://www.w3.org/TR/WCAG22/), nível AA. A aprovação visual e os testes parciais não certificam conformidade integral com HIG ou WCAG.
 
@@ -67,7 +67,7 @@ Substitui as regras anteriores da faixa superior até 899 px.
 
 Cinco itens, por decisão de Matheus em 16/12: Início, Rotina, Hábitos, Finanças e Histórico. Perfil e as demais telas ficam no menu. Nomes em 12 px e abas de largura igual. Até 360 px, cada aba ocupa a largura do próprio nome (mínimo de 44 px).
 
-## Proporções | aguardando aprovação de Matheus
+## Proporções | aprovadas por Matheus em 16/12
 
 - Separe desenho e toque. Reserve pelo menos 44 × 44 px por ação, sem sobrepor alvos vizinhos. Filtros, Editar semana, Editar do Perfil e períodos do Treino têm 34 px visuais e fonte de 13 px. Deixe 10 px entre fileiras de filtros.
 - Em Seu dia e Semana, use quadrados de 22 px dentro do alvo. Em Para largar, Remover é texto vermelho sem caixa. Sim e Não continuam botões.
@@ -227,7 +227,7 @@ Preserve nomes, identificadores, metas, categorias, pontos, níveis e critérios
 | A partir de 700 px | Semana com colunas adaptáveis de no mínimo 190 px, quadro de metas em três colunas e agenda em 1,2:1. Abaixo desse limite, agenda empilhada com rolagem de horários limitada a 250 px. |
 | A partir de 900 px | Lateral de 240 px, recolhida para 68 px. Oculte a barra inferior. A área principal tem rolagem própria. Cabeçalho e conteúdo centralizados com recuo lateral de 3vw limitado entre 24 e 40 px. Conquistas passa de duas a três colunas. |
 
-Na barra inferior, use Início, Rotina, Hábitos, Finanças, Histórico e Perfil conforme `NAV_ITEMS`. A lateral reúne os dez módulos. Em tablet, mantenha o acesso por toque e aproveite a largura para agrupar informações relacionadas. Em desktop, preserve linhas de leitura curtas e espaço entre colunas.
+A barra inferior segue a seção "Barra inferior" (cinco itens, sem Perfil). A lateral reúne os dez módulos. Em tablet, mantenha o acesso por toque e aproveite a largura para agrupar informações relacionadas. Em desktop, preserve linhas de leitura curtas e espaço entre colunas.
 
 ### Limites no desktop
 
@@ -259,6 +259,26 @@ Trate os critérios aplicáveis da WCAG 2.2 A e AA como requisitos de revisão.
 - **Leitores de tela.** Preserve títulos, ordem de leitura, nomes e estados programáticos. Use `aria-current` para página ou data atual. Nomeie botões só de ícone, opções de cor e gráficos. Associe erros e anuncie mudanças importantes sem repetir a cada atualização do relógio. Teste com leitor real.
 - **Ampliação.** Confira texto a 200% e redistribuição a 320 px CSS, sem perda de conteúdo ou função. Preserve a leitura ao mudar espaçamento do texto.
 
+## Toque no celular e revisão de telas
+
+Regras aproveitadas das skills `mobile-native` e `web-design-guidelines`, já adaptadas ao Raiz. Valem para telas novas e alteradas.
+
+| Situação | Regra |
+|---|---|
+| Efeito de passar o mouse | Todo `:hover` fica dentro de `@media (hover: hover) and (pointer: fine)`. Sem isso, o efeito fica preso depois do toque. |
+| Resposta ao toque | Vem ao encostar o dedo, com `:active`: opacidade de 65% nos controles e, em `.btn`, também a escala de 0,985. A regra geral fica no fim de `index.css`. Não crie outra por componente. |
+| Piscada e atraso | `-webkit-tap-highlight-color: transparent` e `touch-action: manipulation` já são globais. |
+| Seleção de texto | Desligada apenas em controles. Nunca em `body` nem em conteúdo que a pessoa possa copiar. |
+| Altura de tela | Em telas cheias novas, use `100dvh` com `100vh` antes, como alternativa. |
+| Teclado do celular | Campo com o `type` e o `inputMode` corretos, fonte de 16 px e `enterKeyHint` quando Enter concluir a ação. Nunca bloqueie o zoom da página. |
+| Transições | Liste as propriedades, nunca `transition: all`. Prefira `transform` e `opacity`. |
+| Textos longos | Teste nome curto, médio e muito longo. Em linhas flexíveis, use `min-width: 0` e quebra de texto. |
+| Erros de formulário | Diga o problema e como resolver, e leve o foco ao primeiro campo com erro. |
+| Exclusão | Sempre com confirmação ou opção de desfazer. |
+| Números e datas | Formate com `Intl` ou `toLocaleString('pt-BR')`, nunca com `toFixed` em texto visível. |
+
+**Não adotar dessas skills:** iniciais maiúsculas em títulos e botões, "&" no lugar de "e", fontes ou cores novas e animações além da tabela de movimento. Com movimento reduzido, o Raiz desliga as animações por completo.
+
 ## Linguagem e movimento
 
 Escreva em português brasileiro, com verbos claros, frases curtas e tom tranquilo. Evite travessões na interface, repreensões, promessas ou incentivo genérico. Use termos consistentes com a tela. Valide singular, plural, datas, moeda e separadores em pt-BR.
@@ -275,7 +295,7 @@ Anime somente uma mudança relevante. A tabela apresenta as durações do CSS em
 
 | Duração | Comportamento |
 |---|---|
-| 100 | Pressão do botão, escala 0,985 |
+| 100 | Pressão do botão, escala 0,985. A opacidade do toque é imediata |
 | 140 | Fundo, contorno e texto dos filtros |
 | 150 | Fundo de botão e mudanças de cor de controles |
 | 160 | Entrada de aviso com opacidade e deslocamento de 4 px |

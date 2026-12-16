@@ -26,7 +26,7 @@ Matheus usa mais de uma IA no mesmo repositório. Uma não lê a memória da out
 
 Toda IA deve consultar [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md) antes de criar, modificar ou revisar qualquer interface do Raiz. O manual é a referência oficial do aplicativo. Seu cumprimento é requisito obrigatório de toda revisão de interface.
 
-Nenhuma IA pode substituir a identidade visual aprovada por suas preferências estéticas. Propostas que contrariem ou modifiquem o padrão oficial exigem autorização explícita de Matheus antes da implementação. Registre toda nova decisão aprovada no manual junto com a implementação.
+Nenhuma IA pode substituir a identidade visual aprovada por suas preferências estéticas. Para revisar telas, há duas skills auxiliares em `.claude/skills/` (`mobile-native` e `web-design-guidelines`); qualquer IA pode ler o `SKILL.md` delas, e o manual prevalece. Propostas que contrariem ou modifiquem o padrão oficial exigem autorização explícita de Matheus antes da implementação. Registre toda nova decisão aprovada no manual junto com a implementação.
 
 ## Estado atual
 - **Treino, biblioteca:** 79 exercícios no app, todos com figura. Listas de 07/12 e 09/12 concluídas (inclui mergulho nas paralelas refeito).
@@ -81,12 +81,13 @@ Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABOR
 ## Em andamento
 | Quem | Ramo | Arquivos | Desde |
 |---|---|---|---|
+| Claude | `claude/toque-no-celular` (aguardando aprovação) | `index.css` (todos os `:hover` e o fim), `main.jsx`, `docs/DESIGN-SYSTEM.md`, `.claude/skills/` | 16/12 |
 
 ## Diário
 Formato: `### DD/MM · Quem · ramo`, 2 a 3 linhas.
 
 ### 16/12 · Claude · claude/desfoque-atras-da-logo
-- Publicado na main com aprovação de Matheus. No app instalado, o iOS 26 borrava a logo e o menu; a faixa fixa e opaca `.top-edge` (12 px) serve para desligar esse efeito do sistema. Não remover. Falta Matheus confirmar no iPhone; se não resolver, voltar à barra opaca no topo.
+- Publicado na main com aprovação de Matheus. No app instalado, o iOS 26 borrava a logo e o menu; a faixa fixa e opaca `.top-edge` (12 px) serve para desligar esse efeito do sistema. Não remover. Matheus confirmou no iPhone em 16/12 que o borrão foi resolvido.
 
 ### 16/12 · Claude · claude/titulo-ao-lado e claude/barra-de-baixo
 - Publicado na main com aprovação de Matheus. Celular: fora do Início, o título fica ao lado do botão do menu e rola com a página (só o botão é fixo). Barra de baixo com cinco itens; o Perfil abre só pelo menu. Regras em `docs/DESIGN-SYSTEM.md`.

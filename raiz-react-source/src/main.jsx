@@ -15,6 +15,9 @@ addEventListener('keydown', (e) => {
   if (e.key === 'Tab' || e.key.startsWith('Arrow')) delete document.documentElement.dataset.input;
 }, true);
 
+// O Safari do iPhone só aplica :active (resposta ao encostar o dedo) se a página escutar toques.
+addEventListener('touchstart', () => {}, { passive: true });
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <App />
