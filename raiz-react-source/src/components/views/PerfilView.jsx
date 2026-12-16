@@ -96,7 +96,7 @@ export default function PerfilView({ onNavigate }) {
 
   async function togglePush() {
     if (pushBusy) return;
-    if (support === 'ios-install') { showToast('No iPhone: Compartilhar > Adicionar à Tela de Início, abra o Raiz por lá e ative.'); return; }
+    if (support === 'ios-install') { showToast('No iPhone: Compartilhar > Adicionar à Tela de Início, abra o Hábito Raiz por lá e ative.'); return; }
     if (support !== 'ok') { showToast('Este navegador não recebe notificações.'); return; }
     setPushBusy(true);
     try {
@@ -232,7 +232,7 @@ export default function PerfilView({ onNavigate }) {
           </button>
 
           <a className="setting-row link-row" href="/privacidade.html" target="_blank" rel="noopener">
-            <div><div className="setting-text">Política de privacidade</div><div className="setting-sub">Quais dados o Raiz guarda e seus direitos</div></div>
+            <div><div className="setting-text">Política de privacidade</div><div className="setting-sub">Quais dados o Hábito Raiz guarda e seus direitos</div></div>
             <span className="chev">›</span>
           </a>
           <a className="setting-row link-row" href="/termos.html" target="_blank" rel="noopener">

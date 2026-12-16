@@ -93,7 +93,7 @@ export default function AuthScreen() {
   return (
     <div className="auth-screen" id="authScreen">
       <LogoMark size={48} />
-      <div className="auth-logo">Raiz</div>
+      <div className="auth-logo">Hábito Raiz</div>
       <div className="auth-sub">{titles[mode]}</div>
       {/* Formulário de verdade: o iPhone (Chaves do iCloud) e o navegador oferecem salvar e preencher e-mail e senha */}
       <form onSubmit={handleSubmit} method="post" action="#" style={{ width: '100%' }}>

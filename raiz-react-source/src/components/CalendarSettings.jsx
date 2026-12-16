@@ -62,7 +62,7 @@ export default function CalendarSettings() {
   }
 
   async function remove() {
-    if (!window.confirm('Desligar o Google Agenda? Os eventos somem do Raiz (nada muda no Google).')) return;
+    if (!window.confirm('Desligar o Google Agenda? Os eventos somem do Hábito Raiz (nada muda no Google).')) return;
     setBusy('remove');
     try { await removeCalendar(); await refresh(); showToast('Google Agenda desligado.'); }
     catch { showToast('Não deu para desligar agora.'); }
@@ -105,7 +105,7 @@ export default function CalendarSettings() {
             <label className="form-label" htmlFor="calendar-url">Endereço secreto iCal</label>
             <input id="calendar-url" type="url" inputMode="url" autoComplete="off" spellCheck="false" placeholder="Cole aqui o endereço secreto iCal"
               value={url} onChange={e => setUrl(e.target.value)} onKeyDown={e => e.key === 'Enter' && connect()} />
-            <div className="cal-note">Esse link é secreto: quem tiver ele vê sua agenda. O Raiz guarda o link protegido, não mostra de volta e só lê os eventos, nunca altera nada no Google.</div>
+            <div className="cal-note">Esse link é secreto: quem tiver ele vê sua agenda. O Hábito Raiz guarda o link protegido, não mostra de volta e só lê os eventos, nunca altera nada no Google.</div>
             <div className="btn-row">
               {editing && <button className="btn ghost" onClick={() => { setEditing(false); setUrl(''); }} disabled={!!busy}>Cancelar</button>}
               <button className="btn" onClick={connect} disabled={!url.trim() || !!busy}>{busy === 'connect' ? 'Ligando…' : 'Ligar agenda'}</button>

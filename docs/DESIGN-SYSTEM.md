@@ -53,6 +53,15 @@ Matheus autorizou a implementação em `chatgpt/ajustes-desktop`. As alteraçõe
 - A ficha de exercício cobre a tela acima da barra inferior e da faixa superior, abaixo dos avisos. Apenas a ilustração e as instruções rolam. Mantenha × e Fechar visíveis, com alvos mínimos de 44 px e recuos para as áreas seguras.
 - Em Seu dia, a etiqueta “hábito” permanece inteira e passa para a linha seguinte quando faltar espaço após o nome.
 
+## Nome e topo no celular | aprovado por Matheus em 16/12
+
+Substitui as regras anteriores da faixa superior até 899 px.
+
+- O nome do aplicativo é **Hábito Raiz** na interface, no ícone instalado e nos avisos. Exceções: a marca no topo do Início e o aviso de teste enviado pelo Supabase, que seguem “Raiz”.
+- **Início.** `LogoMark` de 26 px com “Raiz” ao lado, centralizados e fixos na altura do menu. Aqui a marca continua “Raiz”, por decisão de Matheus. Data, saudação e frase ficam no corpo.
+- **Outras telas.** O título fica no corpo, abaixo do menu, e rola com o conteúdo. Só o botão redondo do menu permanece fixo.
+- **Rolagem.** A faixa é transparente. Ao rolar, o conteúdo se desfaz num desfoque gradual de 14 px sob o topo, sem linha divisória. A faixa não captura toques.
+
 ## Proporções | aguardando aprovação de Matheus
 
 - Separe desenho e toque. Reserve pelo menos 44 × 44 px por ação, sem sobrepor alvos vizinhos. Filtros, Editar semana, Editar do Perfil e períodos do Treino têm 34 px visuais e fonte de 13 px. Deixe 10 px entre fileiras de filtros.

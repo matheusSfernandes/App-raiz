@@ -65,7 +65,7 @@ function AppShell() {
   // No celular quem rola é a página: cada tela começa do topo (roda depois de o menu devolver a rolagem)
   useLayoutEffect(() => { window.scrollTo(0, 0); }, [view]);
 
-  // Ao rolar, a barra de cima (menu e nome da tela) ganha uma linha que a separa do conteúdo
+  // Ao rolar, a faixa de cima (menu e, no Início, a marca) desfoca o conteúdo que passa por baixo
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const onScroll = () => { if (!document.body.classList.contains('drawer-locked')) setScrolled(window.scrollY > 4); };
@@ -88,9 +88,9 @@ function AppShell() {
   const greet = hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
   const nameSuffix = profile.name ? `, ${profile.name.split(' ')[0]}` : '';
   // B1 (testes 24/11): fora do Início, o título mostra o nome da tela atual
-  const viewLabel = NAV_ITEMS.find(i => i.view === view)?.label || 'Raiz';
+  const viewLabel = NAV_ITEMS.find(i => i.view === view)?.label || 'Hábito Raiz';
   const isHome = view === 'inicio';
-  useEffect(() => { document.title = isHome ? 'Raiz' : `${viewLabel} · Raiz`; }, [isHome, viewLabel]);
+  useEffect(() => { document.title = isHome ? 'Hábito Raiz' : `${viewLabel} · Hábito Raiz`; }, [isHome, viewLabel]);
   const startNew = viewTab === 'novo';
 
   return (
@@ -101,9 +101,7 @@ function AppShell() {
           <div className={`top-row ${scrolled ? 'scrolled' : ''}`}>
             <button ref={menuButton} className="hamburger-btn" onClick={() => setDrawerOpen(true)}
               aria-label="Menu" aria-haspopup="dialog" aria-controls="sidebar-dialog" aria-expanded={drawerOpen}><HamburgerIcon /></button>
-            <div className="top-row-title" aria-hidden="true">
-              {isHome ? <><LogoMark size={26} />Raiz</> : viewLabel}
-            </div>
+            {isHome && <div className="top-brand"><LogoMark size={26} />Raiz</div>}
           </div>
           <div className="eyebrow">{DAY_NAMES[now.getDay()].toUpperCase()}, {now.toLocaleDateString('pt-BR')}</div>
           {isHome ? (

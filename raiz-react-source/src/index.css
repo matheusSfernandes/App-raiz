@@ -2088,21 +2088,30 @@ html[data-input="touch"] .cal-day:focus-visible { outline: none; }
 @media (max-width: 899px) {
   html { --mobile-bar: calc(56px + env(safe-area-inset-top, 0px)); }
   .top { padding-top: calc(var(--mobile-bar) + 4px); padding-bottom: 0; }
-  /* Barra de cima fixa: menu (círculo de 40 px em 44 px de toque) e nome da tela. Ao rolar, ganha uma linha. */
-  .top-row { border-bottom: 1px solid transparent; justify-content: flex-start; gap: 12px; }
-  .top-row.scrolled { border-bottom-color: var(--line); }
+  /* Topo fixo e transparente: só o menu e, no Início, a marca ao centro. Ao rolar, o conteúdo passa
+     por baixo e se desfaz num desfoque gradual. A faixa não recebe toque; só o botão recebe. */
+  .top-row { background: none; pointer-events: none; justify-content: flex-start; }
+  .top-row > .hamburger-btn { position: relative; pointer-events: auto; }
+  .top-row::before {
+    content: ""; position: absolute; inset: 0 0 -20px; opacity: 0; transition: opacity .2s ease;
+    background: linear-gradient(color-mix(in srgb, var(--bg) 88%, transparent) 35%, transparent);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent);
+  }
+  .top-row.scrolled::before { opacity: 1; }
   .hamburger-btn {
     flex: none; margin-left: -2px; border: 2px solid transparent; border-radius: 50%;
     background: var(--surface-2) padding-box; box-shadow: none;
   }
   .hamburger-btn:active { background-color: var(--accent-soft); color: var(--accent); }
   .hamburger-btn svg { width: 20px; height: 20px; }
-  .top-row-title { min-width: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .main[data-view="inicio"] .top-row-title { display: flex; align-items: center; gap: 9px; font-size: 18px; }
-  /* Fora do Início, o nome já está na barra; o título da página continua para leitores de tela.
-     No Início, data, saudação e frase ficam no corpo. */
+  /* Marca do Início: logo e "Raiz" lado a lado, no centro da tela e na altura do menu. */
+  .top-brand {
+    position: absolute; left: 50%; top: env(safe-area-inset-top, 0px); bottom: 0; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 9px; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap;
+  }
   .top .greeting { font-size: 24px; }
-  .top .view-title { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .top .view-title { margin: 0 0 14px; }
   .main[data-view="inicio"] .top { padding-top: calc(var(--mobile-bar) + 10px); }
   .top .quote { margin: 6px 0 10px; }
 
@@ -2119,5 +2128,4 @@ html[data-input="touch"] .cal-day:focus-visible { outline: none; }
   /* A marca da aba encosta na borda e a folga de baixo desconta parte da área segura. */
   .tabbar { padding-block: 0 max(4px, calc(env(safe-area-inset-bottom, 0px) - 8px)); }
 }
-@media (min-width: 900px) { .top-row-title { display: none; } }
 @media (max-width: 360px) { .content, .top { padding-inline: 16px; --menu-inset: 16px; } }

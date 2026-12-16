@@ -45,7 +45,7 @@ export default function ResetPasswordScreen({ onDone }) {
     return (
       <div className="auth-screen" id="authScreen">
         <LogoMark size={48} />
-        <div className="auth-logo">Raiz</div>
+        <div className="auth-logo">Hábito Raiz</div>
         <div id="reset-success" className="auth-sub" style={{ color: 'var(--accent)' }}>Senha alterada com sucesso!</div>
         <button autoFocus aria-describedby="reset-success" className="btn" onClick={onDone}>Continuar</button>
       </div>
@@ -55,7 +55,7 @@ export default function ResetPasswordScreen({ onDone }) {
   return (
     <div className="auth-screen" id="authScreen">
       <LogoMark size={48} />
-        <div className="auth-logo">Raiz</div>
+        <div className="auth-logo">Hábito Raiz</div>
       <div className="auth-sub">Defina sua nova senha.</div>
       {/* O e-mail escondido diz ao gerenciador de senhas qual login atualizar */}
       <form onSubmit={handleSubmit} method="post" action="#" style={{ width: '100%' }}>
