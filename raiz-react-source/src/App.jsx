@@ -98,7 +98,9 @@ function AppShell() {
       <Sidebar open={drawerOpen} onClose={closeDrawer} triggerRef={menuButton} view={view} onNavigate={navigate} />
       <div className="main" data-view={view}>
         <div className="top">
-          <div className={`top-row ${scrolled ? 'scrolled' : ''}`}>
+          <div className={`top-blur ${scrolled ? 'on' : ''}`} aria-hidden="true" />
+          <div className="top-edge" aria-hidden="true" />
+          <div className="top-row">
             <button ref={menuButton} className="hamburger-btn" onClick={() => setDrawerOpen(true)}
               aria-label="Menu" aria-haspopup="dialog" aria-controls="sidebar-dialog" aria-expanded={drawerOpen}><HamburgerIcon /></button>
             {isHome && <div className="top-brand"><LogoMark size={26} />Raiz</div>}
