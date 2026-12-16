@@ -2098,11 +2098,13 @@ html[data-input="touch"] .cal-day:focus-visible { outline: none; }
   .hamburger-btn:active { background-color: var(--accent-soft); color: var(--accent); }
   .hamburger-btn svg { width: 20px; height: 20px; }
   .top-row-title { min-width: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .top-row-title small { display: block; font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--ink-soft); }
-  /* O nome já está na barra; o título da página continua para leitores de tela. */
-  .top .greeting { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .top .eyebrow { display: none; }
-  .top .quote { margin: 4px 0 8px; }
+  .main[data-view="inicio"] .top-row-title { display: flex; align-items: center; gap: 9px; font-size: 18px; }
+  /* Fora do Início, o nome já está na barra; o título da página continua para leitores de tela.
+     No Início, data, saudação e frase ficam no corpo. */
+  .top .greeting { font-size: 24px; }
+  .top .view-title { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .main[data-view="inicio"] .top { padding-top: calc(var(--mobile-bar) + 10px); }
+  .top .quote { margin: 6px 0 10px; }
 
   /* Respiro: margem lateral de 20 px, mais espaço entre blocos e letras de apoio menores. */
   .content, .top { padding-inline: 20px; --menu-inset: 20px; }
