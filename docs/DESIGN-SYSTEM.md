@@ -62,6 +62,10 @@ Substitui as regras anteriores da faixa superior até 899 px.
 - **Outras telas.** O título fica no corpo, abaixo do menu, e rola com o conteúdo. Só o botão redondo do menu permanece fixo.
 - **Rolagem.** A faixa é transparente. Ao rolar, o conteúdo se desfaz num desfoque gradual de 14 px sob o topo, sem linha divisória. A faixa não captura toques.
 
+## Barra inferior em telas estreitas
+
+Até 360 px, os nomes das abas têm 11 px e cada aba ocupa a largura do próprio nome (mínimo de 44 px), com pelo menos 14 px entre os nomes. Acima disso, 12 px e abas de largura igual.
+
 ## Proporções | aguardando aprovação de Matheus
 
 - Separe desenho e toque. Reserve pelo menos 44 × 44 px por ação, sem sobrepor alvos vizinhos. Filtros, Editar semana, Editar do Perfil e períodos do Treino têm 34 px visuais e fonte de 13 px. Deixe 10 px entre fileiras de filtros.
