@@ -27,7 +27,7 @@ export default function WelcomeGuide({ onNavigate }) {
     { key: 'nome', done: !!profile.name, title: 'Como quer ser chamado?', text: 'Seu nome aparece na saudação do Início.' },
     { key: 'habitos', done: habits.length > 0, title: 'Crie seu primeiro hábito', text: 'Algo pequeno que você quer repetir, como beber água ou ler 10 páginas.', action: 'Criar hábito' },
     { key: 'rotina', done: hasTask, title: 'Planeje uma tarefa', text: 'O que você precisa fazer hoje ou nos próximos dias.', action: 'Criar tarefa' },
-    { key: 'financas', done: transactions.length > 0, title: 'Registre uma entrada ou um gasto', text: 'Assim o Raiz começa a mostrar seu saldo e seus gastos por categoria.', action: 'Registrar' },
+    { key: 'financas', done: transactions.length > 0, title: 'Registre uma entrada ou um gasto', text: 'Assim o Hábito Raiz começa a mostrar seu saldo e seus gastos por categoria.', action: 'Registrar' },
   ];
   const doneCount = steps.filter(s => s.done).length;
   const allDone = doneCount === steps.length;
@@ -45,7 +45,7 @@ export default function WelcomeGuide({ onNavigate }) {
   return (
     <section className="welcome-card" aria-labelledby="welcome-title">
       <div className="welcome-head">
-        <h2 id="welcome-title">{allDone ? 'Pronto, seu Raiz está montado' : 'Boas-vindas ao Raiz'}</h2>
+        <h2 id="welcome-title">{allDone ? 'Pronto, seu Hábito Raiz está montado' : 'Boas-vindas ao Hábito Raiz'}</h2>
         <span className="welcome-count">{doneCount} de {steps.length}</span>
       </div>
       <div className="mini-track" aria-hidden="true"><div className="mini-fill" style={{ width: `${(doneCount / steps.length) * 100}%` }} /></div>

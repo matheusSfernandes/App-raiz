@@ -68,7 +68,7 @@ export default function Sidebar({ open, onClose, triggerRef, view, onNavigate })
   const navigation = (
     <nav ref={navRef} tabIndex={desktop ? undefined : -1} className={`sidebar ${open ? 'open' : ''} ${desktop && collapsed ? 'collapsed' : ''}`} id="sidebar" aria-label="Menu">
       <div className="sidebar-logo">
-        <LogoMark size={26} /><span className="sidebar-logo-text">Raiz</span>
+        <LogoMark size={26} /><span className="sidebar-logo-text">Hábito Raiz</span>
         {desktop ? (
           <button type="button" className="sidebar-collapse" onClick={toggleCollapsed}
             aria-label={collapsed ? 'Abrir menu' : 'Recolher menu'} title={collapsed ? 'Abrir menu' : 'Recolher menu'} aria-expanded={!collapsed}>
