@@ -602,14 +602,18 @@ button { font-family: inherit; }
 .tr-actions .del-btn { align-self: center; }
 .workout-ex-top { display: flex; align-items: center; gap: 10px; }
 .workout-ex-top .grow { flex: 1; min-width: 0; }
-.sheet-backdrop { position: fixed; inset: 0; background: rgba(10,12,11,.45); z-index: 200; display: flex; align-items: flex-end; justify-content: center; overscroll-behavior: contain; }
+.sheet-backdrop { position: fixed; inset: 0; background: rgba(10,12,11,.45); z-index: 2000; display: flex; align-items: flex-end; justify-content: center; overscroll-behavior: contain;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
 .sheet {
-  background: var(--surface); width: 100%; max-width: 440px; max-height: 92vh; overflow-y: auto;
+  background: var(--surface); width: 100%; max-width: 440px; max-height: 92vh;
+  max-height: min(92dvh, 100%);
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
   border-radius: 20px 20px 0 0; padding: 0 18px calc(18px + env(safe-area-inset-bottom)); border: 1px solid var(--line);
   overscroll-behavior: contain; touch-action: pan-y; transition: transform .2s ease;
 }
 @media (min-width: 700px) { .sheet-backdrop { align-items: center; } .sheet { border-radius: 20px; } }
-.sheet-top { position: sticky; top: 0; z-index: 1; background: var(--surface); padding: 10px 0 8px; margin: 0 -4px 2px; display: flex; justify-content: center; }
+.sheet-body { overflow-y: auto; overscroll-behavior: contain; }
+.sheet-top { position: relative; background: var(--surface); padding: 10px 0 8px; margin: 0 -4px 2px; display: flex; justify-content: center; }
 .sheet-grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin-top: 4px; }
 .sheet-close {
   position: absolute; right: 0; top: 6px; width: 40px; height: 40px; border-radius: 50%; border: 0;
@@ -1713,7 +1717,8 @@ a.setting-row { text-decoration: none; color: inherit; }
 
 /* Seu dia: hábitos e estudos */
 .day-tl-block.habit { border-left-color: var(--accent); background: var(--accent-soft); }
-.day-tl-tag { font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 20px; background: var(--accent-soft); color: var(--accent); margin-left: 4px; vertical-align: 1px; }
+.day-tl-item.habit .day-tl-item-title { display: block; }
+.day-tl-tag { display: inline-block; white-space: nowrap; font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 20px; background: var(--accent-soft); color: var(--accent); margin-left: 4px; vertical-align: 1px; }
 .day-tl-habnum { border: 1px solid var(--accent); background: var(--surface); color: var(--accent); font-size: 12px; font-weight: 700; border-radius: 20px; padding: 1px 7px; cursor: pointer; white-space: nowrap; }
 
 /* Estudos: formulário de agendar */

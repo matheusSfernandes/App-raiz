@@ -34,7 +34,7 @@ No Raiz, clareza significa nomear a ação e mostrar o resultado. Consistência 
 
 Matheus autorizou a implementação em `chatgpt/ajustes-desktop`. As alterações de largura, Perfil e botões valem a partir de 900 px. A escala clara do calendário e o carregamento valem em todas as larguras. A barra de nível ocupa toda a largura interna do cartão.
 
-## Ajustes desktop, Parte 2 | aguardando aprovação de Matheus
+## Ajustes desktop, Parte 2 | aprovada por Matheus em `583092c`
 
 - **Finanças.** No Resumo, “Sem compras no cartão” acompanha Saídas. O pagamento da fatura entra nas saídas do mês em que é registrado. “Inclui compras no cartão” acompanha Gastos por categoria. Cada compra entra pela data do lançamento e o pagamento da fatura fica fora das categorias. O preenchimento de cada trilho usa a fração `r.pct` do total, com arredondamento apenas no texto.
 - **Rotina.** Use “Sem horário” para tarefas datadas sem hora de início, na lista e em Próxima tarefa. Mantenha os rótulos de tarefas sem data.
@@ -42,11 +42,16 @@ Matheus autorizou a implementação em `chatgpt/ajustes-desktop`. As alteraçõe
 - **A partir de 900 px.** Em Para largar, mantenha Remover à direita na linha das ações. Reserve linhas separadas para a confirmação e o formulário de deslize. Preserve a disposição móvel e o estilo destrutivo.
 - **Estudos.** Em Agendar estudo, exiba “Sem horário” inteiro. Data e horário passam a ocupar linhas distintas quando o espaço do formulário não comporta duas colunas de 16 rem com 12 px de intervalo.
 
-## Ajustes desktop, itens 12 a 14 | aguardando aprovação de Matheus
+## Ajustes desktop, itens 12 a 14 | aprovados por Matheus em `bd944cf`
 
 - **Estudos.** Em Horas por semana, reserve duas linhas de 16 px para os totais e 8 px livres até a barra. Em colunas estreitas, quebre entre horas e minutos. A escala é comum às seis semanas, com datas fora da área proporcional.
 - **Treino de hoje.** Nos estados planejado, feito e descanso, use fundo `--surface`, borda `--line`, raio `--radius` e sombra `--shadow`. Selo à esquerda, miniaturas abaixo do texto. Ações à direita a partir de 900 px e abaixo no celular. Iniciar é a ação principal. Trocar treino e Treinar mesmo assim são secundárias. No descanso, mostre a lua linear sobre fundo neutro e indique o próximo treino da agenda semanal, inclusive na virada da semana.
 - **Selo de treino.** Compartilhe `WorkoutBadge` entre o cartão do dia e os modelos pessoais. Use 40 × 40 px, raio de 10 px e distância mínima de 12 px do texto. Misture 25% da cor do plano com 75% de `--surface` ou use `--surface-2` se não houver cor. Letra em `--ink`, contraste mínimo de 4,5:1. Para “A: Peito e tríceps”, exiba A no selo e o restante no título, mantendo o nome completo acessível e salvo. Nos demais formatos, use o halter e preserve o título inteiro. As barras de horário na agenda continuam inalteradas.
+
+## Ajustes móveis, itens 15 e 16 | aguardando aprovação de Matheus
+
+- A ficha de exercício cobre a tela acima da barra inferior e da faixa superior, abaixo dos avisos. Apenas a ilustração e as instruções rolam. Mantenha × e Fechar visíveis, com alvos mínimos de 44 px e recuos para as áreas seguras.
+- Em Seu dia, a etiqueta “hábito” permanece inteira e passa para a linha seguinte quando faltar espaço após o nome.
 
 ## Cor e temas
 

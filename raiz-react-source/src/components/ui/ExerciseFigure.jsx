@@ -23,6 +23,7 @@ export default function ExerciseFigure({ fig, size = 'p', className = '', label 
 export function ExerciseSheet({ name, trigger, onClose }) {
   const ex = findExercise(name);
   const sheetRef = useRef(null);
+  const bodyRef = useRef(null);
   const drag = useRef(null);
   const [dy, setDy] = useState(0);
 
@@ -56,7 +57,7 @@ export function ExerciseSheet({ name, trigger, onClose }) {
 
   function onTouchStart(e) {
     // Só arrasta para fechar quando a ficha está no topo da rolagem
-    if ((sheetRef.current?.scrollTop || 0) > 0) { drag.current = null; return; }
+    if ((bodyRef.current?.scrollTop || 0) > 0) { drag.current = null; return; }
     drag.current = e.touches[0].clientY;
   }
   function onTouchMove(e) {
@@ -79,16 +80,18 @@ export function ExerciseSheet({ name, trigger, onClose }) {
           <div className="sheet-grab" />
           <button type="button" className="sheet-close" aria-label="Fechar" onClick={onClose}>×</button>
         </div>
-        <div className="sheet-fig"><ExerciseFigure fig={ex?.fig} size="g" label={`Ilustração: ${name}`} /></div>
-        <div className="sheet-title">{ex?.name || name}</div>
-        {ex ? (
-          <>
-            <div className="sheet-chips"><span className="chip">{ex.group}</span><span className="chip">{ex.equipment}</span></div>
-            <ol className="sheet-tips">{ex.tips.map((t, i) => <li key={i}>{t}</li>)}</ol>
-          </>
-        ) : (
-          <div className="notif-hint" style={{ marginTop: 8 }}>Exercício personalizado: ainda sem ficha na biblioteca.</div>
-        )}
+        <div className="sheet-body" ref={bodyRef} tabIndex={0} role="region" aria-label="Instruções do exercício">
+          <div className="sheet-fig"><ExerciseFigure fig={ex?.fig} size="g" label={`Ilustração: ${name}`} /></div>
+          <div className="sheet-title">{ex?.name || name}</div>
+          {ex ? (
+            <>
+              <div className="sheet-chips"><span className="chip">{ex.group}</span><span className="chip">{ex.equipment}</span></div>
+              <ol className="sheet-tips">{ex.tips.map((t, i) => <li key={i}>{t}</li>)}</ol>
+            </>
+          ) : (
+            <div className="notif-hint" style={{ marginTop: 8 }}>Exercício personalizado: ainda sem ficha na biblioteca.</div>
+          )}
+        </div>
         <button className="btn" style={{ marginTop: 14 }} onClick={onClose}>Fechar</button>
       </div>
     </div>
