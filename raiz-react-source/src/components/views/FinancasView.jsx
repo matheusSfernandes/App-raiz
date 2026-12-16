@@ -207,6 +207,7 @@ function MonthStats({ month }) {
       <div className="fin-stat"><div className="l">Entradas</div><Money v={cur.inc} className="v in" compactFrom={1e5} /></div>
       <div className="fin-stat">
         <div className="l">Saídas</div><Money v={cur.out} className="v" compactFrom={1e5} />
+        <div className="fin-scope">Sem compras no cartão</div>
         {delta && <div className={`fin-delta ${delta.up ? 'up' : 'down'}`}>{delta.pct > 0 ? '+' : ''}{delta.pct}% vs {monthShort(shiftMonth(month, -1))}</div>}
       </div>
       <div className="fin-stat"><div className="l">Saldo do mês</div><Money v={cur.net} className={`v ${cur.net < 0 ? 'neg' : ''}`} compactFrom={1e5} /></div>
@@ -239,7 +240,6 @@ function CategoryChart({ month, onPick }) {
   const { transactions } = useAppData();
   const rows = spendingByCategory(transactions, month);
   if (!rows.length) return <div className="empty">Nenhum gasto por categoria neste mês.</div>;
-  const max = rows[0].value;
   return (
     <div className="fin-card">
       {rows.map(r => (
@@ -248,7 +248,7 @@ function CategoryChart({ month, onPick }) {
             <span className={`cat-name ${r.name === NO_CAT ? 'muted' : ''}`}>{r.name}</span>
             <span className="cat-val">{brl(r.value)} <span>{Math.round(r.pct * 100)}%</span></span>
           </div>
-          <div className="cat-track"><div className="cat-fill" style={{ width: `${Math.max(2, (r.value / max) * 100)}%` }} /></div>
+          <div className="cat-track"><div className="cat-fill" style={{ width: `${r.pct * 100}%` }} /></div>
         </button>
       ))}
     </div>
@@ -623,6 +623,7 @@ export default function FinancasView({ startNew = false }) {
         <div className="finance-charts">
           <div className="spending-categories">
             <div className="section-title">Gastos por categoria</div>
+            <div className="fin-scope">Inclui compras no cartão</div>
             <CategoryChart month={month} onPick={c => { setCatFilter(c); setTab('movs'); }} />
           </div>
           <div className="spending-months">

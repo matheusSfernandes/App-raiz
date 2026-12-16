@@ -30,9 +30,17 @@ Aplique as [Human Interface Guidelines da Apple](https://developer.apple.com/des
 
 No Raiz, clareza significa nomear a ação e mostrar o resultado. Consistência significa manter navegação, rótulos e controles equivalentes entre módulos. Simplicidade significa revelar detalhes quando necessários. Hierarquia vem da ordem, espaço e peso tipográfico. Adapte esses princípios à web com Inter, elementos HTML semânticos, medidas em pixels CSS e suporte a toque e teclado. A referência de acessibilidade é a [WCAG 2.2 do W3C](https://www.w3.org/TR/WCAG22/), nível AA. A aprovação visual e os testes parciais não certificam conformidade integral com HIG ou WCAG.
 
-## Ajustes desktop, Parte 1 | aguardando aprovação de Matheus
+## Ajustes desktop, Parte 1 | aprovada por Matheus em `6eb6f5a`
 
 Matheus autorizou a implementação em `chatgpt/ajustes-desktop`. As alterações de largura, Perfil e botões valem a partir de 900 px. A escala clara do calendário e o carregamento valem em todas as larguras. A barra de nível ocupa toda a largura interna do cartão.
+
+## Ajustes desktop, Parte 2 | aguardando aprovação de Matheus
+
+- **Finanças.** No Resumo, “Sem compras no cartão” acompanha Saídas. O pagamento da fatura entra nas saídas do mês em que é registrado. “Inclui compras no cartão” acompanha Gastos por categoria. Cada compra entra pela data do lançamento e o pagamento da fatura fica fora das categorias. O preenchimento de cada trilho usa a fração `r.pct` do total, com arredondamento apenas no texto.
+- **Rotina.** Use “Sem horário” para tarefas datadas sem hora de início, na lista e em Próxima tarefa. Mantenha os rótulos de tarefas sem data.
+- **Até 899 px.** A faixa fixa e opaca no topo reserva 64 px mais a área segura superior. Respeite também os recuos laterais do aparelho. Mantenha “Seu dia” em uma linha mesmo com o resumo recolhido. Em Conquistas, alinhe o percentual geral e a comparação à esquerda com a lista de áreas.
+- **A partir de 900 px.** Em Para largar, mantenha Remover à direita na linha das ações. Reserve linhas separadas para a confirmação e o formulário de deslize. Preserve a disposição móvel e o estilo destrutivo.
+- **Estudos.** Em Agendar estudo, exiba “Sem horário” inteiro. Data e horário passam a ocupar linhas distintas quando o espaço do formulário não comporta duas colunas de 16 rem com 12 px de intervalo.
 
 ## Cor e temas
 

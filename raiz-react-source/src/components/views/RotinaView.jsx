@@ -285,7 +285,7 @@ function TaskRow({ task, subs, rule, showReschedule, showListTag, onEdit, onChan
             <span className="category-tag">{task.category || 'Geral'}</span>{task.title}
           </div>
           <div className="meta">
-            {task.date_key ? `${task.start_time || '--:--'}${task.end_time ? ' - ' + task.end_time : ''}` : (showListTag ? horizonLabel(horizonOf(task)) : 'Sem data')}
+            {task.date_key ? `${task.start_time || 'Sem horário'}${task.end_time ? ' - ' + task.end_time : ''}` : (showListTag ? horizonLabel(horizonOf(task)) : 'Sem data')}
             {subs.length ? ` · ${subsDone}/${subs.length} subtarefas` : ''}
             {rule ? ` · ↻ ${describeRecurrence(rule)}` : ''}
             {cleanNotes(task.notes) ? ` · ${cleanNotes(task.notes)}` : ''}
@@ -534,7 +534,7 @@ export default function RotinaView({ startNew = false, onNavigate }) {
         <div className="next-task-card">
           <div className="next-task-label">Próxima tarefa</div>
           <div className="next-task-title">{nextTask.title}</div>
-          <div className="next-task-meta">{nextTask.start_time || '--:--'}{nextTask.end_time ? ` - ${nextTask.end_time}` : ''}</div>
+          <div className="next-task-meta">{nextTask.start_time || 'Sem horário'}{nextTask.end_time ? ` - ${nextTask.end_time}` : ''}</div>
         </div>
       )}
 
