@@ -2111,7 +2111,9 @@ html[data-input="touch"] .cal-day:focus-visible { outline: none; }
     display: flex; align-items: center; gap: 9px; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap;
   }
   .top .greeting { font-size: 24px; }
-  .top .view-title { margin: 0 0 14px; }
+  /* Fora do Início, o título fica ao lado do menu, mas no corpo: rola com a página e só o botão permanece. */
+  .main:not([data-view="inicio"]) .top { padding-top: env(safe-area-inset-top, 0px); }
+  .top .view-title { display: flex; align-items: center; height: 56px; margin: 0 0 4px; padding-left: 54px; font-size: 22px; }
   .main[data-view="inicio"] .top { padding-top: calc(var(--mobile-bar) + 10px); }
   .top .quote { margin: 6px 0 10px; }
 
