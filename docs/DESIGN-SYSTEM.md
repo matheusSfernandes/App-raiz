@@ -274,6 +274,9 @@ Regras aproveitadas das skills `mobile-native` e `web-design-guidelines`, já ad
 | Transições | Liste as propriedades, nunca `transition: all`. Prefira `transform` e `opacity`. |
 | Textos longos | Teste nome curto, médio e muito longo. Em linhas flexíveis, use `min-width: 0` e quebra de texto. |
 | Erros de formulário | Diga o problema e como resolver, e leve o foco ao primeiro campo com erro. Use `useFormError` (`ui/FormHelp.jsx`). Mantenha o botão de salvar ativo, para a mensagem aparecer. Grave com `must()` (`lib/must.js`): se o servidor recusar, avise e deixe o formulário aberto com o texto. |
+| Erros de um toque | Marcar, apagar e mudar a data usam `attempt()` (`AppDataContext`) com `must()`: se não salvar, avise, deixe o item como estava e não mostre confete nem confirmação. O retorno `null` indica falha. |
+| Recusa depois do modo sem internet | O aviso fixo `.offline-refused` (`OfflineBar.jsx`) diz o que não foi salvo e fica até a pessoa tocar em "Entendi". Tabela nova com gravação ganha nome em `NAMES`. |
+| Abertura de tela | Tela nova com leitura própria usa `createLoader` e `useReloadOnSync` (`lib/copy.js`): mostra a cópia do aparelho e atualiza por trás. |
 | Rascunho | Formulário novo usa `useDraft` (`lib/draft.js`) e `DraftNote`: o que foi digitado volta ao reabrir, por até 3 dias, e some ao salvar, cancelar ou sair da conta. Nunca guarde senhas nem links secretos. |
 | Tecla Enter | `lib/enterKey.js` mostra e executa "próximo", "concluir" ou "buscar". Campo com ação própria no Enter declara `enterKeyHint`. |
 | Exclusão | Sempre com confirmação ou opção de desfazer. |

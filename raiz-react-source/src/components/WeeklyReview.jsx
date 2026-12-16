@@ -62,7 +62,7 @@ export default function WeeklyReview() {
   useEffect(() => { load(); }, [load]);
 
   async function bringToToday(t) {
-    await rescheduleTask(t.id, today);
+    if (await rescheduleTask(t.id, today) === null) return;
     showToast(`"${t.title}" foi para hoje.`);
     load();
   }

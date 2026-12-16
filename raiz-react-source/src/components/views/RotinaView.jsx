@@ -4,7 +4,8 @@ import { isStudyMarker, cleanNotes } from '../../lib/study';
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import TimeInput from '../ui/TimeInput';
 import { useAppData } from '../../context/AppDataContext';
-import { must, SAVE_FAILED } from '../../lib/must';
+import { createLoader, useReloadOnSync } from '../../lib/copy';
+import { must, SAVE_FAILED, DELETE_FAILED } from '../../lib/must';
 import { DraftNote, useFormError } from '../ui/FormHelp';
 import { useDraft } from '../../lib/draft';
 import { sb } from '../../lib/supabaseClient';
@@ -179,7 +180,7 @@ function TaskForm({ editing, defaultDate, defaultHorizon, noDateMode, onCancel, 
 }
 
 function SubtaskPanel({ task, subs, onChanged }) {
-  const { user, showToast } = useAppData();
+  const { user, showToast, attempt } = useAppData();
   const [newTitle, setNewTitle] = useState('');
   const [adding, setAdding] = useState(false);
   const addLock = useRef(false);
@@ -195,13 +196,13 @@ function SubtaskPanel({ task, subs, onChanged }) {
     onChanged({ subsOf: task.id });
   }
   async function toggle(s) {
-    await sb.from('subtasks').update({ done: !s.done }).eq('id', s.id);
+    if (await attempt(() => must(sb.from('subtasks').update({ done: !s.done }).eq('id', s.id))) === null) return;
     onChanged({ sub: { ...s, done: !s.done } });
   }
   async function remove(s) {
     if (!confirm(`Apagar a subtarefa "${s.title}"?`)) return;
     const { id } = s;
-    await sb.from('subtasks').delete().eq('id', id);
+    if (await attempt(() => must(sb.from('subtasks').delete().eq('id', id)), DELETE_FAILED) === null) return;
     onChanged({ sub: { id, task_id: task.id }, removed: true });
   }
 
@@ -254,12 +255,12 @@ function MovePanel({ task, allowLists, onToDate, onToList, onCancel }) {
 }
 
 async function stopRecurring(ruleId) {
-  await sb.from('recurring_tasks').update({ active: false }).eq('id', ruleId);
-  await sb.from('tasks').delete().eq('recurring_id', ruleId).eq('done', false).gt('date_key', todayKey());
+  await must(sb.from('recurring_tasks').update({ active: false }).eq('id', ruleId));
+  await must(sb.from('tasks').delete().eq('recurring_id', ruleId).eq('done', false).gt('date_key', todayKey()));
 }
 
 function TaskRow({ task, subs, rule, showReschedule, showListTag, onEdit, onChanged }) {
-  const { toggleTask, deleteTask, rescheduleTask, saveTask, showToast } = useAppData();
+  const { toggleTask, deleteTask, rescheduleTask, saveTask, showToast, attempt } = useAppData();
   const [subOpen, setSubOpen] = useState(false);
   const [rescheduling, setRescheduling] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -268,11 +269,12 @@ function TaskRow({ task, subs, rule, showReschedule, showListTag, onEdit, onChan
   async function handleToggle(evt) {
     const rect = evt.currentTarget.getBoundingClientRect();
     const willBeDone = await toggleTask(task);
+    if (willBeDone === null) return;
     if (willBeDone) { burstConfetti(rect.x, rect.y); playSuccessSound(); }
     onChanged({ id: task.id, done: willBeDone });
   }
   async function handleReschedule(id, newDate) {
-    await rescheduleTask(id, newDate);
+    if (await rescheduleTask(id, newDate) === null) return;
     setRescheduling(false);
     onChanged({ id, date_key: newDate });
   }
@@ -317,16 +319,17 @@ function TaskRow({ task, subs, rule, showReschedule, showListTag, onEdit, onChan
             <>
               <button className="danger" onClick={async () => {
                 if (!confirm(`Apagar "${task.title}" só neste dia? Ela continua se repetindo nos outros.`)) return;
-                await sb.from('recurring_tasks').update({ skip_dates: [...(rule.skip_dates || []), task.date_key] }).eq('id', rule.id);
-                await deleteTask(task.id); onChanged();
+                const skipped = await attempt(() => must(sb.from('recurring_tasks').update({ skip_dates: [...(rule.skip_dates || []), task.date_key] }).eq('id', rule.id)), DELETE_FAILED);
+                if (skipped === null || await deleteTask(task.id) === null) return;
+                onChanged();
               }}><TrashIcon />Apagar só esta</button>
               {rule.active && <button className="danger" onClick={async () => {
                 if (!confirm(`Parar de repetir "${task.title}"? As próximas não serão mais criadas; as já feitas continuam no histórico.`)) return;
-                await stopRecurring(rule.id); onChanged();
+                if (await attempt(() => stopRecurring(rule.id)) !== null) onChanged();
               }}>↻ Parar de repetir</button>}
             </>
           ) : (
-            <button className="danger" onClick={async () => { if (confirm(`Apagar "${task.title}"?`)) { await deleteTask(task.id); onChanged({ id: task.id, removed: true }); } }}><TrashIcon />Apagar</button>
+            <button className="danger" onClick={async () => { if (confirm(`Apagar "${task.title}"?`)) { if (await deleteTask(task.id) !== null) onChanged({ id: task.id, removed: true }); } }}><TrashIcon />Apagar</button>
           )}
         </div>
       )}
@@ -337,7 +340,7 @@ function TaskRow({ task, subs, rule, showReschedule, showListTag, onEdit, onChan
 }
 
 export default function RotinaView({ startNew = false, onNavigate }) {
-  const { user } = useAppData();
+  const { user, attempt } = useAppData();
   const [noDateMode, setNoDateMode] = useState(false);
   const [horizon, setHorizon] = useState('entrada');
   const [recMode, setRecMode] = useState(false);
@@ -351,41 +354,46 @@ export default function RotinaView({ startNew = false, onNavigate }) {
   const [formOpen, setFormOpen] = useState(startNew);
   const [editing, setEditing] = useState(null);
 
-  const loadSubtasksFor = useCallback(async (list) => {
-    if (!list.length) { setSubtasksByTask({}); return; }
-    const { data: subsData } = await sb.from('subtasks').select('*').eq('user_id', user.id).in('task_id', list.map(t => t.id)).order('created_at');
+  const [run] = useState(createLoader);
+  const subtasksOf = useCallback(async (list, db) => {
+    if (!list.length) return {};
+    const { data: subsData } = await db.from('subtasks').select('*').eq('user_id', user.id).in('task_id', list.map(t => t.id)).order('created_at');
     const grouped = {};
     (subsData || []).forEach(s => { grouped[s.task_id] = grouped[s.task_id] || []; grouped[s.task_id].push(s); });
-    setSubtasksByTask(grouped);
+    return grouped;
   }, [user]);
 
-  const loadDay = useCallback(async (dateKey) => {
-    const ruleList = await loadRecurring(user.id);
-    setRules(ruleList);
-    await materializeRecurring(user.id, dateKey, ruleList);
-    const { data: tasksData } = await sb.from('tasks').select('*').eq('user_id', user.id).eq('date_key', dateKey).order('start_time');
-    const list = tasksData || [];
+  const show = useCallback(({ rules: ruleList, list, subs }) => {
+    if (ruleList) setRules(ruleList);
     setViewedTasks(list);
-    await loadSubtasksFor(list);
-  }, [user, loadSubtasksFor]);
+    setSubtasksByTask(subs);
+  }, []);
 
-  const loadNoDate = useCallback(async () => {
-    const { data: tasksData } = await sb.from('tasks').select('*').eq('user_id', user.id).is('date_key', null).order('created_at', { ascending: false });
+  const loadDay = useCallback((dateKey, copy = false) => run(async db => {
+    const ruleList = await loadRecurring(user.id, db);
+    if (db === sb) await materializeRecurring(user.id, dateKey, ruleList);
+    const { data: tasksData } = await db.from('tasks').select('*').eq('user_id', user.id).eq('date_key', dateKey).order('start_time');
     const list = tasksData || [];
-    setViewedTasks(list);
-    await loadSubtasksFor(list);
-  }, [user, loadSubtasksFor]);
+    return { rules: ruleList, list, subs: await subtasksOf(list, db) };
+  }, show, { copy }), [user, subtasksOf, run, show]);
+
+  const loadNoDate = useCallback((copy = false) => run(async db => {
+    const { data: tasksData } = await db.from('tasks').select('*').eq('user_id', user.id).is('date_key', null).order('created_at', { ascending: false });
+    const list = tasksData || [];
+    return { list, subs: await subtasksOf(list, db) };
+  }, show, { copy }), [user, subtasksOf, run, show]);
 
   useEffect(() => {
     if (weekMode) return;
     if (recMode) loadRecurring(user.id).then(setRules);
-    else if (noDateMode) loadNoDate();
-    else loadDay(viewedDate);
+    else if (noDateMode) loadNoDate(true);
+    else loadDay(viewedDate, true);
   }, [weekMode, recMode, noDateMode, viewedDate, loadDay, loadNoDate, user]);
 
   // B6: depois de uma ação na lista, ajusta só o item mexido em vez de recarregar o dia
   async function applyChange(change) {
-    if (!change) { refresh(); return; }
+    // sem detalhe, ou com uma leitura ainda a caminho (que traria o estado antigo): lê de novo
+    if (!change || run.busy()) { refresh(); return; }
     if (change.sub) {
       const { sub, removed } = change;
       setSubtasksByTask(m => {
@@ -409,6 +417,7 @@ export default function RotinaView({ startNew = false, onNavigate }) {
     if (noDateMode) loadNoDate();
     else loadDay(viewedDate);
   }
+  useReloadOnSync(() => { if (!weekMode) refresh(); });
 
   function changeDay(deltaDays) {
     const d = new Date(viewedDate + 'T12:00:00');
@@ -512,7 +521,7 @@ export default function RotinaView({ startNew = false, onNavigate }) {
               </div>
               <button className="del-btn" aria-label="Parar de repetir" onClick={async () => {
                 if (!confirm(`Parar de repetir "${r.title}"? As próximas não serão mais criadas; as já feitas continuam no histórico.`)) return;
-                await stopRecurring(r.id); refresh();
+                if (await attempt(() => stopRecurring(r.id)) !== null) refresh();
               }}><TrashIcon /></button>
             </div>
           ))}

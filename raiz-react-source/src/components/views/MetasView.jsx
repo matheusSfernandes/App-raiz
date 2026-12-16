@@ -1,7 +1,8 @@
 import DateInput from '../ui/DateInput';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAppData } from '../../context/AppDataContext';
-import { must, SAVE_FAILED } from '../../lib/must';
+import { createLoader, useReloadOnSync } from '../../lib/copy';
+import { must, SAVE_FAILED, DELETE_FAILED } from '../../lib/must';
 import { sb } from '../../lib/supabaseClient';
 import { CATEGORIES, AREA_COLORS } from '../../lib/helpers';
 import { loadGoals, cachedGoals, goalProgress, deadlineLabel, GOAL_STAGES, goalStage, stageFields, suggestedTitle } from '../../lib/goals';
@@ -116,7 +117,7 @@ export function GoalForm({ editing, onCancel, onSaved, workoutOnly = false, exer
 }
 
 function GoalCard({ goal, open, onToggleOpen, onChanged, onEdit, board }) {
-  const { user, showToast } = useAppData();
+  const { user, showToast, attempt } = useAppData();
   const [newStep, setNewStep] = useState('');
   const { total, done, pct, text: autoText } = goalProgress(goal);
   const deadline = deadlineLabel(goal);
@@ -126,9 +127,12 @@ function GoalCard({ goal, open, onToggleOpen, onChanged, onEdit, board }) {
   async function toggleStep(step, e) {
     const nowDone = !step.done;
     const r = e.currentTarget.getBoundingClientRect();
-    await sb.from('goal_steps').update({ done: nowDone, done_at: nowDone ? new Date().toISOString() : null }).eq('id', step.id);
-    // Primeira etapa feita: a meta passa para Em andamento
-    if (nowDone && !goal.started_at) await sb.from('goals').update({ started_at: new Date().toISOString() }).eq('id', goal.id);
+    const saved = await attempt(async () => {
+      await must(sb.from('goal_steps').update({ done: nowDone, done_at: nowDone ? new Date().toISOString() : null }).eq('id', step.id));
+      // Primeira etapa feita: a meta passa para Em andamento
+      if (nowDone && !goal.started_at) await must(sb.from('goals').update({ started_at: new Date().toISOString() }).eq('id', goal.id));
+    });
+    if (saved === null) return;
     if (nowDone) {
       playSuccessSound();
       if (done + 1 === total && !finished) {
@@ -151,14 +155,14 @@ function GoalCard({ goal, open, onToggleOpen, onChanged, onEdit, board }) {
 
   async function removeStep(step) {
     if (!window.confirm(`Excluir a etapa "${step.title}"?`)) return;
-    await sb.from('goal_steps').delete().eq('id', step.id);
+    if (await attempt(() => must(sb.from('goal_steps').delete().eq('id', step.id)), DELETE_FAILED) === null) return;
     onChanged();
   }
 
   async function toggleFinished(e) {
     const value = finished ? null : new Date().toISOString();
     const r = e.currentTarget.getBoundingClientRect();
-    await sb.from('goals').update(stageFields(goal, finished ? 'doing' : 'done')).eq('id', goal.id);
+    if (await attempt(() => must(sb.from('goals').update(stageFields(goal, finished ? 'doing' : 'done')).eq('id', goal.id))) === null) return;
     if (!finished) {
       burstConfetti(r.left + r.width / 2, r.top);
       playSuccessSound();
@@ -169,7 +173,7 @@ function GoalCard({ goal, open, onToggleOpen, onChanged, onEdit, board }) {
 
   async function moveTo(stage, e) {
     const r = e.currentTarget.getBoundingClientRect();
-    await sb.from('goals').update(stageFields(goal, stage)).eq('id', goal.id);
+    if (await attempt(() => must(sb.from('goals').update(stageFields(goal, stage)).eq('id', goal.id))) === null) return;
     if (stage === 'done') {
       burstConfetti(r.left + r.width / 2, r.top);
       playSuccessSound();
@@ -185,7 +189,7 @@ function GoalCard({ goal, open, onToggleOpen, onChanged, onEdit, board }) {
 
   async function removeGoal() {
     if (!window.confirm(`Excluir a meta "${goal.title}" e as etapas dela?`)) return;
-    await sb.from('goals').delete().eq('id', goal.id);
+    if (await attempt(() => must(sb.from('goals').delete().eq('id', goal.id)), DELETE_FAILED) === null) return;
     onChanged();
   }
 
@@ -257,8 +261,10 @@ export default function MetasView() {
   const [showDone, setShowDone] = useState(false);
   const [view, setView] = useState(readView);
 
-  const reload = useCallback(() => loadGoals(user.id).then(setGoals), [user.id]);
-  useEffect(() => { reload(); }, [reload]);
+  const [run] = useState(createLoader);
+  const reload = useCallback(copy => run(db => loadGoals(user.id, db), setGoals, { copy: copy === true }), [user.id, run]);
+  useEffect(() => { reload(!cachedGoals(user.id)); }, [reload, user.id]);
+  useReloadOnSync(reload);
 
   function chooseView(v) {
     setView(v);

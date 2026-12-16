@@ -1,7 +1,8 @@
 import { PanelTabs, moveSelection } from '../TabBar';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useAppData } from '../../context/AppDataContext';
-import { must, SAVE_FAILED } from '../../lib/must';
+import { createLoader, useReloadOnSync } from '../../lib/copy';
+import { must, SAVE_FAILED, DELETE_FAILED } from '../../lib/must';
 import { sb } from '../../lib/supabaseClient';
 import { todayKey, formatKeyBR, dateToKey } from '../../lib/helpers';
 import { DumbbellIcon, InlineIcon, NavIcon, PlusIcon, CheckIcon, TrashIcon, PencilIcon } from '../ui/Icons';
@@ -360,7 +361,7 @@ function TemplateCard({ t, open, onToggle, onUse, using, onInfo }) {
 }
 
 function PlansTab({ plans, onChanged, onStart, startChooser, onChooserShown }) {
-  const { user, showToast } = useAppData();
+  const { user, showToast, attempt } = useAppData();
   const [formOpen, setFormOpen] = useState(false);
   const [chooser, setChooser] = useState(!!startChooser);
   useEffect(() => { if (startChooser) onChooserShown(); }, [startChooser, onChooserShown]);
@@ -372,7 +373,7 @@ function PlansTab({ plans, onChanged, onStart, startChooser, onChooserShown }) {
 
   async function remove(p) {
     if (!confirm(`Apagar o modelo "${p.name}"? O histórico dos treinos feitos continua salvo.`)) return;
-    await sb.from('workout_plans').delete().eq('id', p.id);
+    if (await attempt(() => must(sb.from('workout_plans').delete().eq('id', p.id)), DELETE_FAILED) === null) return;
     onChanged();
   }
 
@@ -934,7 +935,14 @@ function TrainTab({ plans, schedule, slots, sessions, sets, draft, setDraft, las
         });
       });
     });
-    await sb.from('workout_sets').insert(rows);
+    const { error: setsError } = await sb.from('workout_sets').insert(rows);
+    if (setsError) {
+      // as séries não entraram: desfaz o treino vazio e mantém tudo na tela para tentar de novo
+      await sb.from('workout_sessions').delete().eq('id', session.id);
+      lock.current = false; setSaving(false);
+      showToast('Não deu para salvar. Tente de novo.', undefined, { urgent: true });
+      return;
+    }
     const reachedGoals = await completeWorkoutGoals(user.id, session.id).catch(() => []);
     lock.current = false;
     setSaving(false);
@@ -1384,6 +1392,7 @@ function SessionList({ sessions, sets, plans, onRemove }) {
 }
 
 function HistoryTab({ sessions, sets, plans, plannedDays, onChanged }) {
+  const { attempt } = useAppData();
   const exerciseNames = useMemo(() => {
     const count = {};
     sets.forEach(s => { count[s.exercise_name] = (count[s.exercise_name] || 0) + 1; });
@@ -1405,7 +1414,7 @@ function HistoryTab({ sessions, sets, plans, plannedDays, onChanged }) {
 
   async function remove(se) {
     if (!confirm(`Apagar o treino de ${formatKeyBR(se.date_key)}?`)) return;
-    await sb.from('workout_sessions').delete().eq('id', se.id);
+    if (await attempt(() => must(sb.from('workout_sessions').delete().eq('id', se.id)), DELETE_FAILED) === null) return;
     notifyWorkoutChanged();
     onChanged();
   }
@@ -1462,14 +1471,14 @@ export default function TreinoView({ onNavigate }) {
 
   const setRest = useCallback(rest => setDraft(d => (d ? { ...d, rest } : d)), [setDraft]);
 
-  const load = useCallback(async () => {
-    const [p, e, s, st, sc] = await Promise.all([
-      sb.from('workout_plans').select('*').eq('user_id', user.id).order('created_at'),
-      sb.from('workout_plan_exercises').select('*').eq('user_id', user.id).order('position'),
-      sb.from('workout_sessions').select('*').eq('user_id', user.id).order('date_key', { ascending: false }).order('created_at', { ascending: false }),
-      sb.from('workout_sets').select('*').eq('user_id', user.id).order('set_number'),
-      sb.from('workout_schedule').select('*').eq('user_id', user.id),
-    ]);
+  const [run] = useState(createLoader);
+  const load = useCallback(copy => run(db => Promise.all([
+    db.from('workout_plans').select('*').eq('user_id', user.id).order('created_at'),
+    db.from('workout_plan_exercises').select('*').eq('user_id', user.id).order('position'),
+    db.from('workout_sessions').select('*').eq('user_id', user.id).order('date_key', { ascending: false }).order('created_at', { ascending: false }),
+    db.from('workout_sets').select('*').eq('user_id', user.id).order('set_number'),
+    db.from('workout_schedule').select('*').eq('user_id', user.id),
+  ]), ([p, e, s, st, sc]) => {
     if (p.error || e.error || s.error || st.error) { setStatus('missing'); return; }
     const exByPlan = {};
     (e.data || []).forEach(x => { (exByPlan[x.plan_id] = exByPlan[x.plan_id] || []).push(x); });
@@ -1482,9 +1491,10 @@ export default function TreinoView({ onNavigate }) {
     setSchedule(sch);
     setSlots(sl);
     setStatus('ok');
-  }, [user]);
+  }, { copy: copy === true }), [user, run]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { load(true); }, [load]);
+  useReloadOnSync(load);
 
   // Última vez que cada exercício foi feito: séries, reps e carga máxima
   const lastByExercise = useMemo(() => {

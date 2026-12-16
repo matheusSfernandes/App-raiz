@@ -5,6 +5,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useAppData } from '../../context/AppDataContext';
 import { sb } from '../../lib/supabaseClient';
+import { createLoader, useReloadOnSync } from '../../lib/copy';
 import { todayKey, dateToKey } from '../../lib/helpers';
 import { loadRecurring, materializeRecurring } from '../../lib/recurring';
 import { HORIZONS, horizonOf } from '../../lib/horizons';
@@ -64,20 +65,29 @@ export default function SemanaPanel({ onNavigate }) {
   const [loading, setLoading] = useState(true);
   const [events, setEvents] = useState([]);
 
-  const load = useCallback(async () => {
+  const [run] = useState(createLoader);
+  const load = useCallback(copy => {
     setLoading(true);
-    const rules = await loadRecurring(user.id);
-    await Promise.all(days.map(d => materializeRecurring(user.id, d, rules)));
-    const [{ data: a }, { data: b }] = await Promise.all([
-      sb.from('tasks').select('*').eq('user_id', user.id).gte('date_key', days[0]).lte('date_key', days[6]).order('start_time'),
-      sb.from('tasks').select('*').eq('user_id', user.id).is('date_key', null).eq('done', false).order('created_at'),
-    ]);
-    setDated(a || []);
-    setUndated(b || []);
-    setLoading(false);
-  }, [user, days]);
+    return run(async db => {
+      if (db === sb) {
+        const rules = await loadRecurring(user.id);
+        await Promise.all(days.map(d => materializeRecurring(user.id, d, rules)));
+      }
+      return Promise.all([
+        db.from('tasks').select('*').eq('user_id', user.id).gte('date_key', days[0]).lte('date_key', days[6]).order('start_time'),
+        db.from('tasks').select('*').eq('user_id', user.id).is('date_key', null).eq('done', false).order('created_at'),
+      ]);
+    }, ([a, b]) => {
+      setDated(a.data || []);
+      setUndated(b.data || []);
+      setLoading(false);
+    }, { copy });
+  }, [user, days, run]);
+  // Mudou algo enquanto o servidor ainda respondia: lê de novo, para a resposta antiga não desfazer na tela
+  const settle = () => { if (run.busy()) load(false); };
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { load(true); }, [load]);
+  useReloadOnSync(() => load(false));
 
   useEffect(() => {
     let alive = true;
@@ -109,18 +119,21 @@ export default function SemanaPanel({ onNavigate }) {
   async function handleToggle(task, evt) {
     const rect = evt.currentTarget.getBoundingClientRect();
     const willBeDone = await toggleTask(task);
+    if (willBeDone === null) return;
     if (willBeDone) { burstConfetti(rect.x, rect.y); playSuccessSound(); }
     setDated(list => list.map(t => (t.id === task.id ? { ...t, done: willBeDone } : t)));
+    settle();
   }
 
   async function moveToDay(task, day) {
     setSelected(null);
-    await rescheduleTask(task.id, day);
+    if (await rescheduleTask(task.id, day) === null) return;
     const moved = { ...task, date_key: day };
     setUndated(list => list.filter(t => t.id !== task.id));
     setDated(list => (days.includes(day)
       ? [...list.filter(t => t.id !== task.id), moved]
       : list.filter(t => t.id !== task.id)));
+    settle();
   }
   async function moveToList(task, key) {
     setSelected(null);
@@ -128,6 +141,7 @@ export default function SemanaPanel({ onNavigate }) {
     try { await saveTask(task.id, fields); } catch { showToast('Não consegui salvar. Tente de novo.', undefined, { urgent: true }); return; }
     setDated(list => list.filter(t => t.id !== task.id));
     setUndated(list => [...list.filter(t => t.id !== task.id), { ...task, ...fields }]);
+    settle();
   }
 
   async function addTask(title, fields) {
@@ -142,6 +156,7 @@ export default function SemanaPanel({ onNavigate }) {
     } else {
       setUndated(list => [...list, data]);
     }
+    settle();
   }
 
   function MoveBar({ task }) {

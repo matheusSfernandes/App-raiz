@@ -4,6 +4,8 @@ import { useAppData } from '../context/AppDataContext';
 import { DraftNote, useFormError } from './ui/FormHelp';
 import { useDraft } from '../lib/draft';
 import { sb } from '../lib/supabaseClient';
+import { createLoader, useReloadOnSync } from '../lib/copy';
+import { must, DELETE_FAILED } from '../lib/must';
 import { todayKey } from '../lib/helpers';
 import { quitStats, QUIT_LIMITS } from '../lib/quit';
 
@@ -74,7 +76,7 @@ function QuitCard({ habit, events, reload }) {
 
   const registerSlip = () => run(async () => {
     const today = todayKey();
-    await sb.from('quit_habits').update({ best_days: Math.max(habit.best_days || 0, s.current) }).eq('id', habit.id);
+    await must(sb.from('quit_habits').update({ best_days: Math.max(habit.best_days || 0, s.current) }).eq('id', habit.id));
     const { error } = await sb.from('quit_events').insert({ user_id: user.id, quit_id: habit.id, date_key: today, kind: 'slip', trigger_note: note.trim() || null });
     if (error) throw error;
     setSlipOpen(false); setNote('');
@@ -87,9 +89,9 @@ function QuitCard({ habit, events, reload }) {
   const undoUse = () => run(async () => {
     const mine = events.filter(e => e.quit_id === habit.id && e.kind === 'use' && e.date_key === todayKey())
       .sort((a, b) => (a.created_at < b.created_at ? 1 : -1))[0];
-    if (mine) await sb.from('quit_events').delete().eq('id', mine.id);
+    if (mine) await must(sb.from('quit_events').delete().eq('id', mine.id));
   });
-  const remove = () => run(async () => { await sb.from('quit_habits').delete().eq('id', habit.id); });
+  const remove = () => run(async () => { await must(sb.from('quit_habits').delete().eq('id', habit.id)); }, DELETE_FAILED);
 
   const reduce = s.mode === 'reduce';
   const over = reduce && s.usesToday > s.limit;
@@ -148,15 +150,16 @@ export default function QuitSection() {
   const [formOpen, setFormOpen] = useState(false);
   const [shown, setShown] = useState(PAGE);
 
-  const reload = useCallback(async () => {
-    const [h, e] = await Promise.all([
-      sb.from('quit_habits').select('*').eq('user_id', user.id).order('created_at'),
-      sb.from('quit_events').select('*').eq('user_id', user.id),
-    ]);
+  const [run] = useState(createLoader);
+  const reload = useCallback(copy => run(db => Promise.all([
+    db.from('quit_habits').select('*').eq('user_id', user.id).order('created_at'),
+    db.from('quit_events').select('*').eq('user_id', user.id),
+  ]), ([h, e]) => {
     setHabits(h.data || []);
     setEvents(e.data || []);
-  }, [user]);
-  useEffect(() => { reload(); }, [reload]);
+  }, { copy: copy === true }), [user, run]);
+  useEffect(() => { reload(true); }, [reload]);
+  useReloadOnSync(reload);
 
   if (!habits) return null;
   return (

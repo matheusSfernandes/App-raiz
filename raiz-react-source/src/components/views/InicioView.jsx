@@ -7,6 +7,7 @@ import { moneyFit, cashBalance } from '../../lib/finance';
 import JournalCard from '../JournalCard';
 import WelcomeGuide from '../WelcomeGuide';
 import DayTimeline from '../DayTimeline';
+import { createLoader } from '../../lib/copy';
 import { loadGoals, cachedGoals, goalProgress, deadlineLabel } from '../../lib/goals';
 import { useWorkoutRange, workoutForDay } from '../../lib/workoutDay';
 
@@ -61,7 +62,7 @@ function Sprout({ pct }) {
   );
 }
 
-function TodayCard({ habits, tasks, workout, maxStreak, balance }) {
+function TodayCard({ habits, tasks, tasksReady, workout, maxStreak, balance }) {
   const today = todayKey();
   const habitsToday = todayHabits(habits);
   const habitsDone = habitsToday.filter(h => h.last_done === today).length;
@@ -93,7 +94,7 @@ function TodayCard({ habits, tasks, workout, maxStreak, balance }) {
           <div className="mini-track"><div className="mini-fill" style={{ width: `${habitsPct * 100}%` }} /></div>
         </div>
         <div>
-          <div className="today-line-top"><span>Tarefas</span><span>{tasksDone}/{tasks.length}</span></div>
+          <div className="today-line-top"><span>Tarefas</span><span>{tasksReady ? `${tasksDone}/${tasks.length}` : '…'}</span></div>
           <div className="mini-track"><div className="mini-fill" style={{ width: `${tasksPct * 100}%` }} /></div>
         </div>
         {hasWorkout && (
@@ -114,7 +115,7 @@ function TodayCard({ habits, tasks, workout, maxStreak, balance }) {
 function GoalsHome({ onNavigate }) {
   const { user } = useAppData();
   const [goals, setGoals] = useState(() => cachedGoals(user.id));
-  useEffect(() => { loadGoals(user.id).then(setGoals); }, [user.id]);
+  useEffect(() => { createLoader()(db => loadGoals(user.id, db), setGoals, { copy: !cachedGoals(user.id) }); }, [user.id]);
   if (!goals) return null;
   const active = goals.filter(g => !g.done_at)
     .sort((a, b) => (a.target_date || '9999').localeCompare(b.target_date || '9999')).slice(0, 3);
@@ -139,7 +140,7 @@ function GoalsHome({ onNavigate }) {
 }
 
 export default function InicioView({ onNavigate }) {
-  const { habits, tasks, transactions, profile, user } = useAppData();
+  const { habits, tasks, tasksReady, transactions, profile, user } = useAppData();
   const today = todayKey();
   const workoutData = useWorkoutRange(user?.id, today, today);
   const workout = useMemo(() => workoutForDay(workoutData, today), [workoutData, today]);
@@ -169,7 +170,7 @@ export default function InicioView({ onNavigate }) {
     <div className="view active">
       <WelcomeGuide onNavigate={onNavigate} />
       <GoalCard profile={profile} />
-      <TodayCard habits={habits} tasks={tasks} workout={workout} maxStreak={maxStreak} balance={balance} />
+      <TodayCard habits={habits} tasks={tasks} tasksReady={tasksReady} workout={workout} maxStreak={maxStreak} balance={balance} />
       <DayTimeline onNavigate={onNavigate} workout={workout} />
 
       <JournalCard />

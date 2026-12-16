@@ -20,7 +20,7 @@ function readOpen() { try { return localStorage.getItem(OPEN_KEY) !== '0'; } cat
 const fmt = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}h${String(m % 60).padStart(2, '0')}`;
 
 export default function DayTimeline({ onNavigate, workout = null }) {
-  const { tasks, toggleTask, toggleHabit, habits, user } = useAppData();
+  const { tasks, tasksReady, toggleTask, toggleHabit, habits, user } = useAppData();
   const [events, setEvents] = useState([]);
   const dayKey = todayKey();
   const [now, setNow] = useState(nowMin);
@@ -222,7 +222,7 @@ export default function DayTimeline({ onNavigate, workout = null }) {
             </div>
           ))}
           {untimed.length === 0 ? (workout && workout.s === null || untimedHabits.length ? null : 
-            <div className="day-tl-empty">{tasks.length ? 'Todas as tarefas de hoje têm horário.' : 'Nenhuma tarefa sem horário.'}</div>
+            <div className="day-tl-empty">{!tasksReady ? 'Carregando tarefas…' : tasks.length ? 'Todas as tarefas de hoje têm horário.' : 'Nenhuma tarefa sem horário.'}</div>
           ) : untimed.map(t => (
             <div key={t.id} className={`day-tl-item ${t.done ? 'done' : ''}`}>
               <button className={`check small ${t.done ? 'checked' : ''}`} aria-label={t.done ? 'Desmarcar' : 'Concluir'} onClick={ev => toggle(t, ev)}><CheckIcon /></button>

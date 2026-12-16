@@ -7,7 +7,7 @@ export const NAV_ITEMS = [
   { view: 'financas', label: 'Finanças', path: 'M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6', inTabbar: true },
   { view: 'historico', label: 'Histórico', rect: true, inTabbar: true },
   { view: 'conquistas', label: 'Conquistas', trophy: true, inTabbar: false },
-  { view: 'foco', label: 'Estudos', target: true, inTabbar: false },
+  { view: 'foco', label: 'Estudos', book: true, inTabbar: false },
   { view: 'perfil', label: 'Perfil', person: true, inTabbar: false },
 ];
 
@@ -27,8 +27,8 @@ export function NavIcon({ item }) {
   if (item.trophy) {
     return (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 01-10 0V4z" /><path d="M7 6H4a1 1 0 000 5h1M17 6h3a1 1 0 010 5h-1" /></svg>);
   }
-  if (item.target) {
-    return (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4" /></svg>);
+  if (item.book) {
+    return (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 6.5C10 5 7 4.5 3 4.5v13.5c4 0 7 .5 9 2 2-1.5 5-2 9-2V4.5c-4 0-7 .5-9 2z" /><path d="M12 6.5V20" /></svg>);
   }
   if (item.flag) {
     return (<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5" /></svg>);

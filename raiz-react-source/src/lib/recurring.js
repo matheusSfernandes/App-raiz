@@ -33,8 +33,8 @@ export function describeRecurrence(r) {
 
 export { DAY_LETTERS };
 
-export async function loadRecurring(userId) {
-  const { data, error } = await sb.from('recurring_tasks').select('*').eq('user_id', userId).order('created_at');
+export async function loadRecurring(userId, db = sb) {
+  const { data, error } = await db.from('recurring_tasks').select('*').eq('user_id', userId).order('created_at');
   if (error) return [];
   return data || [];
 }
