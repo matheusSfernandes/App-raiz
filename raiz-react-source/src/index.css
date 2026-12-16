@@ -19,9 +19,9 @@
   --warn-soft: rgba(143,98,21,0.12);
   --info: #3A6EA5;
   --heat-0: #E9E9E4;
-  --heat-1: #D6E4DB;
-  --heat-2: #A9C9B6;
-  --heat-3: #A0D4AC;
+  --heat-1: #C9E3CF;
+  --heat-2: #93CBA3;
+  --heat-3: #57AB73;
   --heat-4: #16803D;
   --heat-ink: #1B1C1A;
   --shadow: 0 1px 2px rgba(20,20,18,0.04), 0 4px 16px rgba(20,20,18,0.04);
@@ -496,7 +496,7 @@ button { font-family: inherit; }
 }
 .level-name { font-weight: 600; font-size: 18px; }
 .level-pts { font-size: 14px; color: var(--ink-soft); }
-.level-card .level-bar-track { height: 9px; max-width: 36rem; }
+.level-card .level-bar-track { height: 9px; }
 .level-bar-track { height: 6px; border-radius: 4px; background: var(--surface-2); margin-top: 14px; overflow: hidden; }
 .level-bar-fill { height: 100%; background: var(--accent); border-radius: 4px; transition: width 180ms ease; }
 .level-next { font-size: 14px; color: var(--ink-soft); margin-top: 8px; }
@@ -884,7 +884,15 @@ button { font-family: inherit; }
   width: 28px; height: 28px; border-radius: 50%;
   border: 2.5px solid var(--surface-2); border-top-color: var(--accent);
 }
-.loading-text { font-size: 14px; color: var(--ink-soft); }
+@keyframes loading-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: no-preference) {
+  .spinner { animation: loading-spin .8s linear infinite; }
+}
+.loading-text, .loading-state::after { font-size: 14px; color: var(--ink-soft); }
+@media (prefers-reduced-motion: reduce) {
+  .loading-state:has(.spinner) > .loading-text { display: none; }
+  .loading-state:has(.spinner)::after { content: "Carregando…"; }
+}
 
 .toast-container {
   position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 10000;
@@ -1800,17 +1808,29 @@ a.setting-row { text-decoration: none; color: inherit; }
 
 /* ============ Refinamento visual: layout e responsividade (lote 2) ============ */
 @media (min-width: 900px) {
-  .main { --module-width: 880px; container-type: inline-size; }
-  .main[data-view="inicio"] { --module-width: 1080px; }
-  .main[data-view="rotina"]:has(.week-grid), .main[data-view="metas"]:has(.goal-board) { --module-width: 1200px; }
-  .main[data-view="financas"] { --module-width: 1120px; }
-  .main[data-view="foco"] { --module-width: 1080px; }
-  .main[data-view="historico"] { --module-width: 960px; }
-  .main[data-view="perfil"] { --module-width: 1080px; }
-  .main > .top, .main > .content {
-    width: 100%; max-width: var(--module-width);
-    padding-inline: clamp(24px, 3vw, 40px);
+  .main {
+    --column: 860px;
+    --gutter: clamp(24px, 3vw, 40px);
+    container-type: inline-size;
+    scrollbar-gutter: stable;
   }
+  .main > .top, .main > .content {
+    width: 100%;
+    max-width: calc(var(--column) + 2 * var(--gutter));
+    padding-inline: var(--gutter);
+  }
+  .main > .content { overflow: visible; }
+  /* A grade pode usar a margem direita livre, preservando o recuo mínimo. */
+  .week-grid:not(.lists), .goal-board {
+    width: clamp(100%, calc((100cqw + var(--column)) / 2 - var(--gutter)), min(1200px, 100cqw - 2 * var(--gutter)));
+  }
+  .main .content .btn:not(form *) {
+    width: fit-content;
+    max-width: 100%;
+    flex: 0 0 auto;
+    min-height: 44px;
+  }
+  .main .content :is(.btn-row, .tr-actions, .goal-actions) { flex-wrap: wrap; }
   .main[data-view="inicio"] .today-card { gap: 24px; padding: 24px; }
   .main[data-view="rotina"] .week-grid {
     grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 16px;
@@ -1941,7 +1961,6 @@ button.cal-day:focus-visible, .field > :focus-visible {
 }
 @media (min-width: 900px) {
   .main .add-form, .main .study-form { max-width: 640px; }
-  .main[data-view="financas"]:has(.tx-list) { --module-width: 900px; }
   .goal-item:not(.goal-col .goal-item) .goal-head {
     display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); column-gap: 24px; align-items: center;
   }

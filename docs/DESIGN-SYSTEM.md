@@ -30,6 +30,10 @@ Aplique as [Human Interface Guidelines da Apple](https://developer.apple.com/des
 
 No Raiz, clareza significa nomear a ação e mostrar o resultado. Consistência significa manter navegação, rótulos e controles equivalentes entre módulos. Simplicidade significa revelar detalhes quando necessários. Hierarquia vem da ordem, espaço e peso tipográfico. Adapte esses princípios à web com Inter, elementos HTML semânticos, medidas em pixels CSS e suporte a toque e teclado. A referência de acessibilidade é a [WCAG 2.2 do W3C](https://www.w3.org/TR/WCAG22/), nível AA. A aprovação visual e os testes parciais não certificam conformidade integral com HIG ou WCAG.
 
+## Ajustes desktop, Parte 1 | aguardando aprovação de Matheus
+
+Matheus autorizou a implementação em `chatgpt/ajustes-desktop`. As alterações de largura, Perfil e botões valem a partir de 900 px. A escala clara do calendário e o carregamento valem em todas as larguras. A barra de nível ocupa toda a largura interna do cartão.
+
 ## Cor e temas
 
 Use as variáveis de [index.css](../raiz-react-source/src/index.css), incluindo os ajustes finais da cascata. [theme.js](../raiz-react-source/src/lib/theme.js) guarda `raiz_theme` no aparelho. Claro e Escuro definem `data-theme` como `light` e `dark`. Automático (`auto`) remove o atributo e acompanha `prefers-color-scheme`. A barra do navegador acompanha o fundo. Respeite a escolha mesmo quando contrariar o sistema.
@@ -56,9 +60,9 @@ Use as variáveis de [index.css](../raiz-react-source/src/index.css), incluindo 
 | `--warn-soft` | #8F6215 a 12% | #D8A84A a 14% | Fundo de atenção |
 | `--info` | #3A6EA5 | #7FA8D6 | Informação |
 | `--heat-0` | #E9E9E4 | #232624 | Calendário, intensidade mínima |
-| `--heat-1` | #D6E4DB | #24382D | Intensidade 1 |
-| `--heat-2` | #A9C9B6 | #2F5240 | Intensidade 2 |
-| `--heat-3` | #A0D4AC | #38704E | Intensidade 3 |
+| `--heat-1` | #C9E3CF | #24382D | Intensidade 1 |
+| `--heat-2` | #93CBA3 | #2F5240 | Intensidade 2 |
+| `--heat-3` | #57AB73 | #38704E | Intensidade 3 |
 | `--heat-4` | #16803D | #53CF91 | Intensidade máxima, texto em `--accent-ink` |
 | `--heat-ink` | #1B1C1A | #ECECE8 | Texto nas intensidades 0 a 3 |
 
@@ -147,6 +151,8 @@ Preserve nomes, identificadores, metas, categorias, pontos, níveis e critérios
 | Necessidade | Padrão obrigatório |
 |---|---|
 | Ação principal | `.btn` com fundo de destaque, texto em `--accent-ink` e verbo específico. Dê prioridade a uma ação por contexto. |
+| Botões no desktop | Ações dentro de telas e cartões acompanham o texto, com altura mínima de 44 px. Botões de envio podem ocupar a largura do formulário. Mantenha “Treinar mesmo assim” em uma linha. |
+| Carregamento | O círculo gira continuamente em 0,8 s por volta, com velocidade linear. Com movimento reduzido, fica parado e mostra “Carregando…”. |
 | Ação secundária | `.btn.ghost` com fundo transparente, borda de controle e texto principal. Use para cancelar ou voltar. |
 | Ação terciária | `.link-btn` para ações leves como “Ver todas”. Preserve área de toque e foco. |
 | Ação destrutiva | Texto explícito, cor de perigo e confirmação quando houver perda. Use `.danger-btn` ou variante destrutiva de link com contorno. Separe da opção segura. |
@@ -187,18 +193,15 @@ Na barra inferior, use Início, Rotina, Hábitos, Finanças, Histórico e Perfil
 
 | Módulo ou contexto | Largura máxima |
 |---|---|
-| Padrão, incluindo Hábitos, Treino, Conquistas, Rotina e Metas em lista | 880 px |
-| Início, Estudos (`foco`) e Perfil | 1.080 px |
-| Rotina com grade semanal e Metas com quadro | 1.200 px |
-| Finanças | 1.120 px, ou 900 px quando há `.tx-list` |
-| Histórico | 960 px, com calendário, navegação e legenda de até 620 px |
-| Formulários `.add-form` e `.study-form` | 640 px |
+| Dez módulos, títulos, abas e conteúdo | 860 px úteis, centralizados na área principal, além do recuo lateral |
+| Grade dos dias da Semana em Rotina e quadro de Metas | 1.200 px, com expansão só à direita, mantendo a origem da coluna e sem rolagem horizontal da página |
+| Calendário do Histórico | 620 px dentro da coluna |
 | Autenticação | 420 px |
 
 Considere também a largura interna de `.main` após descontar o menu. As consultas de contêiner são distintas dos pontos de quebra da janela.
 
 - **Até 720 px internos**, o quadro volta à rolagem horizontal com colunas de 260 px.
-- **A partir de 850 px internos**, anel e broto ficam lado a lado. A agenda usa proporção 3:2. Gráficos financeiros, Perfil e Histórico com detalhe usam duas colunas. Estudos usa 4:5. O intervalo entre colunas dessas grades é 32 px.
+- **A partir de 850 px internos**, anel e broto ficam lado a lado. A agenda usa proporção 3:2. Gráficos financeiros, Perfil e Histórico com detalhe usam duas colunas. Estudos mantém duas colunas. No Perfil, Aparência fica após Nível à esquerda. Preferências, Agenda e Seus dados ficam à direita. O intervalo entre colunas dessas grades é 32 px.
 - **A partir de 900 px internos**, a semana usa quatro colunas. Antes disso, no desktop, encaixa colunas de 210 px conforme o espaço. O gráfico semanal de estudos no desktop tem 200 px de altura e barras de até 48 px.
 
 ## Acessibilidade

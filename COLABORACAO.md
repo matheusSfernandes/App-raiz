@@ -56,7 +56,10 @@ Nenhuma IA pode substituir a identidade visual aprovada por suas preferências e
 
 - **Lote 5.4 (ChatGPT, `chatgpt/refinamento-visual`, 77de2a6)** Após auditoria 5.3, P01 corrigida no service worker e ícone maskable de R04 incluído. [Testes e limites](docs/PWA.md). Build e lint passaram com os avisos anteriores.
 
+- **Ajustes desktop, Parte 1 (ChatGPT, `chatgpt/ajustes-desktop`, base aeab0dd)** Coluna útil de 860 px, exceções para Semana e Quadro, Perfil, barra de nível, ações, carregamento e calendário claro. Desvio de 0 px entre títulos no Chromium a 1366 e 1536 px, nos dois temas e estados da lateral. Build OK e três avisos anteriores de lint.
+
 ## Retomada (para qualquer IA continuar)
+- **Ajustes desktop:** aguardando aprovação de Matheus para a Parte 1. Não iniciar a Parte 2 nem abrir PR.
 Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABORACAO.md no repositório matheusSfernandes/App-raiz, siga o Estado atual e a seção Retomada. Não trabalhe na main."*
 - **Refinamento visual:** aguardar aprovação de Matheus para o 5.4. Não iniciar outras correções, abrir PR ou integrar à main. Pendentes PWA instalado e dispositivos físicos, inclusive o alvo Sair.
 - **Pendências:** validar em aparelhos físicos, Safari e leitores de tela. Conferir datas em pt-BR nas configurações regionais dos dispositivos. Um possível refinamento botânico das medalhas depende de proposta e aprovação futura.

@@ -186,8 +186,7 @@ export default function PerfilView({ onNavigate }) {
             <div><div className="setting-text">Conquistas</div><div className="setting-sub">{levelInfo ? `${levelInfo.unlockedCount} de ${ACHIEVEMENTS.length} desbloqueadas` : 'Ver todas'}</div></div>
             <span className="chev">›</span>
           </button>
-        </div>
-        <div className="profile-settings">
+
           <div className="section-title">Aparência</div>
           <div className="segmented" role="group" aria-label="Tema">
             <button aria-pressed={theme === 'light'} className={`seg-btn ${theme === 'light' ? 'active' : ''}`} onClick={() => chooseTheme('light')}>Claro</button>
@@ -195,7 +194,8 @@ export default function PerfilView({ onNavigate }) {
             <button aria-pressed={theme === 'auto'} className={`seg-btn ${theme === 'auto' ? 'active' : ''}`} onClick={() => chooseTheme('auto')}>Automático</button>
           </div>
           <div className="notif-hint">Automático segue o tema do seu celular ou computador.</div>
-
+        </div>
+        <div className="profile-settings">
           <div className="section-title">Preferências</div>
           <button className="setting-row" role="switch" aria-checked={pushOn} onClick={togglePush} disabled={pushBusy}>
             <div><div className="setting-text">Lembretes no celular</div><div className="setting-sub">{
