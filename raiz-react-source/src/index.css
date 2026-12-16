@@ -2105,18 +2105,10 @@ html[data-input="touch"] .cal-day:focus-visible { outline: none; }
   }
   .hamburger-btn:active { background-color: var(--accent-soft); color: var(--accent); }
   .hamburger-btn svg { width: 20px; height: 20px; }
-  /* Marca do Início: logo redonda com o nome numa etiqueta sobre a borda de baixo. */
-  html:has(.main[data-view="inicio"]) { --mobile-bar: calc(80px + env(safe-area-inset-top, 0px)); }
-  .main[data-view="inicio"] .top-row { align-items: flex-start; }
-  .main[data-view="inicio"] .hamburger-btn { margin-top: 6px; }
+  /* Marca do Início: logo e "Raiz" lado a lado, no centro da tela e na altura do menu. */
   .top-brand {
-    position: absolute; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 4px); transform: translateX(-50%);
-    display: flex; flex-direction: column; align-items: center;
-  }
-  .top-brand .logo-mark { border-radius: 50%; }
-  .top-brand span {
-    position: relative; margin-top: -7px; padding: 4px 11px; border: 1px solid var(--line); border-radius: 999px;
-    background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.3; white-space: nowrap;
+    position: absolute; left: 50%; top: env(safe-area-inset-top, 0px); bottom: 0; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 9px; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap;
   }
   .top .greeting { font-size: 24px; }
   .top .view-title { margin: 0 0 14px; }

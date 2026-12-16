@@ -101,7 +101,7 @@ function AppShell() {
           <div className={`top-row ${scrolled ? 'scrolled' : ''}`}>
             <button ref={menuButton} className="hamburger-btn" onClick={() => setDrawerOpen(true)}
               aria-label="Menu" aria-haspopup="dialog" aria-controls="sidebar-dialog" aria-expanded={drawerOpen}><HamburgerIcon /></button>
-            {isHome && <div className="top-brand"><LogoMark size={52} /><span>Hábito Raiz</span></div>}
+            {isHome && <div className="top-brand"><LogoMark size={26} />Raiz</div>}
           </div>
           <div className="eyebrow">{DAY_NAMES[now.getDay()].toUpperCase()}, {now.toLocaleDateString('pt-BR')}</div>
           {isHome ? (
