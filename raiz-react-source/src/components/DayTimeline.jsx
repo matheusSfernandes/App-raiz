@@ -70,6 +70,12 @@ export default function DayTimeline({ onNavigate, workout = null }) {
     timedEvents.forEach(x => timedList.push({ event: x.ev, s: x.s, e: x.e, start: x.start, end: x.end }));
     if (workout && workout.s !== null) timedList.push({ workout, s: workout.s, e: workout.e });
     timedList.sort((a, b) => a.s - b.s || a.e - b.e);
+    // Reserve na grade o espaço de toque, sem mudar os horários reais.
+    const checkHeight = 44;
+    const laneEnd = item => {
+      const minHeight = item.task || item.habit ? checkHeight : 24;
+      return Math.max(item.e, item.s + (minHeight + 2) * 60 / HOUR_PX);
+    };
     // tarefas que se sobrepõem dividem a largura em faixas
     const lanesEnd = [];
     let group = [];
@@ -77,11 +83,12 @@ export default function DayTimeline({ onNavigate, workout = null }) {
     const flush = () => { const n = Math.max(1, ...group.map(g => g.lane + 1)); group.forEach(g => { g.lanes = n; }); group = []; };
     timedList.forEach(item => {
       if (item.s >= groupEnd && group.length) { flush(); lanesEnd.length = 0; }
+      const visualEnd = laneEnd(item);
       let lane = lanesEnd.findIndex(end => end <= item.s);
-      if (lane === -1) { lane = lanesEnd.length; lanesEnd.push(item.e); } else lanesEnd[lane] = item.e;
+      if (lane === -1) { lane = lanesEnd.length; lanesEnd.push(visualEnd); } else lanesEnd[lane] = visualEnd;
       item.lane = lane;
       group.push(item);
-      groupEnd = Math.max(groupEnd, item.e);
+      groupEnd = Math.max(groupEnd, visualEnd);
     });
     if (group.length) flush();
     untimedList.sort((a, b) => (a.done - b.done) || (b.flagged - a.flagged));
@@ -146,7 +153,7 @@ export default function DayTimeline({ onNavigate, workout = null }) {
       )}
       {open && <div className="day-tl-body">
         <div className="day-tl-scroll" ref={scroller} aria-label="Agenda de hoje">
-          <div className="day-tl-grid" style={{ height: (lastHour - firstHour) * HOUR_PX + PAD * 2 }}>
+          <div className="day-tl-grid" style={{ height: (lastHour - firstHour) * HOUR_PX + PAD * 2, minWidth: 46 + 100 * Math.max(1, ...timed.map(item => item.lanes)) }}>
             {hours.map(h => (
               <div key={h} className="day-tl-hour" style={{ top: (h - firstHour) * HOUR_PX + PAD }}>
                 {/* O marcador já identifica a hora quando ocupa este espaço na régua. */}

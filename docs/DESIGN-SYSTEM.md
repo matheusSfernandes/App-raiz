@@ -38,7 +38,7 @@ Matheus autorizou a implementação em `chatgpt/ajustes-desktop`. As alteraçõe
 
 - **Finanças.** No Resumo, “Sem compras no cartão” acompanha Saídas. O pagamento da fatura entra nas saídas do mês em que é registrado. “Inclui compras no cartão” acompanha Gastos por categoria. Cada compra entra pela data do lançamento e o pagamento da fatura fica fora das categorias. O preenchimento de cada trilho usa a fração `r.pct` do total, com arredondamento apenas no texto.
 - **Rotina.** Use “Sem horário” para tarefas datadas sem hora de início, na lista e em Próxima tarefa. Mantenha os rótulos de tarefas sem data.
-- **Até 899 px.** A faixa fixa e opaca no topo reserva 64 px mais a área segura superior. Respeite também os recuos laterais do aparelho. Mantenha “Seu dia” em uma linha mesmo com o resumo recolhido. Em Conquistas, alinhe o percentual geral e a comparação à esquerda com a lista de áreas.
+- **Até 899 px.** A faixa fixa e opaca no topo reserva 52 px mais a área segura superior. Respeite também os recuos laterais do aparelho. Mantenha “Seu dia” em uma linha mesmo com o resumo recolhido. Em Conquistas, alinhe o percentual geral e a comparação à esquerda com a lista de áreas.
 - **A partir de 900 px.** Em Para largar, mantenha Remover à direita na linha das ações. Reserve linhas separadas para a confirmação e o formulário de deslize. Preserve a disposição móvel e o estilo destrutivo.
 - **Estudos.** Em Agendar estudo, exiba “Sem horário” inteiro. Data e horário passam a ocupar linhas distintas quando o espaço do formulário não comporta duas colunas de 16 rem com 12 px de intervalo.
 
@@ -48,10 +48,17 @@ Matheus autorizou a implementação em `chatgpt/ajustes-desktop`. As alteraçõe
 - **Treino de hoje.** Nos estados planejado, feito e descanso, use fundo `--surface`, borda `--line`, raio `--radius` e sombra `--shadow`. Selo à esquerda, miniaturas abaixo do texto. Ações à direita a partir de 900 px e abaixo no celular. Iniciar é a ação principal. Trocar treino e Treinar mesmo assim são secundárias. No descanso, mostre a lua linear sobre fundo neutro e indique o próximo treino da agenda semanal, inclusive na virada da semana.
 - **Selo de treino.** Compartilhe `WorkoutBadge` entre o cartão do dia e os modelos pessoais. Use 40 × 40 px, raio de 10 px e distância mínima de 12 px do texto. Misture 25% da cor do plano com 75% de `--surface` ou use `--surface-2` se não houver cor. Letra em `--ink`, contraste mínimo de 4,5:1. Para “A: Peito e tríceps”, exiba A no selo e o restante no título, mantendo o nome completo acessível e salvo. Nos demais formatos, use o halter e preserve o título inteiro. As barras de horário na agenda continuam inalteradas.
 
-## Ajustes móveis, itens 15 e 16 | aguardando aprovação de Matheus
+## Ajustes móveis, itens 15 e 16 | aprovados por Matheus em `3fce665`
 
 - A ficha de exercício cobre a tela acima da barra inferior e da faixa superior, abaixo dos avisos. Apenas a ilustração e as instruções rolam. Mantenha × e Fechar visíveis, com alvos mínimos de 44 px e recuos para as áreas seguras.
 - Em Seu dia, a etiqueta “hábito” permanece inteira e passa para a linha seguinte quando faltar espaço após o nome.
+
+## Proporções | aguardando aprovação de Matheus
+
+- Separe desenho e toque. Reserve pelo menos 44 × 44 px por ação, sem sobrepor alvos vizinhos. Filtros, Editar semana, Editar do Perfil e períodos do Treino têm 34 px visuais e fonte de 13 px. Deixe 10 px entre fileiras de filtros.
+- Em Seu dia e Semana, use quadrados de 22 px dentro do alvo. Em Para largar, Remover é texto vermelho sem caixa. Sim e Não continuam botões.
+- Até 899 px, use apenas o ícone de menu de 22 px no topo. Ao abrir, foque a navegação sem contorno e preserve o foco visível por teclado nos botões. Sair fica no menu. Data só no Início, setas sem caixa e barra inferior opaca em `--surface`.
+- Nesse tamanho, alinhe ações de criação à direita com 36 px visuais. No Perfil, mantenha rótulo e valor lado a lado. Em Conquistas, reserve 9 px acima e abaixo de cada área.
 
 ## Cor e temas
 
@@ -170,7 +177,7 @@ Preserve nomes, identificadores, metas, categorias, pontos, níveis e critérios
 | Necessidade | Padrão obrigatório |
 |---|---|
 | Ação principal | `.btn` com fundo de destaque, texto em `--accent-ink` e verbo específico. Dê prioridade a uma ação por contexto. |
-| Botões no desktop | Ações dentro de telas e cartões acompanham o texto, com altura mínima de 44 px. Botões de envio podem ocupar a largura do formulário. Mantenha “Treinar mesmo assim” em uma linha. |
+| Botões no desktop | Ações dentro de telas e cartões acompanham o texto, com alvo mínimo de 44 px. Botões de envio podem ocupar a largura do formulário. Mantenha “Treinar mesmo assim” em uma linha. |
 | Carregamento | O círculo gira continuamente em 0,8 s por volta, com velocidade linear. Com movimento reduzido, fica parado e mostra “Carregando…”. |
 | Ação secundária | `.btn.ghost` com fundo transparente, borda de controle e texto principal. Use para cancelar ou voltar. |
 | Ação terciária | `.link-btn` para ações leves como “Ver todas”. Preserve área de toque e foco. |

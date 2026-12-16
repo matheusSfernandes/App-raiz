@@ -66,8 +66,10 @@ Nenhuma IA pode substituir a identidade visual aprovada por suas preferências e
 
 - **Figuras do Treino (16/12, Claude, `claude/figuras-treino`, base 3fce665)** 36 figuras antigas com traço cinza fino reforçadas para o peso das novas (script `registro/etapa-9-treino-biblioteca/reforcar-tracos.py`). Cantos brancos no Safari corrigidos com recorte e isolamento do cartão. Cache de figuras v2. Inclui tudo de `chatgpt/ajustes-desktop`. Aguardando Matheus ver a prévia no iPhone.
 
+- **Proporções (ChatGPT, `chatgpt/proporcoes`, base `e61de31` de `claude/figuras-treino`)** Menu, barras, ações compactas, agenda, Perfil e Conquistas. Desenho separado do alvo de toque. Itens 1 a 12 aguardando aprovação de Matheus.
+
 ## Retomada (para qualquer IA continuar)
-- **Ajustes desktop:** Parte 1 aprovada por Matheus em `6eb6f5a`. Matheus aprovou a Parte 2 (`583092c`) e os itens 12 a 14 (`bd944cf`). Aguardar aprovação dos itens 15 e 16. Não abrir PR nem integrar à main.
+- **Ajustes desktop:** Parte 1 aprovada por Matheus em `6eb6f5a`. Matheus aprovou a Parte 2 (`583092c`) e os itens 12 a 14 (`bd944cf`). Itens 15 e 16 aprovados por Matheus em `3fce665`. Não abrir PR nem integrar à main.
 Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABORACAO.md no repositório matheusSfernandes/App-raiz, siga o Estado atual e a seção Retomada. Não trabalhe na main."*
 - **Refinamento visual:** aguardar aprovação de Matheus para o 5.4. Não iniciar outras correções, abrir PR ou integrar à main. Pendentes PWA instalado e dispositivos físicos, inclusive o alvo Sair.
 - **Pendências:** validar em aparelhos físicos, Safari e leitores de tela. Conferir datas em pt-BR nas configurações regionais dos dispositivos. Um possível refinamento botânico das medalhas depende de proposta e aprovação futura.

@@ -90,7 +90,6 @@ function AppShell() {
           <div className="top-row">
             <button ref={menuButton} className="hamburger-btn" onClick={() => setDrawerOpen(true)}
               aria-label="Menu" aria-haspopup="dialog" aria-controls="sidebar-dialog" aria-expanded={drawerOpen}><HamburgerIcon /></button>
-            <button className="logout-btn" onClick={() => sb.auth.signOut()}>Sair</button>
           </div>
           <div className="eyebrow">{DAY_NAMES[now.getDay()].toUpperCase()}, {now.toLocaleDateString('pt-BR')}</div>
           {isHome ? (

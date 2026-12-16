@@ -152,8 +152,10 @@ export default function QuitSection() {
   if (!habits) return null;
   return (
     <div className="quit-section">
-      <div className="section-title">Para largar <span className="count">{habits.length}</span></div>
-      {!formOpen && <button type="button" className="btn add-toggle ghost" onClick={() => setFormOpen(true)}><PlusIcon />Algo para largar</button>}
+      <div className="create-heading">
+        <div className="section-title">Para largar <span className="count">{habits.length}</span></div>
+        {!formOpen && <button type="button" className="btn add-toggle ghost" onClick={() => setFormOpen(true)}><PlusIcon />Algo para largar</button>}
+      </div>
       {formOpen && <QuitForm onCancel={() => setFormOpen(false)} onSaved={() => { setFormOpen(false); reload(); }} />}
       {habits.length === 0 && !formOpen && <div className="empty">Escolha o que quer reduzir ou deixar de fazer e acompanhe os dias de progresso.</div>}
       {habits.slice(0, shown).map(h => <QuitCard key={h.id} habit={h} events={events} reload={reload} />)}

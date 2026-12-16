@@ -390,8 +390,10 @@ function PlansTab({ plans, onChanged, onStart, startChooser, onChooserShown }) {
 
   return (
     <>
-      <div className="tr-sub">Seus treinos</div>
-      {!formOpen && !chooser && <button type="button" className={`btn add-toggle${openId ? ' ghost' : ''}`} onClick={() => setChooser(true)}><PlusIcon />Novo treino</button>}
+      <div className="create-heading">
+        <div className="tr-sub">Seus treinos</div>
+        {!formOpen && !chooser && <button type="button" className={`btn add-toggle${openId ? ' ghost' : ''}`} onClick={() => setChooser(true)}><PlusIcon />Novo treino</button>}
+      </div>
       {chooser && !formOpen && (
         <div className="nw-choose">
           <button type="button" className="nw-opt" onClick={() => { setChooser(false); readyRef.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' }); }}>

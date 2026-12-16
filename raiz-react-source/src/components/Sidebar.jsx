@@ -11,7 +11,6 @@ export default function Sidebar({ open, onClose, triggerRef, view, onNavigate })
   const [desktop, setDesktop] = useState(() => window.matchMedia('(min-width: 900px)').matches);
   const dialogRef = useRef(null);
   const navRef = useRef(null);
-  const closeButton = useRef(null);
   const transferFocus = useRef(false);
   const [collapsed, setCollapsed] = useState(readCollapsed);
   function toggleCollapsed() {
@@ -46,7 +45,7 @@ export default function Sidebar({ open, onClose, triggerRef, view, onNavigate })
     document.body.style.top = `-${y}px`;
     // O diálogo nativo também torna inertes a barra inferior e os avisos.
     dialog.showModal();
-    closeButton.current.focus();
+    navRef.current.focus({ preventScroll: true });
     return () => {
       dialog.close();
       document.body.classList.remove('drawer-locked');
@@ -60,7 +59,7 @@ export default function Sidebar({ open, onClose, triggerRef, view, onNavigate })
     if (event.key !== 'Tab') return;
     const buttons = navRef.current.querySelectorAll('button:enabled');
     const first = buttons[0], last = buttons[buttons.length - 1];
-    if (event.target === (event.shiftKey ? first : last)) {
+    if (event.target === navRef.current || event.target === (event.shiftKey ? first : last)) {
       event.preventDefault();
       (event.shiftKey ? last : first).focus();
     }
@@ -76,7 +75,7 @@ export default function Sidebar({ open, onClose, triggerRef, view, onNavigate })
             <PanelIcon />
           </button>
         ) : (
-          <button type="button" ref={closeButton} className="sidebar-close" aria-label="Fechar menu" onClick={onClose}>
+          <button type="button" className="sidebar-close" aria-label="Fechar menu" onClick={onClose}>
             <NavIcon item={{ path: 'M6 6l12 12M18 6L6 18' }} />
           </button>
         )}
