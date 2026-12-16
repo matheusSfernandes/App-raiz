@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAppData } from '../../context/AppDataContext';
 import { sb } from '../../lib/supabaseClient';
 import { CATEGORIES, AREA_COLORS } from '../../lib/helpers';
-import { loadGoals, goalProgress, deadlineLabel, GOAL_STAGES, goalStage, stageFields, suggestedTitle } from '../../lib/goals';
+import { loadGoals, cachedGoals, goalProgress, deadlineLabel, GOAL_STAGES, goalStage, stageFields, suggestedTitle } from '../../lib/goals';
 import WorkoutGoalFields, { emptyWorkoutGoal, workoutGoalFromRow, workoutGoalProblem, workoutGoalColumns } from '../ui/WorkoutGoalFields';
 import { PlusIcon, CheckIcon, PencilIcon, TrashIcon } from '../ui/Icons';
 import { burstConfetti, playSuccessSound } from '../../lib/effects';
@@ -232,7 +232,7 @@ function readView() { try { return localStorage.getItem(VIEW_KEY) === 'board' ? 
 
 export default function MetasView() {
   const { user } = useAppData();
-  const [goals, setGoals] = useState(null);
+  const [goals, setGoals] = useState(() => cachedGoals(user.id));
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [openId, setOpenId] = useState(null);

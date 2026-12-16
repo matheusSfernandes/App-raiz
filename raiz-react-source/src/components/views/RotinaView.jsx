@@ -282,10 +282,11 @@ function TaskRow({ task, subs, rule, showReschedule, showListTag, onEdit, onChan
           <div className="title">
             {task.flagged && <span className="flag-mark"><FlagIcon /></span>}
             {task.priority && task.priority !== 'none' && <span className={`prio-dot ${task.priority}`} />}
-            <span className="category-tag">{task.category || 'Geral'}</span>{task.title}
+            {task.title}
           </div>
           <div className="meta">
             {task.date_key ? `${task.start_time || 'Sem horário'}${task.end_time ? ' - ' + task.end_time : ''}` : (showListTag ? horizonLabel(horizonOf(task)) : 'Sem data')}
+            {` · ${task.category || 'Geral'}`}
             {subs.length ? ` · ${subsDone}/${subs.length} subtarefas` : ''}
             {rule ? ` · ↻ ${describeRecurrence(rule)}` : ''}
             {cleanNotes(task.notes) ? ` · ${cleanNotes(task.notes)}` : ''}
@@ -492,9 +493,9 @@ export default function RotinaView({ startNew = false, onNavigate }) {
               <div className="row-body">
                 <div className="title">
                   {r.priority && r.priority !== 'none' && <span className={`prio-dot ${r.priority}`} />}
-                  <span className="category-tag">{r.category || 'Geral'}</span>{r.title}
+                  {r.title}
                 </div>
-                <div className="meta">↻ {describeRecurrence(r)}{r.start_time ? ` · ${r.start_time}${r.end_time ? ' - ' + r.end_time : ''}` : ''} · desde {new Date(r.start_date + 'T12:00:00').toLocaleDateString('pt-BR')}</div>
+                <div className="meta">↻ {describeRecurrence(r)}{r.start_time ? ` · ${r.start_time}${r.end_time ? ' - ' + r.end_time : ''}` : ''} · {r.category || 'Geral'} · desde {new Date(r.start_date + 'T12:00:00').toLocaleDateString('pt-BR')}</div>
               </div>
               <button className="del-btn" aria-label="Parar de repetir" onClick={async () => {
                 if (!confirm(`Parar de repetir "${r.title}"? As próximas não serão mais criadas; as já feitas continuam no histórico.`)) return;

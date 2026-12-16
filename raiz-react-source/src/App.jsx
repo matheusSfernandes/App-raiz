@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { sb, storedSession } from './lib/supabaseClient';
 import { clearOfflineData } from './lib/offline';
 import { sessionShouldEnd } from './lib/remember';
@@ -62,6 +62,17 @@ function AppShell() {
     };
   }, []);
 
+  // No celular quem rola é a página: cada tela começa do topo (roda depois de o menu devolver a rolagem)
+  useLayoutEffect(() => { window.scrollTo(0, 0); }, [view]);
+
+  // Ao rolar, a barra de cima (menu e nome da tela) ganha uma linha que a separa do conteúdo
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => { if (!document.body.classList.contains('drawer-locked')) setScrolled(window.scrollY > 4); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   // intent 'novo': abre a tela já com o formulário de criação aberto (usado pelo guia do primeiro acesso)
   function navigate(v, intent = null) {
     if (v !== view) history.pushState({ view: v }, '', v === 'inicio' ? location.pathname : `?view=${v}`);
@@ -87,9 +98,12 @@ function AppShell() {
       <Sidebar open={drawerOpen} onClose={closeDrawer} triggerRef={menuButton} view={view} onNavigate={navigate} />
       <div className="main" data-view={view}>
         <div className="top">
-          <div className="top-row">
+          <div className={`top-row ${scrolled ? 'scrolled' : ''}`}>
             <button ref={menuButton} className="hamburger-btn" onClick={() => setDrawerOpen(true)}
               aria-label="Menu" aria-haspopup="dialog" aria-controls="sidebar-dialog" aria-expanded={drawerOpen}><HamburgerIcon /></button>
+            <div className="top-row-title" aria-hidden="true">
+              {isHome ? <>{greet}{nameSuffix}<small>{DAY_NAMES[now.getDay()]}, {now.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })}</small></> : viewLabel}
+            </div>
           </div>
           <div className="eyebrow">{DAY_NAMES[now.getDay()].toUpperCase()}, {now.toLocaleDateString('pt-BR')}</div>
           {isHome ? (

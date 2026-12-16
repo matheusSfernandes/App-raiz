@@ -7,7 +7,7 @@ import { moneyFit, cashBalance } from '../../lib/finance';
 import JournalCard from '../JournalCard';
 import WelcomeGuide from '../WelcomeGuide';
 import DayTimeline from '../DayTimeline';
-import { loadGoals, goalProgress, deadlineLabel } from '../../lib/goals';
+import { loadGoals, cachedGoals, goalProgress, deadlineLabel } from '../../lib/goals';
 import { useWorkoutRange, workoutForDay } from '../../lib/workoutDay';
 
 function GoalCard({ profile }) {
@@ -113,7 +113,7 @@ function TodayCard({ habits, tasks, workout, maxStreak, balance }) {
 
 function GoalsHome({ onNavigate }) {
   const { user } = useAppData();
-  const [goals, setGoals] = useState(null);
+  const [goals, setGoals] = useState(() => cachedGoals(user.id));
   useEffect(() => { loadGoals(user.id).then(setGoals); }, [user.id]);
   if (!goals) return null;
   const active = goals.filter(g => !g.done_at)
