@@ -133,6 +133,7 @@ function GoalCard({ goal, open, onToggleOpen, onChanged, onEdit, board }) {
   }
 
   async function removeStep(step) {
+    if (!window.confirm(`Excluir a etapa "${step.title}"?`)) return;
     await sb.from('goal_steps').delete().eq('id', step.id);
     onChanged();
   }
@@ -202,7 +203,7 @@ function GoalCard({ goal, open, onToggleOpen, onChanged, onEdit, board }) {
           {!goal.metric && <div className="goal-add-step">
             <label className="field">
               <span>Nova etapa</span>
-              <input type="text" value={newStep} maxLength={120}
+              <input type="text" value={newStep} maxLength={120} enterKeyHint="done"
                 onChange={e => setNewStep(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') addStep(); }} />
             </label>
             <button className="btn ghost" onClick={addStep} disabled={!newStep.trim()} aria-label="Adicionar etapa">{board ? '+' : 'Adicionar'}</button>

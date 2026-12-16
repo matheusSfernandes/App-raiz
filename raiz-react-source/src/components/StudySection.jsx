@@ -159,7 +159,7 @@ function RegisterForm({ subjects, reload }) {
       {useFree && (
         <label className="field">
           <span>O que você estudou?</span>
-          <input type="text" maxLength={80} placeholder="Ex.: Macroeconomia, capítulo 3" value={other}
+          <input type="text" maxLength={80} enterKeyHint="done" placeholder="Ex.: Macroeconomia, capítulo 3" value={other}
             onChange={e => setOther(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') save(); }} />
         </label>
       )}

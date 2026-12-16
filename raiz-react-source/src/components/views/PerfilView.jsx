@@ -3,6 +3,7 @@ import { LevelCard } from '../ui/ProgressSymbols';
 import { useState, useEffect } from 'react';
 import { useAppData } from '../../context/AppDataContext';
 import { todayKey } from '../../lib/helpers';
+import { brl } from '../../lib/finance';
 import { computeAchievements, ACHIEVEMENTS, loadAchievementStats } from '../../lib/achievements';
 import { sb } from '../../lib/supabaseClient';
 import { getTheme, setTheme } from '../../lib/theme';
@@ -156,7 +157,7 @@ export default function PerfilView({ onNavigate }) {
               <ProfileValue label="Data" value={profile.goal_date && displayDate(profile.goal_date)} fallback="Não definida" />
 
               <div className="section-title">Orçamento mensal</div>
-              <ProfileValue label="Limite de gastos" value={profile.budget_limit ? `R$ ${Number(profile.budget_limit).toFixed(2)}` : null} />
+              <ProfileValue label="Limite de gastos" value={profile.budget_limit ? brl(profile.budget_limit) : null} />
             </>
           ) : (
             <>
@@ -169,7 +170,7 @@ export default function PerfilView({ onNavigate }) {
               <div className="profile-field"><label htmlFor="profile-goalDate">Data</label><DateInput id="profile-goalDate" value={draft.goalDate} onChange={e => setField('goalDate', e.target.value)} /></div>
 
               <div className="section-title">Orçamento mensal</div>
-              <div className="profile-field"><label htmlFor="profile-budgetLimit">Limite de gastos (R$)</label><input id="profile-budgetLimit" type="number" value={draft.budgetLimit} onChange={e => setField('budgetLimit', e.target.value)} placeholder="Ex: 1500" /></div>
+              <div className="profile-field"><label htmlFor="profile-budgetLimit">Limite de gastos (R$)</label><input id="profile-budgetLimit" type="number" inputMode="decimal" value={draft.budgetLimit} onChange={e => setField('budgetLimit', e.target.value)} placeholder="Ex: 1500" /></div>
 
               <div className="btn-row" style={{ marginTop: 16 }}>
                 <button className="btn ghost" onClick={cancelEditing}>Cancelar</button>

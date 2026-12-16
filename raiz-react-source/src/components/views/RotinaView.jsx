@@ -187,7 +187,9 @@ function SubtaskPanel({ task, subs, onChanged }) {
     await sb.from('subtasks').update({ done: !s.done }).eq('id', s.id);
     onChanged({ sub: { ...s, done: !s.done } });
   }
-  async function remove(id) {
+  async function remove(s) {
+    if (!confirm(`Apagar a subtarefa "${s.title}"?`)) return;
+    const { id } = s;
     await sb.from('subtasks').delete().eq('id', id);
     onChanged({ sub: { id, task_id: task.id }, removed: true });
   }
@@ -199,13 +201,13 @@ function SubtaskPanel({ task, subs, onChanged }) {
           <div key={s.id} className={`subtask-row ${s.done ? 'done' : ''}`}>
             <button className={`check small ${s.done ? 'checked' : ''}`} aria-label={`Concluir subtarefa: ${s.title}`} aria-pressed={s.done} onClick={() => toggle(s)}><CheckIcon /></button>
             <span className="subtask-title">{s.title}</span>
-            <button className="del-btn" aria-label="Apagar subtarefa" onClick={() => remove(s.id)}><TrashIcon /></button>
+            <button className="del-btn" aria-label="Apagar subtarefa" onClick={() => remove(s)}><TrashIcon /></button>
           </div>
         ))}
         <div className="subtask-add">
           <label className="field">
             <span>Nova subtarefa</span>
-            <input type="text" value={newTitle}
+            <input type="text" value={newTitle} enterKeyHint="done"
               onChange={e => setNewTitle(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && handleAdd()} />
           </label>

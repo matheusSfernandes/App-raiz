@@ -95,7 +95,7 @@ export default function JournalCard({ dateKey = todayKey(), title, onSaved }) {
         ))}
       </div>
       <div className="journal-note">
-        <input type="text" maxLength={200} placeholder="Uma linha sobre o dia (opcional)" value={note}
+        <input type="text" maxLength={200} aria-label="Uma linha sobre o dia" enterKeyHint="done" placeholder="Uma linha sobre o dia (opcional)" value={note}
           disabled={!loaded} onChange={e => setNote(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter' && noteChanged) save({}); }} />
         {noteChanged && <button className="btn" disabled={saving} onClick={() => save({})}>Salvar</button>}
@@ -129,7 +129,7 @@ export default function JournalCard({ dateKey = todayKey(), title, onSaved }) {
             {[1, 2, 3].map(n => (
               <div className="jx-line" key={n}>
                 <span className="jx-num">{n}</span>
-                <input type="text" maxLength={120} placeholder="Algo bom, mesmo que pequeno"
+                <input type="text" maxLength={120} aria-label={`Coisa boa ${n} de 3`} placeholder="Algo bom, mesmo que pequeno"
                   value={extra[`good_${n}`]} onChange={e => setX(`good_${n}`, e.target.value)} />
               </div>
             ))}
@@ -139,12 +139,12 @@ export default function JournalCard({ dateKey = todayKey(), title, onSaved }) {
             <h4><TargetIcon /> Plano para amanhã <small>se X, então Y</small></h4>
             <div className="jx-line">
               <span className="jx-tag">Se</span>
-              <input type="text" maxLength={120} placeholder="der vontade de pular o treino"
+              <input type="text" maxLength={120} aria-label="Plano para amanhã: se" placeholder="der vontade de pular o treino"
                 value={extra.plan_if} onChange={e => setX('plan_if', e.target.value)} />
             </div>
             <div className="jx-line">
               <span className="jx-tag">Então</span>
-              <input type="text" maxLength={120} placeholder="coloco o tênis e vou 10 minutos"
+              <input type="text" maxLength={120} aria-label="Plano para amanhã: então" placeholder="coloco o tênis e vou 10 minutos"
                 value={extra.plan_then} onChange={e => setX('plan_then', e.target.value)} />
             </div>
           </section>

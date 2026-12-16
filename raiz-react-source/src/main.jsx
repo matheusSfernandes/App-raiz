@@ -3,8 +3,10 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 import { applyTheme } from './lib/theme'
+import { initEnterKey } from './lib/enterKey'
 
 applyTheme();
+initEnterKey();
 
 // Como a pessoa está usando o app: com toque, o contorno de foco não aparece; com teclado, aparece.
 addEventListener('pointerdown', (e) => {

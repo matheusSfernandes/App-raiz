@@ -769,7 +769,9 @@ function RestBar({ rest, onChange }) {
     onChange({ endsAt, total: Math.max(rest.total + sec, 1) });
   }
   return (
-    <div className={`rest-bar ${done ? 'done' : ''}`} role="timer" aria-live="polite">
+    <div className={`rest-bar ${done ? 'done' : ''}`} role="timer" aria-live="off">
+      {/* O relógio muda a cada segundo: o leitor de tela anuncia só o fim */}
+      <div className="sr-only" role="status">{done ? 'Descanso terminado' : ''}</div>
       <div className="rest-bar-fill" style={{ width: `${pct}%` }} />
       <div className="rest-bar-body">
         <div className="rest-bar-time">
