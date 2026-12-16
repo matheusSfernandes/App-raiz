@@ -1,6 +1,7 @@
 import DateInput from '../ui/DateInput';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAppData } from '../../context/AppDataContext';
+import { createLoader, useReloadOnSync } from '../../lib/copy';
 import { must, SAVE_FAILED, DELETE_FAILED } from '../../lib/must';
 import { sb } from '../../lib/supabaseClient';
 import { CATEGORIES, AREA_COLORS } from '../../lib/helpers';
@@ -260,8 +261,10 @@ export default function MetasView() {
   const [showDone, setShowDone] = useState(false);
   const [view, setView] = useState(readView);
 
-  const reload = useCallback(() => loadGoals(user.id).then(setGoals), [user.id]);
-  useEffect(() => { reload(); }, [reload]);
+  const [run] = useState(createLoader);
+  const reload = useCallback(copy => run(db => loadGoals(user.id, db), setGoals, { copy: copy === true }), [user.id, run]);
+  useEffect(() => { reload(!cachedGoals(user.id)); }, [reload, user.id]);
+  useReloadOnSync(reload);
 
   function chooseView(v) {
     setView(v);

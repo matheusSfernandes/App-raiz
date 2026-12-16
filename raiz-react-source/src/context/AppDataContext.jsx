@@ -4,6 +4,7 @@ import { createContext, useContext, useState, useEffect, useCallback, useRef } f
 import { sb } from '../lib/supabaseClient';
 import { must, ACTION_FAILED, DELETE_FAILED, MOVE_FAILED } from '../lib/must';
 import { isOnline } from '../lib/offline';
+import { readCopy } from '../lib/copy';
 import { todayKey, previousScheduledDate } from '../lib/helpers';
 import { materializeRecurring } from '../lib/recurring';
 import { currentStreak, isFlexible, isNumeric, weekStartKey } from '../lib/habits';
@@ -49,6 +50,7 @@ export function AppDataProvider({ user, children }) {
   const [cards, setCards] = useState([]);
   const [subtasksByTask, setSubtasksByTask] = useState({});
   const [loading, setLoading] = useState(true);
+  const [tasksReady, setTasksReady] = useState(false); // na 1ª abertura do dia, a cópia ainda não tem as tarefas de hoje
   const [toasts, setToasts] = useState([]);
   const toastId = useRef(0);
 
@@ -58,8 +60,20 @@ export function AppDataProvider({ user, children }) {
     setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), ms);
   }, []);
 
+  // Quantas ações a pessoa fez: se fizer alguma durante a atualização, a leitura é refeita (não volta ao estado antigo)
+  const actions = useRef(0);
+  const refreshSeq = useRef(0);
+  // Termina quando os dados do servidor chegam pela primeira vez
+  const firstRefresh = useRef(null);
+  if (!firstRefresh.current) {
+    let done;
+    const promise = new Promise(resolve => { done = resolve; });
+    firstRefresh.current = { promise, done };
+  }
+
   // Ação de um toque: avisa se não salvar e devolve null (senão, o retorno da ação, ou true)
   const attempt = useCallback(async (action, msg = ACTION_FAILED) => {
+    actions.current++;
     try { return (await action()) ?? true; } catch { showToast(msg, undefined, { urgent: true }); return null; }
   }, [showToast]);
 
@@ -103,12 +117,12 @@ export function AppDataProvider({ user, children }) {
   const profileRef = useRef({});
   useEffect(() => { profileRef.current = profile; }, [profile]);
 
-  const queryTasks = useCallback(async () => {
-    const { data: tasksData } = await sb.from('tasks').select('*').eq('user_id', user.id).eq('date_key', todayKey()).order('start_time');
+  const queryTasks = useCallback(async (db = sb) => {
+    const { data: tasksData } = await db.from('tasks').select('*').eq('user_id', user.id).eq('date_key', todayKey()).order('start_time');
     const taskList = tasksData || [];
     const subs = {};
     if (taskList.length) {
-      const { data: subData } = await sb.from('subtasks').select('*').eq('user_id', user.id).in('task_id', taskList.map(t => t.id)).order('created_at');
+      const { data: subData } = await db.from('subtasks').select('*').eq('user_id', user.id).in('task_id', taskList.map(t => t.id)).order('created_at');
       (subData || []).forEach(s => {
         subs[s.task_id] = subs[s.task_id] || [];
         subs[s.task_id].push(s);
@@ -118,12 +132,13 @@ export function AppDataProvider({ user, children }) {
   }, [user]);
 
   // Junta sequência semanal (flexíveis), contagem da semana e progresso do dia
-  const decorateHabits = useCallback(async (list, prof) => {
-    let out = await Promise.all(list.map(h => (isFlexible(h) ? recomputeHabitRow(h, prof.freeze_log) : h)));
+  const decorateHabits = useCallback(async (list, prof, db = sb) => {
+    // na cópia não recalcula a sequência: mostra a última gravada
+    const out = db !== sb ? list : await Promise.all(list.map(h => (isFlexible(h) ? recomputeHabitRow(h, prof.freeze_log) : h)));
     const today = todayKey();
     const [{ data: weekLogs }, { data: progressRows }] = await Promise.all([
-      sb.from('habit_logs').select('habit_id').eq('user_id', user.id).gte('date_key', weekStartKey(today)).lte('date_key', today),
-      sb.from('habit_progress').select('habit_id,value').eq('user_id', user.id).eq('date_key', today),
+      db.from('habit_logs').select('habit_id').eq('user_id', user.id).gte('date_key', weekStartKey(today)).lte('date_key', today),
+      db.from('habit_progress').select('habit_id,value').eq('user_id', user.id).eq('date_key', today),
     ]);
     const weekCount = {};
     (weekLogs || []).forEach(l => { weekCount[l.habit_id] = (weekCount[l.habit_id] || 0) + 1; });
@@ -132,38 +147,70 @@ export function AppDataProvider({ user, children }) {
     return out.map(h => ({ ...h, week_count: weekCount[h.id] || 0, progress_today: progress[h.id] || 0 }));
   }, [user]);
 
-  const refreshAll = useCallback(async () => {
-    dayRef.current = todayKey();
-    await materializeRecurring(user.id, todayKey());
-    const [{ data: profileRows }, { data: habitsData }, { data: txData }, { data: billsData }, { data: cardsData }, { taskList, subs }] = await Promise.all([
-      sb.from('profiles').select('*').eq('id', user.id).maybeSingle(),
-      sb.from('habits').select('*').eq('user_id', user.id).order('created_at'),
-      sb.from('transactions').select('*').eq('user_id', user.id).order('date_key', { ascending: false }).order('created_at', { ascending: false }),
-      sb.from('fixed_bills').select('*').eq('user_id', user.id).order('day_of_month'),
-      sb.from('credit_cards').select('*').eq('user_id', user.id).order('created_at'),
-      queryTasks(),
+  const queryBase = useCallback(async (db = sb) => {
+    const [p, h, tx, b, c] = await Promise.all([
+      db.from('profiles').select('*').eq('id', user.id).maybeSingle(),
+      db.from('habits').select('*').eq('user_id', user.id).order('created_at'),
+      db.from('transactions').select('*').eq('user_id', user.id).order('date_key', { ascending: false }).order('created_at', { ascending: false }),
+      db.from('fixed_bills').select('*').eq('user_id', user.id).order('day_of_month'),
+      db.from('credit_cards').select('*').eq('user_id', user.id).order('created_at'),
     ]);
+    return { prof: p.data, habits: h.data || [], tx: tx.data || [], bills: b.data || [], cards: c.data || [], failed: !!(p.error || h.error || tx.error || b.error || c.error) };
+  }, [user]);
 
-    let prof = profileRows;
-    if (!prof && isOnline()) {
-      await sb.from('profiles').insert({ id: user.id, name: '', goal: '', quote: '' });
-      prof = { name: '', goal: '', quote: '' };
-    }
-    if (!prof) prof = { name: '', goal: '', quote: '' };
-
-    const checked = isOnline() ? await checkStreakBreaks(habitsData || [], prof) : (habitsData || []);
-    const fixedHabits = await decorateHabits(checked, prof);
-
+  const applyBase = useCallback((base, prof, habitList) => {
     profileRef.current = prof;
     setProfile(prof);
-    setHabits(fixedHabits);
-    setTasks(taskList);
-    setTransactions(txData || []);
-    setFixedBills(billsData || []);
-    setCards(cardsData || []);
-    setSubtasksByTask(subs);
+    setHabits(habitList);
+    setTransactions(base.tx);
+    setFixedBills(base.bills);
+    setCards(base.cards);
     setLoading(false);
-  }, [user, checkStreakBreaks, queryTasks, decorateHabits]);
+  }, []);
+
+  // Abertura: mostra a cópia do aparelho enquanto o servidor responde
+  const shown = useRef(false);
+  const showCopy = useCallback(async () => {
+    const [base, t] = await Promise.all([readCopy(queryBase), readCopy(queryTasks)]);
+    if (!base?.prof || shown.current) return;
+    // semana e quantidade de hoje podem não estar na cópia (1ª abertura do dia): começam do zero
+    const habitList = await readCopy(db => decorateHabits(base.habits, base.prof, db))
+      || base.habits.map(h => ({ ...h, week_count: 0, progress_today: 0 }));
+    if (shown.current) return;
+    shown.current = true;
+    if (t) { setTasks(t.taskList); setSubtasksByTask(t.subs); setTasksReady(true); }
+    applyBase(base, base.prof, habitList);
+  }, [queryBase, queryTasks, decorateHabits, applyBase]);
+
+  const refreshAll = useCallback(async () => {
+    const me = ++refreshSeq.current;
+    dayRef.current = todayKey();
+    try {
+      await materializeRecurring(user.id, todayKey());
+      for (let i = 0; i < 4; i++) {
+        const seen = actions.current;
+        const [base, { taskList, subs }] = await Promise.all([queryBase(), queryTasks()]);
+        if (me !== refreshSeq.current) return; // há uma atualização mais nova a caminho
+        if (base.failed && shown.current) return; // servidor com problema: mantém o que já está na tela
+
+        let prof = base.prof;
+        if (!prof && isOnline()) await sb.from('profiles').insert({ id: user.id, name: '', goal: '', quote: '' });
+        if (!prof) prof = { name: '', goal: '', quote: '' };
+
+        const checked = isOnline() ? await checkStreakBreaks(base.habits, prof) : base.habits;
+        const habitList = await decorateHabits(checked, prof);
+        if (me !== refreshSeq.current) return;
+        if (seen !== actions.current && i < 3) continue;
+
+        shown.current = true;
+        setTasks(taskList);
+        setSubtasksByTask(subs);
+        setTasksReady(true);
+        applyBase(base, prof, habitList);
+        return;
+      }
+    } finally { if (me === refreshSeq.current) firstRefresh.current.done(); }
+  }, [user, checkStreakBreaks, queryBase, queryTasks, decorateHabits, applyBase]);
 
   // Recarregadores de uma parte só
   const refreshTasks = useCallback(async () => {
@@ -192,11 +239,12 @@ export function AppDataProvider({ user, children }) {
   // Depois de gravar: se o dia virou com o app aberto, recarrega tudo (cria as recorrentes
   // do novo dia e confere as sequências); senão roda só a atualização da parte mexida.
   const after = async (partial) => {
+    actions.current++;
     if (dayRef.current !== todayKey()) return refreshAll();
     if (partial) await partial();
   };
 
-  useEffect(() => { refreshAll(); }, [refreshAll]);
+  useEffect(() => { showCopy(); refreshAll(); }, [showCopy, refreshAll]);
   // Depois de enviar as alterações feitas sem internet, recarrega do servidor
   useEffect(() => {
     const onSynced = async () => {
@@ -219,10 +267,17 @@ export function AppDataProvider({ user, children }) {
     }
     await after(refreshHabits);
   };
-  const recomputeHabit = (habit) => recomputeHabitRow(habit, profile.freeze_log, true);
+  const recomputeHabit = (habit) => recomputeHabitRow(habit, profileRef.current.freeze_log, true);
+  // A sequência depende dos congelamentos do dia: espera a primeira atualização para não calcular com dados antigos
+  const waitFirstRefresh = async () => {
+    const slow = setTimeout(() => showToast('Atualizando seus dados. O hábito será salvo em seguida.'), 1200);
+    await firstRefresh.current.promise;
+    clearTimeout(slow);
+  };
   const markHabit = async (id, dateKey, done) => {
     const h = habits.find(x => x.id === id);
     if (!h) return false;
+    await waitFirstRefresh();
     if (done) {
       await must(sb.from('habit_logs').upsert({ user_id: user.id, habit_id: id, date_key: dateKey }, { onConflict: 'habit_id,date_key' }));
     } else {
@@ -243,6 +298,7 @@ export function AppDataProvider({ user, children }) {
   const addHabitProgress = (id, amount, dateKey = todayKey()) => attempt(async () => {
     const h = habits.find(x => x.id === id);
     if (!h || !isNumeric(h)) return false;
+    await waitFirstRefresh();
     const { data: row } = await must(sb.from('habit_progress').select('value').eq('habit_id', id).eq('date_key', dateKey).maybeSingle());
     const before = Number(row?.value || 0);
     const value = Math.min(1000000, Math.max(0, before + Number(amount)));
@@ -407,11 +463,12 @@ export function AppDataProvider({ user, children }) {
   // ---- Profile ----
   const saveProfile = async (fields) => {
     await must(sb.from('profiles').update(fields).eq('id', user.id));
+    actions.current++;
     setProfile(p => ({ ...p, ...fields }));
   };
 
   const value = {
-    user, profile, habits, tasks, transactions, subtasksByTask, loading,
+    user, profile, habits, tasks, transactions, subtasksByTask, loading, tasksReady,
     toasts, showToast, attempt, refreshAll, refreshTasks,
     saveHabit, toggleHabit, setHabitDone, addHabitProgress, deleteHabit,
     saveTask, toggleTask, deleteTask, rescheduleTask,

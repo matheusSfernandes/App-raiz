@@ -4,6 +4,7 @@ import { useAppData } from '../context/AppDataContext';
 import { DraftNote, useFormError } from './ui/FormHelp';
 import { useDraft } from '../lib/draft';
 import { sb } from '../lib/supabaseClient';
+import { createLoader, useReloadOnSync } from '../lib/copy';
 import { must, DELETE_FAILED } from '../lib/must';
 import { todayKey } from '../lib/helpers';
 import { quitStats, QUIT_LIMITS } from '../lib/quit';
@@ -149,15 +150,16 @@ export default function QuitSection() {
   const [formOpen, setFormOpen] = useState(false);
   const [shown, setShown] = useState(PAGE);
 
-  const reload = useCallback(async () => {
-    const [h, e] = await Promise.all([
-      sb.from('quit_habits').select('*').eq('user_id', user.id).order('created_at'),
-      sb.from('quit_events').select('*').eq('user_id', user.id),
-    ]);
+  const [run] = useState(createLoader);
+  const reload = useCallback(copy => run(db => Promise.all([
+    db.from('quit_habits').select('*').eq('user_id', user.id).order('created_at'),
+    db.from('quit_events').select('*').eq('user_id', user.id),
+  ]), ([h, e]) => {
     setHabits(h.data || []);
     setEvents(e.data || []);
-  }, [user]);
-  useEffect(() => { reload(); }, [reload]);
+  }, { copy: copy === true }), [user, run]);
+  useEffect(() => { reload(true); }, [reload]);
+  useReloadOnSync(reload);
 
   if (!habits) return null;
   return (

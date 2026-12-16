@@ -29,22 +29,51 @@ async function ensureAsset(cache, path) {
   await cache.put(path, res);
 }
 
+// Arquivos citados no HTML. A lista das telas sob demanda vem do vite.config.js.
+function assetsOf(html) {
+  const list = (re) => [...html.matchAll(re)].map(([, path]) => path);
+  const scripts = list(/<script\b[^>]*type="module"[^>]*src="(\/assets\/[\w.-]+\.js)"/g);
+  const styles = list(/<link\b[^>]*rel="stylesheet"[^>]*href="(\/assets\/[\w.-]+\.css)"/g);
+  const views = /<meta name="raiz-assets" content="([^"]*)"/.exec(html)?.[1].split(' ').filter(p => /^\/assets\/[\w.-]+\.(js|css)$/.test(p)) || [];
+  return { scripts, styles, views, all: [...new Set([...scripts, ...styles, ...views])] };
+}
+
 async function refreshShell(cache) {
   const res = await fetch('/', { cache: 'no-store', redirect: 'error' });
   if (res.status !== 200 || !/^text\/html\b/i.test(res.headers.get('content-type'))) throw new Error('HTML inválido');
   const html = await res.clone().text();
-  const scripts = [...html.matchAll(/<script\b[^>]*type="module"[^>]*src="(\/assets\/[\w.-]+\.js)"/g)];
-  const styles = [...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="(\/assets\/[\w.-]+\.css)"/g)];
+  const { scripts, styles, views, all } = assetsOf(html);
   if (!html.includes('<div id="root"></div>') || !html.includes('</html>') || !scripts.length || !styles.length) {
     throw new Error('Página principal incompleta');
   }
-  // Telas carregadas sob demanda: a lista vem do vite.config.js. Sem todas elas, a versão nova não substitui a guardada.
-  const listed = /<meta name="raiz-assets" content="([^"]*)"/.exec(html)?.[1].split(' ').filter(p => /^\/assets\/[\w.-]+\.(js|css)$/.test(p)) || [];
-  const paths = new Set([...[...scripts, ...styles].map(([, path]) => path), ...listed]);
-  await Promise.all([...paths].map(path => ensureAsset(cache, path)));
+  // Sem todas as telas, a versão nova não substitui a guardada.
+  await Promise.all(all.map(path => ensureAsset(cache, path)));
+  const before = await (await cache.match('/'))?.text();
   // A única troca de versão é a última escrita. Abas antigas continuam usando seus hashes.
   await cache.put('/', res.clone());
+  // Limpeza é opcional: se falhar, o app abre do mesmo jeito. Sem a lista de telas, não dá para saber o que apagar.
+  if (views.length) {
+    const old = before ? assetsOf(before).all : [];
+    const changed = old.length && old.join() !== all.join();
+    await cleanAssets(cache, all, changed ? old : null).catch(() => {});
+  }
   return res;
+}
+
+// Espaço no aparelho: ficam a versão atual e a anterior (uma aba antiga ainda pode pedir um arquivo dela).
+const PREVIOUS = '/__versao-anterior';
+async function cleanAssets(cache, current, replaced) {
+  if (replaced) await cache.put(PREVIOUS, new Response(JSON.stringify(replaced)));
+  const saved = await cache.match(PREVIOUS);
+  if (!saved) { // primeira vez com esta regra: só limpa na próxima abertura
+    await cache.put(PREVIOUS, new Response('[]'));
+    return;
+  }
+  const keep = new Set([...current, ...await saved.json()]);
+  for (const req of await cache.keys()) {
+    const path = new URL(req.url).pathname;
+    if (path.startsWith('/assets/') && !keep.has(path)) await cache.delete(req);
+  }
 }
 
 let updating;
@@ -93,8 +122,8 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
-    // Figuras de versões anteriores não são mais usadas e só ocupariam espaço.
-    for (const k of await caches.keys()) if (k.startsWith('raiz-figuras-') && k !== FIG_CACHE) await caches.delete(k);
+    // Caches de versões anteriores (figuras e aplicativo) não são mais usados e só ocupariam espaço.
+    for (const k of await caches.keys()) if (k.startsWith('raiz-') && k !== FIG_CACHE && k !== CACHE) await caches.delete(k);
     await self.clients.claim();
   })());
 });

@@ -2,6 +2,7 @@ import { PanelTabs } from '../TabBar';
 import { useState, useEffect, useCallback } from 'react';
 import { useAppData } from '../../context/AppDataContext';
 import { sb } from '../../lib/supabaseClient';
+import { createLoader, useReloadOnSync } from '../../lib/copy';
 import { dateToKey, todayKey } from '../../lib/helpers';
 import { CheckIcon } from '../ui/Icons';
 import { countsOnDay, isFlexible } from '../../lib/habits';
@@ -58,7 +59,8 @@ export default function HistoricoView({ initialTab }) {
   const [selectedKey, setSelectedKey] = useState(null);
   const [dayDetail, setDayDetail] = useState(null);
 
-  const loadCalendar = useCallback(async () => {
+  const [run] = useState(createLoader);
+  const loadCalendar = useCallback((copy = false) => run(async db => {
     const year = calendarDate.getFullYear();
     const month = calendarDate.getMonth();
     const first = new Date(year, month, 1);
@@ -67,8 +69,8 @@ export default function HistoricoView({ initialTab }) {
     const lastKey = dateToKey(last);
 
     const [{ data: logs }, { data: monthTasks }] = await Promise.all([
-      sb.from('habit_logs').select('habit_id,date_key').eq('user_id', user.id).gte('date_key', firstKey).lte('date_key', lastKey),
-      sb.from('tasks').select('date_key,done').eq('user_id', user.id).gte('date_key', firstKey).lte('date_key', lastKey),
+      db.from('habit_logs').select('habit_id,date_key').eq('user_id', user.id).gte('date_key', firstKey).lte('date_key', lastKey),
+      db.from('tasks').select('date_key,done').eq('user_id', user.id).gte('date_key', firstKey).lte('date_key', lastKey),
     ]);
 
     const result = {};
@@ -84,10 +86,11 @@ export default function HistoricoView({ initialTab }) {
       const done = doneHabits + dayTasks.filter(t => t.done).length;
       result[key] = { total, done, pct: total ? done / total : null };
     }
-    setDayData(result);
-  }, [calendarDate, habits, user]);
+    return result;
+  }, setDayData, { copy }), [calendarDate, habits, user, run]);
 
-  useEffect(() => { loadCalendar(); }, [loadCalendar]);
+  useEffect(() => { loadCalendar(true); }, [loadCalendar]);
+  useReloadOnSync(loadCalendar);
 
   async function toggleDayHabit(habitId, done) {
     setBusy(true);

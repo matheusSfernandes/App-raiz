@@ -5,6 +5,7 @@ import { useAppData } from '../context/AppDataContext';
 import { DraftNote, useFormError } from './ui/FormHelp';
 import { useDraft } from '../lib/draft';
 import { sb } from '../lib/supabaseClient';
+import { createLoader, useReloadOnSync } from '../lib/copy';
 import { must, DELETE_FAILED } from '../lib/must';
 import { todayKey, formatKeyBR } from '../lib/helpers';
 import { InlineIcon, FlameIcon, PlusIcon, TrashIcon, PencilIcon } from './ui/Icons';
@@ -22,19 +23,23 @@ export function useStudyData() {
   const [sessions, setSessions] = useState(null);
   const [reviews, setReviews] = useState([]);
   const [plans, setPlans] = useState([]);
-  const reload = useCallback(async () => {
+  const [run] = useState(createLoader);
+  const reload = useCallback(copy => run(async db => {
     const [a, b, c] = await Promise.all([
-      sb.from('study_subjects').select('*').eq('user_id', user.id).order('created_at'),
-      sb.from('study_sessions').select('*').eq('user_id', user.id).order('date_key', { ascending: false }).order('created_at', { ascending: false }).limit(400),
-      sb.from('tasks').select('id,title,notes,done,date_key').eq('user_id', user.id).or('notes.like.study:%,notes.like.plan:%').order('date_key').limit(900),
+      db.from('study_subjects').select('*').eq('user_id', user.id).order('created_at'),
+      db.from('study_sessions').select('*').eq('user_id', user.id).order('date_key', { ascending: false }).order('created_at', { ascending: false }).limit(400),
+      db.from('tasks').select('id,title,notes,done,date_key').eq('user_id', user.id).or('notes.like.study:%,notes.like.plan:%').order('date_key').limit(900),
     ]);
-    setSubjects(a.data || []);
-    setSessions(b.data || []);
-    const all = c.data || [];
-    setReviews(all.filter(t => t.notes.startsWith('study:')));
-    setPlans(all.filter(t => t.notes.startsWith('plan:')));
-  }, [user]);
-  useEffect(() => { reload(); }, [reload]);
+    return { subjects: a.data || [], sessions: b.data || [], all: c.data || [] };
+  }, d => {
+    setSubjects(d.subjects);
+    setSessions(d.sessions);
+    const all = d.all;
+    setReviews(all.filter(t => t.notes?.startsWith('study:')));
+    setPlans(all.filter(t => t.notes?.startsWith('plan:')));
+  }, { copy: copy === true }), [user, run]);
+  useEffect(() => { reload(true); }, [reload]);
+  useReloadOnSync(reload);
   return { subjects, sessions, reviews, plans, reload };
 }
 

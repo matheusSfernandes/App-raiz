@@ -1,6 +1,7 @@
 import { PanelTabs, moveSelection } from '../TabBar';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useAppData } from '../../context/AppDataContext';
+import { createLoader, useReloadOnSync } from '../../lib/copy';
 import { must, SAVE_FAILED, DELETE_FAILED } from '../../lib/must';
 import { sb } from '../../lib/supabaseClient';
 import { todayKey, formatKeyBR, dateToKey } from '../../lib/helpers';
@@ -1470,14 +1471,14 @@ export default function TreinoView({ onNavigate }) {
 
   const setRest = useCallback(rest => setDraft(d => (d ? { ...d, rest } : d)), [setDraft]);
 
-  const load = useCallback(async () => {
-    const [p, e, s, st, sc] = await Promise.all([
-      sb.from('workout_plans').select('*').eq('user_id', user.id).order('created_at'),
-      sb.from('workout_plan_exercises').select('*').eq('user_id', user.id).order('position'),
-      sb.from('workout_sessions').select('*').eq('user_id', user.id).order('date_key', { ascending: false }).order('created_at', { ascending: false }),
-      sb.from('workout_sets').select('*').eq('user_id', user.id).order('set_number'),
-      sb.from('workout_schedule').select('*').eq('user_id', user.id),
-    ]);
+  const [run] = useState(createLoader);
+  const load = useCallback(copy => run(db => Promise.all([
+    db.from('workout_plans').select('*').eq('user_id', user.id).order('created_at'),
+    db.from('workout_plan_exercises').select('*').eq('user_id', user.id).order('position'),
+    db.from('workout_sessions').select('*').eq('user_id', user.id).order('date_key', { ascending: false }).order('created_at', { ascending: false }),
+    db.from('workout_sets').select('*').eq('user_id', user.id).order('set_number'),
+    db.from('workout_schedule').select('*').eq('user_id', user.id),
+  ]), ([p, e, s, st, sc]) => {
     if (p.error || e.error || s.error || st.error) { setStatus('missing'); return; }
     const exByPlan = {};
     (e.data || []).forEach(x => { (exByPlan[x.plan_id] = exByPlan[x.plan_id] || []).push(x); });
@@ -1490,9 +1491,10 @@ export default function TreinoView({ onNavigate }) {
     setSchedule(sch);
     setSlots(sl);
     setStatus('ok');
-  }, [user]);
+  }, { copy: copy === true }), [user, run]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { load(true); }, [load]);
+  useReloadOnSync(load);
 
   // Última vez que cada exercício foi feito: séries, reps e carga máxima
   const lastByExercise = useMemo(() => {

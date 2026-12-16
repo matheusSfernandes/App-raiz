@@ -16,6 +16,13 @@ Antes, toda navegação bem-sucedida escrevia em `/` e excluía os arquivos de /
 
 Cada tela, menos o Início, é um arquivo separado (`lib/lazyView.js`), baixado logo depois que o app abre. O `vite.config.js` escreve a lista desses arquivos em `<meta name="raiz-assets">`, e o worker guarda todos antes de trocar de versão. Assim as telas ainda não abertas também funcionam sem internet. O XLSX segue fora. Se uma tela não baixar, o app recarrega uma vez e depois mostra "Tentar de novo". A fonte `/fonts/inter-latin-5.woff2` entra no pré-cache e é lida primeiro da cópia local; ao trocar o arquivo, mude o nome.
 
+## Abertura pela cópia, recusas e limpeza | 16/12
+
+- **Abertura rápida (`lib/copy.js`):** Início, Rotina, Semana, Hábitos, Metas, Treino, Finanças, Estudos e o calendário do Histórico mostram a cópia do IndexedDB e atualizam por trás. A cópia só aparece se todas as consultas da tela estiverem guardadas. Na primeira abertura do dia, as tarefas de hoje mostram "Carregando tarefas…" até o servidor responder.
+- **Sem voltar ao estado antigo:** só a leitura mais nova é aplicada. Se a pessoa fizer algo durante a atualização, os dados são lidos de novo. Marcar hábito espera a primeira atualização, porque a sequência depende dos congelamentos do dia. Gravações aceitas também atualizam a cópia (`patchCopies`).
+- **Recusas:** gravação feita sem internet e recusada pelo servidor sai da fila e entra na lista `refused`, mostrada em `OfflineBar.jsx` até "Entendi". Erros 408, 429 e 5xx continuam na fila para nova tentativa.
+- **Limpeza (`cleanAssets` no `sw.js`):** ficam os arquivos da versão atual e da anterior. A primeira execução só registra; a limpeza começa na abertura seguinte. Caches `raiz-*` de nomes antigos são apagados na ativação.
+
 ## Evidências locais
 
 Chromium 156.0.8078.79 com Playwright, servidor local sem cache HTTP, rede externa bloqueada ou simulada e dados fictícios. Para o modo offline, o servidor também interrompeu as respostas.
@@ -33,6 +40,6 @@ Chromium 156.0.8078.79 com Playwright, servidor local sem cache HTTP, rede exter
 
 ## Limites
 
-A primeira instalação precisa de rede e espaço disponível. Manter versões antigas evita invalidar abas abertas, mas pode consumir espaço adicional. O navegador pode remover caches. Os testes de integridade por SHA-256 foram feitos no ensaio local. O worker verifica estrutura e tipos, sem executar ou autenticar o conteúdo do pacote. Rever a validação se o Vite mudar a marcação ou passar a exigir dependências adicionais para iniciar.
+A primeira instalação precisa de rede e espaço disponível. Manter a versão anterior evita invalidar abas abertas. O navegador pode remover caches. Os testes de integridade por SHA-256 foram feitos no ensaio local. O worker verifica estrutura e tipos, sem executar ou autenticar o conteúdo do pacote. Rever a validação se o Vite mudar a marcação ou passar a exigir dependências adicionais para iniciar.
 
 A regressão cobre abertura e navegação. Não foram exercitados PWA instalado, aparelhos físicos, Safari, prévia remota, sessão real, sincronização, exportação ou notificações. Não houve alteração visual ou nova auditoria de acessibilidade.

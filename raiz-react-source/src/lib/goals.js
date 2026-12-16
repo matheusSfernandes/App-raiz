@@ -6,24 +6,25 @@ import { todayKey, dateToKey } from './helpers';
 const lastGoals = new Map();
 export const cachedGoals = userId => lastGoals.get(userId) || null;
 
-export async function loadGoals(userId) {
-  const list = await fetchGoals(userId);
+export async function loadGoals(userId, db = sb) {
+  const list = await fetchGoals(userId, db);
+  if (db !== sb) return list || []; // cópia do aparelho: não substitui a leitura do servidor
   if (!list) return cachedGoals(userId) || []; // falha na leitura: mantém o que já estava na tela
   lastGoals.set(userId, list);
   return list;
 }
 
-async function fetchGoals(userId) {
+async function fetchGoals(userId, db) {
   const [{ data: goals }, { data: steps }] = await Promise.all([
-    sb.from('goals').select('*').eq('user_id', userId).order('created_at'),
-    sb.from('goal_steps').select('*').eq('user_id', userId).order('sort').order('created_at'),
+    db.from('goals').select('*').eq('user_id', userId).order('created_at'),
+    db.from('goal_steps').select('*').eq('user_id', userId).order('sort').order('created_at'),
   ]);
   if (!goals) return null;
   const list = goals.map(g => ({ ...g, steps: (steps || []).filter(s => s.goal_id === g.id) }));
   if (list.some(g => g.metric)) {
     const [{ data: sessions }, { data: sets }] = await Promise.all([
-      sb.from('workout_sessions').select('id, date_key').eq('user_id', userId),
-      sb.from('workout_sets').select('exercise_name, weight').eq('user_id', userId).not('weight', 'is', null),
+      db.from('workout_sessions').select('id, date_key').eq('user_id', userId),
+      db.from('workout_sets').select('exercise_name, weight').eq('user_id', userId).not('weight', 'is', null),
     ]);
     return withWorkoutProgress(list, sessions || [], sets || []);
   }

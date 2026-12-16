@@ -159,16 +159,21 @@ export default function App() {
 
   useEffect(() => {
     const offlineFallback = () => (!navigator.onLine ? storedSession() : null);
+    // Mesma pessoa já na tela: mantém a sessão, para não carregar tudo de novo
+    const confirmSession = s => setSession(prev => (prev && s && prev.user.id === s.user.id ? prev : s));
     (async () => {
       // "Lembrar de mim" desmarcado e o app foi fechado: encerra a sessão neste aparelho
       if (sessionShouldEnd() && storedSession()) await sb.auth.signOut({ scope: 'local' }).catch(() => {});
+      // Abre na hora com a sessão guardada e confirma por trás (os links de e-mail trazem a sessão no endereço)
+      const stored = storedSession();
+      if (stored && !location.hash && !/[?&]code=/.test(location.search)) setSession(prev => prev || stored);
       const { data, error } = await sb.auth.getSession();
-      setSession(data.session || (error ? storedSession() : offlineFallback()));
+      confirmSession(data.session || (error ? storedSession() : offlineFallback()));
     })();
     const { data: listener } = sb.auth.onAuthStateChange((event, s) => {
       if (event === 'SIGNED_OUT') { clearOfflineData(); clearDrafts(); }
-      if (!s && event === 'INITIAL_SESSION') { const f = storedSession(); if (f && !navigator.onLine) { setSession(f); return; } }
-      setSession(s);
+      if (!s && event === 'INITIAL_SESSION') { const f = storedSession(); if (f && !navigator.onLine) { confirmSession(f); return; } }
+      if (event === 'INITIAL_SESSION') confirmSession(s); else setSession(s);
       if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true);
     });
     return () => listener.subscription.unsubscribe();

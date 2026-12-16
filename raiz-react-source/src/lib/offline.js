@@ -9,6 +9,7 @@ const STORE = 'kv';
 const REST = '/rest/v1/';
 const listeners = new Set();
 let queueCache = null;
+let refusedCache = null;
 let flushing = null;
 let online = typeof navigator === 'undefined' ? true : navigator.onLine;
 let getToken = async () => null;
@@ -47,14 +48,36 @@ async function getQueue() {
 }
 async function saveQueue(q) { queueCache = q; await kvSet('queue', q); emit(); }
 function emit() {
-  const st = { online, pending: queueCache ? queueCache.length : 0, syncing: !!flushing };
+  const st = { online, pending: queueCache ? queueCache.length : 0, syncing: !!flushing, refused: refusedCache || [] };
   listeners.forEach(fn => fn(st));
 }
 export function onOfflineState(fn) {
   listeners.add(fn);
-  getQueue().then(emit);
+  Promise.all([getQueue(), getRefused()]).then(emit);
   return () => listeners.delete(fn);
 }
+// Alterações feitas sem internet que o servidor recusou: ficam guardadas até a pessoa ver o aviso
+async function getRefused() {
+  if (!refusedCache) refusedCache = (await kvGet('refused')) || [];
+  return refusedCache;
+}
+async function addRefused(op) {
+  const row = Array.isArray(op.body) ? op.body[0] : op.body;
+  const nameOf = r => r?.title || r?.name || r?.description || r?.subject || '';
+  let title = nameOf(row);
+  // mudança ou exclusão: o nome está na cópia guardada
+  const id = new URL(op.url).searchParams.get('id')?.replace(/^eq\./, '');
+  if (!title && id) {
+    for (const key of await kvKeys()) {
+      if (!key.startsWith('get:arr:') || tableOf(key.slice(8)) !== op.table) continue;
+      title = nameOf((await kvGet(key))?.find?.(r => r.id === id));
+      if (title) break;
+    }
+  }
+  refusedCache = [...await getRefused(), { table: op.table, method: op.method, title: String(title).slice(0, 60) }].slice(-50);
+  await kvSet('refused', refusedCache);
+}
+export async function dismissRefused() { refusedCache = []; await kvSet('refused', []); emit(); }
 export const isOnline = () => online;
 function setOnline(v) { if (online !== v) { online = v; emit(); } }
 
@@ -117,7 +140,15 @@ function overlay(url, rows, queue) {
     if (op.table !== table) continue;
     const opFilters = parseFilters(new URL(op.url).searchParams);
     if (op.method === 'DELETE') list = list.filter(r => !matches(r, opFilters));
-    else if (op.method === 'PATCH') list = list.map(r => (matches(r, opFilters) ? { ...r, ...op.body } : r));
+    else if (op.method === 'PATCH') {
+      // se a mudança tira a linha da consulta (ex.: outra data), ela sai da lista
+      const moved = filters.filter(f => op.body && f.col in op.body);
+      list = list.flatMap(r => {
+        if (!matches(r, opFilters)) return [r];
+        const next = { ...r, ...op.body };
+        return matches(next, moved) ? [next] : [];
+      });
+    }
     else if (op.method === 'POST') {
       const conflict = new URL(op.url).searchParams.get('on_conflict');
       const items = Array.isArray(op.body) ? op.body : [op.body];
@@ -153,6 +184,35 @@ async function answerFromCache(url, headers) {
   rows = overlay(url, rows, queue);
   if (obj) return rows.length ? json(rows[0]) : json(null, 406);
   return json(rows);
+}
+
+// Resposta só da cópia (abertura rápida, lib/copy.js). null: esta consulta nunca foi guardada.
+export async function copyResponse(url, headers) {
+  const obj = wantsObject(headers);
+  for (const kind of obj ? ['obj:', 'arr:'] : ['arr:', 'obj:']) {
+    if (await kvGet('get:' + kind + url) !== undefined) return answerFromCache(url, headers);
+  }
+  return null;
+}
+
+// Gravação aceita pelo servidor: aplica também nas cópias, para a próxima abertura não mostrar o estado antigo.
+// Criação sem id ou chave de conflito fica de fora; a releitura que vem depois atualiza a cópia.
+async function patchCopies(method, url, bodyText) {
+  let body = null;
+  try { body = bodyText ? JSON.parse(bodyText) : null; } catch { return; }
+  if (method === 'POST' && !new URL(url).searchParams.get('on_conflict')
+    && [].concat(body || []).some(r => !r.id)) return;
+  const op = { method, url, table: tableOf(url), body };
+  for (const key of await kvKeys()) {
+    const at = /^get:(arr|obj):/.exec(key);
+    if (!at) continue;
+    const copyUrl = key.slice(at[0].length);
+    if (tableOf(copyUrl) !== op.table) continue;
+    const saved = await kvGet(key);
+    if (!saved) continue;
+    const rows = overlay(copyUrl, Array.isArray(saved) ? saved : [saved], [op]);
+    await kvSet(key, at[1] === 'arr' ? rows : rows[0] ?? null);
+  }
 }
 
 async function enqueue(method, url, headers, bodyText) {
@@ -191,8 +251,12 @@ export function flushQueue(realFetch = fetch) {
       }
       setOnline(true);
       if (res.status === 401) break; // sessão expirada: espera o login renovar
-      // 2xx: enviado; 409: já existia (repetição); outros 4xx: descartado para não travar a fila
-      if (!(res.ok || res.status === 409 || (res.status >= 400 && res.status < 500))) break;
+      if (res.status === 408 || res.status === 429 || res.status >= 500) break; // servidor ocupado: tenta depois
+      // 2xx: enviado; 23505: já existia (repetição). Qualquer outra recusa sai da fila, para não travar, e vira aviso
+      if (!res.ok) {
+        const err = await res.json().catch(() => null);
+        if (err?.code !== '23505') await addRefused(op);
+      }
       queue = queue.slice(1);
       await saveQueue(queue);
     }
@@ -254,6 +318,7 @@ export function createOfflineFetch({ token, key }) {
     try {
       const res = await realFetch(input, init);
       setOnline(true);
+      if (res.ok) patchCopies(method, url, bodyText).catch(() => {});
       return res;
     } catch {
       setOnline(false);
@@ -267,5 +332,6 @@ export async function clearOfflineData() {
   const keys = await kvKeys();
   await idb('readwrite', s => keys.forEach(k => s.delete(k))).catch(() => {});
   queueCache = [];
+  refusedCache = [];
   emit();
 }

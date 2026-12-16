@@ -2,6 +2,7 @@
 // Não é hábito nem tarefa: só se marca concluindo o treino na aba Treino.
 import { useEffect, useState } from 'react';
 import { sb } from './supabaseClient';
+import { createLoader } from './copy';
 import { planColor } from './planColors';
 import { timeToMin } from './validate';
 
@@ -28,11 +29,11 @@ export function slotFor(row, plan) {
 }
 
 // Lê treinos, semana programada e treinos feitos entre duas datas (inclusive)
-export async function loadWorkoutRange(userId, fromKey, toKey) {
+export async function loadWorkoutRange(userId, fromKey, toKey, db = sb) {
   const [p, sc, se] = await Promise.all([
-    sb.from('workout_plans').select('id,name,color,start_time').eq('user_id', userId),
-    sb.from('workout_schedule').select('*').eq('user_id', userId),
-    sb.from('workout_sessions').select('id,date_key,plan_id,plan_name,scheduled_plan_id').eq('user_id', userId).gte('date_key', fromKey).lte('date_key', toKey),
+    db.from('workout_plans').select('id,name,color,start_time').eq('user_id', userId),
+    db.from('workout_schedule').select('*').eq('user_id', userId),
+    db.from('workout_sessions').select('id,date_key,plan_id,plan_name,scheduled_plan_id').eq('user_id', userId).gte('date_key', fromKey).lte('date_key', toKey),
   ]);
   if (p.error || sc.error || se.error) return null;
   return { plans: p.data || [], schedule: sc.data || [], sessions: se.data || [] };
@@ -68,8 +69,10 @@ export function useWorkoutRange(userId, fromKey, toKey) {
   useEffect(() => {
     if (!userId) return undefined;
     let alive = true;
-    const load = () => loadWorkoutRange(userId, fromKey, toKey).then(d => { if (alive) setData(d); });
-    load();
+    const run = createLoader();
+    const read = copy => run(db => loadWorkoutRange(userId, fromKey, toKey, db), d => { if (alive) setData(d); }, { copy });
+    const load = () => read(false);
+    read(true);
     window.addEventListener(WORKOUT_EVENT, load);
     return () => { alive = false; window.removeEventListener(WORKOUT_EVENT, load); };
   }, [userId, fromKey, toKey]);

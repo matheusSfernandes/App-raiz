@@ -4,6 +4,7 @@ import { isStudyMarker, cleanNotes } from '../../lib/study';
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import TimeInput from '../ui/TimeInput';
 import { useAppData } from '../../context/AppDataContext';
+import { createLoader, useReloadOnSync } from '../../lib/copy';
 import { must, SAVE_FAILED, DELETE_FAILED } from '../../lib/must';
 import { DraftNote, useFormError } from '../ui/FormHelp';
 import { useDraft } from '../../lib/draft';
@@ -353,41 +354,46 @@ export default function RotinaView({ startNew = false, onNavigate }) {
   const [formOpen, setFormOpen] = useState(startNew);
   const [editing, setEditing] = useState(null);
 
-  const loadSubtasksFor = useCallback(async (list) => {
-    if (!list.length) { setSubtasksByTask({}); return; }
-    const { data: subsData } = await sb.from('subtasks').select('*').eq('user_id', user.id).in('task_id', list.map(t => t.id)).order('created_at');
+  const [run] = useState(createLoader);
+  const subtasksOf = useCallback(async (list, db) => {
+    if (!list.length) return {};
+    const { data: subsData } = await db.from('subtasks').select('*').eq('user_id', user.id).in('task_id', list.map(t => t.id)).order('created_at');
     const grouped = {};
     (subsData || []).forEach(s => { grouped[s.task_id] = grouped[s.task_id] || []; grouped[s.task_id].push(s); });
-    setSubtasksByTask(grouped);
+    return grouped;
   }, [user]);
 
-  const loadDay = useCallback(async (dateKey) => {
-    const ruleList = await loadRecurring(user.id);
-    setRules(ruleList);
-    await materializeRecurring(user.id, dateKey, ruleList);
-    const { data: tasksData } = await sb.from('tasks').select('*').eq('user_id', user.id).eq('date_key', dateKey).order('start_time');
-    const list = tasksData || [];
+  const show = useCallback(({ rules: ruleList, list, subs }) => {
+    if (ruleList) setRules(ruleList);
     setViewedTasks(list);
-    await loadSubtasksFor(list);
-  }, [user, loadSubtasksFor]);
+    setSubtasksByTask(subs);
+  }, []);
 
-  const loadNoDate = useCallback(async () => {
-    const { data: tasksData } = await sb.from('tasks').select('*').eq('user_id', user.id).is('date_key', null).order('created_at', { ascending: false });
+  const loadDay = useCallback((dateKey, copy = false) => run(async db => {
+    const ruleList = await loadRecurring(user.id, db);
+    if (db === sb) await materializeRecurring(user.id, dateKey, ruleList);
+    const { data: tasksData } = await db.from('tasks').select('*').eq('user_id', user.id).eq('date_key', dateKey).order('start_time');
     const list = tasksData || [];
-    setViewedTasks(list);
-    await loadSubtasksFor(list);
-  }, [user, loadSubtasksFor]);
+    return { rules: ruleList, list, subs: await subtasksOf(list, db) };
+  }, show, { copy }), [user, subtasksOf, run, show]);
+
+  const loadNoDate = useCallback((copy = false) => run(async db => {
+    const { data: tasksData } = await db.from('tasks').select('*').eq('user_id', user.id).is('date_key', null).order('created_at', { ascending: false });
+    const list = tasksData || [];
+    return { list, subs: await subtasksOf(list, db) };
+  }, show, { copy }), [user, subtasksOf, run, show]);
 
   useEffect(() => {
     if (weekMode) return;
     if (recMode) loadRecurring(user.id).then(setRules);
-    else if (noDateMode) loadNoDate();
-    else loadDay(viewedDate);
+    else if (noDateMode) loadNoDate(true);
+    else loadDay(viewedDate, true);
   }, [weekMode, recMode, noDateMode, viewedDate, loadDay, loadNoDate, user]);
 
   // B6: depois de uma ação na lista, ajusta só o item mexido em vez de recarregar o dia
   async function applyChange(change) {
-    if (!change) { refresh(); return; }
+    // sem detalhe, ou com uma leitura ainda a caminho (que traria o estado antigo): lê de novo
+    if (!change || run.busy()) { refresh(); return; }
     if (change.sub) {
       const { sub, removed } = change;
       setSubtasksByTask(m => {
@@ -411,6 +417,7 @@ export default function RotinaView({ startNew = false, onNavigate }) {
     if (noDateMode) loadNoDate();
     else loadDay(viewedDate);
   }
+  useReloadOnSync(() => { if (!weekMode) refresh(); });
 
   function changeDay(deltaDays) {
     const d = new Date(viewedDate + 'T12:00:00');
