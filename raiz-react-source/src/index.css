@@ -2164,3 +2164,4 @@ button, summary, [role="button"], [role="tab"] {
   background: var(--accent-soft); color: var(--ink); border-radius: var(--radius-sm); font-size: 14px;
 }
 .draft-note .link-btn { flex: none; min-height: 44px; padding: 0 10px; }
+.journal-note .btn { width: auto; flex: none; }
