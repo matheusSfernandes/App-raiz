@@ -74,7 +74,7 @@ export default function DayTimeline({ onNavigate, workout = null }) {
     const checkHeight = 44;
     const laneEnd = item => {
       const minHeight = item.task || item.habit ? checkHeight : 24;
-      return Math.max(item.e, item.s + (minHeight + 2) * 60 / HOUR_PX);
+      return Math.max(item.e, item.s + minHeight * 60 / HOUR_PX);
     };
     // tarefas que se sobrepõem dividem a largura em faixas
     const lanesEnd = [];

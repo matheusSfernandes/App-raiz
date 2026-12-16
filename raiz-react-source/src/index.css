@@ -2058,6 +2058,8 @@ button.cal-day:focus-visible, .field > :focus-visible {
 :is(.day-tl-card, .week-task) .check.small svg { position: relative; width: 13px; height: 13px; }
 .day-tl-block:has(> .check.small) { min-height: 44px; padding: 0 4px 0 0; gap: 0; }
 .day-tl-block:has(> .check.small) .day-tl-text { padding-top: 4px; }
+.day-tl-block > .check.small + .day-tl-text:not(:has(.day-tl-time)) { padding-top: 0; align-self: center; }
+.day-tl-item > .check.small { margin-left: -11px; }
 .day-tl-scroll { min-width: 0; }
 .day-tl-item:has(> .check.small), .week-task:has(> .check.small) { gap: 0; padding-block: 0; }
 
