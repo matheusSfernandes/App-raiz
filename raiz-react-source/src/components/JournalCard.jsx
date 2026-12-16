@@ -3,6 +3,8 @@ import { useAppData } from '../context/AppDataContext';
 import { MOODS, loadJournal, saveJournal } from '../lib/journal';
 import MoodFace from './ui/MoodFace';
 import { todayKey, formatKeyBR, dateToKey } from '../lib/helpers';
+import { DraftNote } from './ui/FormHelp';
+import { useDraft } from '../lib/draft';
 import TimeInput from './ui/TimeInput';
 import { ChevronIcon } from './ui/Icons';
 import { sleepHours, sleepSummary, formatHours } from '../lib/sleep';
@@ -27,6 +29,7 @@ export default function JournalCard({ dateKey = todayKey(), title, onSaved }) {
   const [entry, setEntry] = useState(null);
   const [note, setNote] = useState('');
   const [loaded, setLoaded] = useState(false);
+  const [loadedKey, setLoadedKey] = useState(null);
   const [saving, setSaving] = useState(false);
   const [open, setOpen] = useState(false);
   const [extra, setExtra] = useState(EMPTY_EXTRA);
@@ -43,6 +46,7 @@ export default function JournalCard({ dateKey = todayKey(), title, onSaved }) {
       const saved = readOpen();
       setOpen(saved === null ? EXTRA_KEYS.some(k => rows[0]?.[k]) : saved);
       setLoaded(true);
+      setLoadedKey(dateKey);
     });
     return () => { cancelled = true; };
   }, [user, dateKey]);
@@ -67,6 +71,14 @@ export default function JournalCard({ dateKey = todayKey(), title, onSaved }) {
     setSaving(false);
   }
 
+  const savedExtra = extraFrom(entry);
+  const draft = useDraft(loaded && loadedKey === dateKey ? `${user.id}:diario:${dateKey}` : null, {
+    note: [note, setNote, entry?.note || ''], extra: [extra, setExtra, savedExtra],
+  }, { stamp: JSON.stringify([entry?.note || '', savedExtra]) });
+  // Havia detalhes sem salvar: abre a parte recolhida para a pessoa ver
+  const extraRestored = draft.restored && JSON.stringify(extra) !== JSON.stringify(savedExtra);
+  useEffect(() => { if (extraRestored) setOpen(true); }, [extraRestored]);
+
   const extraChanged = EXTRA_KEYS.some(k => extra[k].trim() !== (entry?.[k] || ''));
   const extraFilled = EXTRA_KEYS.some(k => (entry?.[k] || '').trim());
   function saveExtra() {
@@ -85,6 +97,7 @@ export default function JournalCard({ dateKey = todayKey(), title, onSaved }) {
         <span>{title || (isToday ? 'Como foi seu dia?' : `Diário de ${formatKeyBR(dateKey)}`)}</span>
         {entry?.mood && <span className="journal-saved">salvo</span>}
       </div>
+      <DraftNote draft={draft} />
       <div className="mood-row" role="radiogroup" aria-label="Humor do dia">
         {MOODS.map(m => (
           <button key={m.v} role="radio" aria-checked={entry?.mood === m.v} disabled={!loaded || saving}
@@ -95,7 +108,7 @@ export default function JournalCard({ dateKey = todayKey(), title, onSaved }) {
         ))}
       </div>
       <div className="journal-note">
-        <input type="text" maxLength={200} placeholder="Uma linha sobre o dia (opcional)" value={note}
+        <input type="text" maxLength={200} aria-label="Uma linha sobre o dia" enterKeyHint="done" placeholder="Uma linha sobre o dia (opcional)" value={note}
           disabled={!loaded} onChange={e => setNote(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter' && noteChanged) save({}); }} />
         {noteChanged && <button className="btn" disabled={saving} onClick={() => save({})}>Salvar</button>}
@@ -129,7 +142,7 @@ export default function JournalCard({ dateKey = todayKey(), title, onSaved }) {
             {[1, 2, 3].map(n => (
               <div className="jx-line" key={n}>
                 <span className="jx-num">{n}</span>
-                <input type="text" maxLength={120} placeholder="Algo bom, mesmo que pequeno"
+                <input type="text" maxLength={120} aria-label={`Coisa boa ${n} de 3`} placeholder="Algo bom, mesmo que pequeno"
                   value={extra[`good_${n}`]} onChange={e => setX(`good_${n}`, e.target.value)} />
               </div>
             ))}
@@ -139,12 +152,12 @@ export default function JournalCard({ dateKey = todayKey(), title, onSaved }) {
             <h4><TargetIcon /> Plano para amanhã <small>se X, então Y</small></h4>
             <div className="jx-line">
               <span className="jx-tag">Se</span>
-              <input type="text" maxLength={120} placeholder="der vontade de pular o treino"
+              <input type="text" maxLength={120} aria-label="Plano para amanhã: se" placeholder="der vontade de pular o treino"
                 value={extra.plan_if} onChange={e => setX('plan_if', e.target.value)} />
             </div>
             <div className="jx-line">
               <span className="jx-tag">Então</span>
-              <input type="text" maxLength={120} placeholder="coloco o tênis e vou 10 minutos"
+              <input type="text" maxLength={120} aria-label="Plano para amanhã: então" placeholder="coloco o tênis e vou 10 minutos"
                 value={extra.plan_then} onChange={e => setX('plan_then', e.target.value)} />
             </div>
           </section>

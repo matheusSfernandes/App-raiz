@@ -2,6 +2,8 @@ import DateInput from './ui/DateInput';
 import { moveSelection } from './TabBar';
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import { useAppData } from '../context/AppDataContext';
+import { DraftNote, useFormError } from './ui/FormHelp';
+import { useDraft } from '../lib/draft';
 import { sb } from '../lib/supabaseClient';
 import { todayKey, formatKeyBR } from '../lib/helpers';
 import { InlineIcon, FlameIcon, PlusIcon, TrashIcon, PencilIcon } from './ui/Icons';
@@ -121,9 +123,14 @@ function RegisterForm({ subjects, reload }) {
   const useFree = active.length === 0 || subjectId === '__other';
   const chosen = active.find(s => s.id === subjectId);
 
+  const [problem, setProblem] = useState(null); // [mensagem, campo]
+  const err = useFormError(problem?.[0] || '', problem?.[1]);
+  function fail(message, field) { setProblem([message, field]); err.focus(field); }
+  const draft = useDraft(`${user.id}:estudo`, { subjectId: [subjectId, setSubjectId], other: [other, setOther], note: [note, setNote], minutes: [minutes, setMinutes] }, { needs: ['other', 'note'] });
   async function save() {
     const name = useFree ? other.trim() : chosen?.name;
-    if (!name) { showToast(useFree ? 'Diga o que você estudou.' : 'Escolha a matéria.'); return; }
+    if (!name) { fail(useFree ? 'Diga o que você estudou.' : 'Escolha a matéria.', useFree ? 'other' : 'subject'); return; }
+    setProblem(null);
     setSaving(true);
     try {
       const today = todayKey();
@@ -134,6 +141,7 @@ function RegisterForm({ subjects, reload }) {
       if (e2) throw e2;
       setOther('');
       setNote('');
+      draft.clear({ other: '', note: '' });
       showToast('Estudo registrado. Criei as revisões de 1, 7 e 30 dias.');
       await reload();
       refreshTasks();
@@ -146,10 +154,11 @@ function RegisterForm({ subjects, reload }) {
   return (
     <div className="study-form">
       <div className="rev-head" style={{ marginBottom: 0 }}>Registrar estudo</div>
+      <DraftNote draft={draft} />
       {active.length > 0 && (
         <label className="field">
           <span>Matéria</span>
-          <select value={subjectId} onChange={e => setSubjectId(e.target.value)}>
+          <select {...err.at('subject')} value={subjectId} onChange={e => setSubjectId(e.target.value)}>
             <option value="">Escolha a matéria…</option>
             {active.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
             <option value="__other">Outra (sem matéria cadastrada)</option>
@@ -159,7 +168,7 @@ function RegisterForm({ subjects, reload }) {
       {useFree && (
         <label className="field">
           <span>O que você estudou?</span>
-          <input type="text" maxLength={80} placeholder="Ex.: Macroeconomia, capítulo 3" value={other}
+          <input type="text" maxLength={80} enterKeyHint="done" placeholder="Ex.: Macroeconomia, capítulo 3" {...err.at('other')} value={other}
             onChange={e => setOther(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') save(); }} />
         </label>
       )}
@@ -173,6 +182,7 @@ function RegisterForm({ subjects, reload }) {
         <span>Anotação curta (opcional)</span>
         <textarea className="study-note" maxLength={500} rows={3} placeholder="Registre o que aprendeu e suas dúvidas para a revisão." value={note} onChange={e => setNote(e.target.value)} />
       </label>
+      {err.hint}
       <button type="button" className="btn" disabled={saving} onClick={save}>Registrar estudo</button>
       <div className="study-hint">Ao registrar, o app cria três tarefas de revisão, para 1, 7 e 30 dias depois. Revisar em intervalos ajuda a lembrar por mais tempo (Cepeda e colegas, 2006). Os intervalos fixos são uma escolha do app.</div>
     </div>
@@ -192,10 +202,15 @@ function PlanForm({ subjects, reload }) {
   const [saving, setSaving] = useState(false);
   const useFree = subjects.length === 0 || subjectId === '__other';
   const chosen = subjects.find(s => s.id === subjectId);
+  const [problem, setProblem] = useState(null); // [mensagem, campo]
+  const err = useFormError(problem?.[0] || '', problem?.[1]);
+  function fail(message, field) { setProblem([message, field]); err.focus(field); }
+  const draft = useDraft(`${user.id}:estudo-agendado`, { subjectId: [subjectId, setSubjectId], other: [other, setOther], date: [date, setDate], time: [time, setTime], minutes: [minutes, setMinutes] }, { needs: ['other'] });
   async function save() {
     const name = useFree ? other.trim() : chosen?.name;
-    if (!name) { showToast(useFree ? 'Diga o que vai estudar.' : 'Escolha a matéria.'); return; }
-    if (!date || date < todayKey()) { showToast('Escolha uma data de hoje em diante.'); return; }
+    if (!name) { fail(useFree ? 'Diga o que vai estudar.' : 'Escolha a matéria.', useFree ? 'other' : 'subject'); return; }
+    if (!date || date < todayKey()) { fail('Escolha uma data de hoje em diante.', 'date'); return; }
+    setProblem(null);
     setSaving(true);
     try {
       const { error } = await sb.from('tasks').insert({
@@ -204,6 +219,7 @@ function PlanForm({ subjects, reload }) {
       });
       if (error) throw error;
       setOther(''); setTime('');
+      draft.clear({ other: '', time: '' });
       showToast(`Estudo agendado para ${formatKeyBR(date)}${time ? ` às ${time}` : ''}. Ele aparece no Seu dia.`);
       await reload();
       refreshTasks();
@@ -213,10 +229,11 @@ function PlanForm({ subjects, reload }) {
   return (
     <div className="study-form">
       <div className="rev-head" style={{ marginBottom: 0 }}>Agendar estudo</div>
+      <DraftNote draft={draft} />
       {subjects.length > 0 && (
         <label className="field">
           <span>Matéria</span>
-          <select value={subjectId} onChange={e => setSubjectId(e.target.value)}>
+          <select {...err.at('subject')} value={subjectId} onChange={e => setSubjectId(e.target.value)}>
             <option value="">Escolha a matéria…</option>
             {subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
             <option value="__other">Outra (sem matéria cadastrada)</option>
@@ -225,10 +242,10 @@ function PlanForm({ subjects, reload }) {
       )}
       {useFree && <label className="field">
         <span>O que vai estudar?</span>
-        <input type="text" maxLength={80} value={other} onChange={e => setOther(e.target.value)} />
+        <input type="text" maxLength={80} {...err.at('other')} value={other} onChange={e => setOther(e.target.value)} />
       </label>}
       <div className="study-grid">
-        <label><span className="sleep-lbl">Data</span><DateInput min={todayKey()} value={date} onChange={e => setDate(e.target.value)} /></label>
+        <label><span className="sleep-lbl">Data</span><DateInput {...err.at('date')} min={todayKey()} value={date} onChange={e => setDate(e.target.value)} /></label>
         <div><span className="sleep-lbl">Horário (opcional)</span><TimeInput value={time} onChange={setTime} label="Horário (opcional)" emptyLabel="Sem horário" /></div>
       </div>
       <div className="sleep-lbl" style={{ marginBottom: -4 }}>Duração prevista</div>
@@ -237,6 +254,7 @@ function PlanForm({ subjects, reload }) {
           <button type="button" key={m} role="radio" tabIndex={minutes === m ? 0 : -1} aria-checked={minutes === m} className={minutes === m ? 'on' : ''} onClick={() => setMinutes(m)}>{m} min</button>
         ))}
       </div>
+      {err.hint}
       <button type="button" className="btn" disabled={saving} onClick={save}>Agendar estudo</button>
       <div className="study-hint">Com horário, o estudo aparece na faixa do Seu dia; sem horário, na lista “Sem horário”. Ao concluir (no Seu dia, na Rotina ou aqui), o app registra a sessão e cria as revisões de 1, 7 e 30 dias.</div>
     </div>
@@ -310,14 +328,18 @@ function SubjectForm({ subject, onCancel, reload }) {
   const [saving, setSaving] = useState(false);
   const [tried, setTried] = useState(false);
   const g = goal === '' ? null : Number(String(goal).replace(',', '.'));
-  const bad = !name.trim() ? 'Dê um nome à matéria, ex: Macroeconomia.' : g !== null && !(g > 0 && g <= STUDY_LIMITS.goalHours) ? `A meta semanal vai de 0,5 a ${STUDY_LIMITS.goalHours} horas.` : '';
+  const [bad, badField] = !name.trim() ? ['Dê um nome à matéria, ex: Macroeconomia.', 'name'] : g !== null && !(g > 0 && g <= STUDY_LIMITS.goalHours) ? [`A meta semanal vai de 0,5 a ${STUDY_LIMITS.goalHours} horas.`, 'goal'] : ['', ''];
+  const err = useFormError(tried ? bad : '', badField);
+  const draft = useDraft(`${user.id}:materia:${subject?.id || 'nova'}`, { name: [name, setName], color: [color, setColor], goal: [goal, setGoal] },
+    { needs: subject ? undefined : ['name', 'goal'], stamp: subject ? JSON.stringify([subject.name, subject.color, subject.weekly_goal_min]) : '' });
   async function save() {
-    if (bad) { setTried(true); return; }
+    if (bad) { setTried(true); err.focus(badField); return; }
     setSaving(true);
     const fields = { name: name.trim(), color, weekly_goal_min: g === null ? null : Math.round(g * 60) };
     try {
       const r = subject ? await sb.from('study_subjects').update(fields).eq('id', subject.id) : await sb.from('study_subjects').insert({ user_id: user.id, ...fields });
       if (r.error) throw r.error;
+      draft.clear();
       await reload();
       onCancel();
     } catch { showToast('Não consegui salvar a matéria.', undefined, { urgent: true }); }
@@ -325,9 +347,10 @@ function SubjectForm({ subject, onCancel, reload }) {
   }
   return (
     <div className="add-form open">
+      <DraftNote draft={draft} />
       <label className="field">
         <span>Nome da matéria</span>
-        <input type="text" maxLength={STUDY_LIMITS.name} placeholder="Ex.: Macroeconomia, TCC" value={name} onChange={e => setName(e.target.value)} />
+        <input type="text" maxLength={STUDY_LIMITS.name} placeholder="Ex.: Macroeconomia, TCC" {...err.at('name')} value={name} onChange={e => setName(e.target.value)} />
       </label>
       <div className="form-label">Cor da matéria</div>
       <div className="subj-colors" role="radiogroup" onKeyDown={moveSelection} aria-label="Cor">
@@ -335,11 +358,11 @@ function SubjectForm({ subject, onCancel, reload }) {
       </div>
       <label className="field">
         <span>Meta semanal em horas (opcional)</span>
-        <input type="number" inputMode="decimal" min="0.5" max={STUDY_LIMITS.goalHours} step="0.5" value={goal} onChange={e => setGoal(e.target.value)} />
+        <input type="number" inputMode="decimal" min="0.5" max={STUDY_LIMITS.goalHours} step="0.5" {...err.at('goal')} value={goal} onChange={e => setGoal(e.target.value)} />
       </label>
-      {tried && bad && <div className="form-hint" role="alert">{bad}</div>}
+      {err.hint}
       <div className="btn-row">
-        <button className="btn ghost" onClick={onCancel}>Cancelar</button>
+        <button className="btn ghost" onClick={() => { draft.clear(); onCancel(); }}>Cancelar</button>
         <button className="btn" onClick={save} disabled={saving}>{saving ? 'Salvando…' : subject ? 'Salvar alterações' : 'Salvar matéria'}</button>
       </div>
     </div>

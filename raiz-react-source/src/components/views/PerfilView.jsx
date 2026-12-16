@@ -3,12 +3,15 @@ import { LevelCard } from '../ui/ProgressSymbols';
 import { useState, useEffect } from 'react';
 import { useAppData } from '../../context/AppDataContext';
 import { todayKey } from '../../lib/helpers';
+import { brl } from '../../lib/finance';
 import { computeAchievements, ACHIEVEMENTS, loadAchievementStats } from '../../lib/achievements';
 import { sb } from '../../lib/supabaseClient';
 import { getTheme, setTheme } from '../../lib/theme';
 import { downloadBackup } from '../../lib/backup';
 import { forgetEmail } from '../../lib/remember';
 import { isOnline } from '../../lib/offline';
+import { DraftNote } from '../ui/FormHelp';
+import { useDraft } from '../../lib/draft';
 import { PencilIcon } from '../ui/Icons';
 import CalendarSettings from '../CalendarSettings';
 import { pushSupport, currentSubscription, enablePush, disablePush, sendTestPush } from '../../lib/push';
@@ -71,11 +74,15 @@ export default function PerfilView({ onNavigate }) {
     })();
   }, [habits, transactions, profile, user]);
 
+  const saved = emptyDraft(profile);
+  const unsaved = useDraft(isEditing ? `${user.id}:perfil` : null, { draft: [draft, setDraft] }, { stamp: JSON.stringify(saved) });
+
   function startEditing() {
     setDraft(emptyDraft(profile));
     setIsEditing(true);
   }
   function cancelEditing() {
+    unsaved.clear();
     setDraft(emptyDraft(profile));
     setIsEditing(false);
   }
@@ -88,6 +95,7 @@ export default function PerfilView({ onNavigate }) {
       goal_date: draft.goalDate || null,
       budget_limit: draft.budgetLimit ? parseFloat(draft.budgetLimit) : null,
     });
+    unsaved.clear();
     setIsEditing(false);
   }
   function setField(key, value) {
@@ -156,10 +164,11 @@ export default function PerfilView({ onNavigate }) {
               <ProfileValue label="Data" value={profile.goal_date && displayDate(profile.goal_date)} fallback="Não definida" />
 
               <div className="section-title">Orçamento mensal</div>
-              <ProfileValue label="Limite de gastos" value={profile.budget_limit ? `R$ ${Number(profile.budget_limit).toFixed(2)}` : null} />
+              <ProfileValue label="Limite de gastos" value={profile.budget_limit ? brl(profile.budget_limit) : null} />
             </>
           ) : (
             <>
+              <DraftNote draft={unsaved} />
               <div className="profile-field"><label htmlFor="profile-name">Nome</label><input id="profile-name" type="text" value={draft.name} onChange={e => setField('name', e.target.value)} /></div>
               <div className="profile-field"><label htmlFor="profile-goal">Objetivo principal</label><input id="profile-goal" type="text" value={draft.goal} onChange={e => setField('goal', e.target.value)} placeholder="Ex: Saúde, Estudos, Finanças" /></div>
               <div className="profile-field"><label htmlFor="profile-quote">Frase favorita</label><input id="profile-quote" type="text" value={draft.quote} onChange={e => setField('quote', e.target.value)} placeholder="Sua motivação" /></div>
@@ -169,7 +178,7 @@ export default function PerfilView({ onNavigate }) {
               <div className="profile-field"><label htmlFor="profile-goalDate">Data</label><DateInput id="profile-goalDate" value={draft.goalDate} onChange={e => setField('goalDate', e.target.value)} /></div>
 
               <div className="section-title">Orçamento mensal</div>
-              <div className="profile-field"><label htmlFor="profile-budgetLimit">Limite de gastos (R$)</label><input id="profile-budgetLimit" type="number" value={draft.budgetLimit} onChange={e => setField('budgetLimit', e.target.value)} placeholder="Ex: 1500" /></div>
+              <div className="profile-field"><label htmlFor="profile-budgetLimit">Limite de gastos (R$)</label><input id="profile-budgetLimit" type="number" inputMode="decimal" value={draft.budgetLimit} onChange={e => setField('budgetLimit', e.target.value)} placeholder="Ex: 1500" /></div>
 
               <div className="btn-row" style={{ marginTop: 16 }}>
                 <button className="btn ghost" onClick={cancelEditing}>Cancelar</button>

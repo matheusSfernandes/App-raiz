@@ -6,6 +6,8 @@ import { todayKey, formatKeyBR, dateToKey } from '../../lib/helpers';
 import { DumbbellIcon, InlineIcon, NavIcon, PlusIcon, CheckIcon, TrashIcon, PencilIcon } from '../ui/Icons';
 import { LIMITS, toNum, maxMsg } from '../../lib/validate';
 import { burstConfetti, playSuccessSound, primeRestAudio, playRestDoneAlert } from '../../lib/effects';
+import { DraftNote, useFormError } from '../ui/FormHelp';
+import { useDraft } from '../../lib/draft';
 import TimeInput from '../ui/TimeInput';
 import { loadGoals, goalProgress, deadlineLabel, completeWorkoutGoals } from '../../lib/goals';
 import { GoalForm } from './MetasView';
@@ -113,12 +115,17 @@ function PlanForm({ editing, plans = [], onCancel, onSaved }) {
   const clean = rows.filter(r => r.name.trim());
   const over = clean.some(r => toNum(r.sets) > LIMITS.sets) ? maxMsg('Séries', LIMITS.sets)
     : clean.some(r => { const p = parseReps(r.reps); return (p.max || p.min) > LIMITS.reps; }) ? maxMsg('Repetições', LIMITS.reps) : '';
-  const missing = !name.trim() ? 'Dê um nome ao treino.' : !clean.length ? 'Adicione pelo menos um exercício.' : '';
-  const hint = over || (tried ? missing : '');
+  const [missing, badField] = !name.trim() ? ['Dê um nome ao treino.', 'name'] : !clean.length ? ['Adicione pelo menos um exercício.', 'search'] : ['', ''];
+  const badRow = over && clean.find(r => { const p = parseReps(r.reps); return toNum(r.sets) > LIMITS.sets || (p.max || p.min) > LIMITS.reps; });
+  const errField = over ? `${toNum(badRow.sets) > LIMITS.sets ? 'sets' : 'reps'}${badRow.key}` : badField;
+  const err = useFormError(over || (tried ? missing : ''), errField);
+  const draft = useDraft(`${user.id}:treino:${editing?.id || 'novo'}`, {
+    name: [name, setName], color: [color, setColor], startTime: [startTime, setStartTime], rows: [rows, setRows],
+  }, { needs: editing ? undefined : ['name', 'rows'], stamp: editing ? JSON.stringify([editing.name, editing.color, editing.start_time, editing.exercises?.map(e => [e.name, e.target_sets, e.target_reps, e.target_reps_max, e.rest_seconds, e.muscle_group])]) : '' });
 
   async function handleSave() {
     if (lock.current) return;
-    if (over || missing) { setTried(true); return; }
+    if (over || missing) { setTried(true); err.focus(errField); return; }
     lock.current = true;
     setSaving(true);
     let planId = editing?.id;
@@ -145,14 +152,16 @@ function PlanForm({ editing, plans = [], onCancel, onSaved }) {
     }
     lock.current = false;
     setSaving(false);
+    draft.clear();
     onSaved();
   }
 
   return (
     <div className="add-form open">
+      <DraftNote draft={draft} />
       <label className="field">
         <span>Nome do treino</span>
-        <input type="text" placeholder="Ex.: Treino A, Peito e tríceps" value={name} onChange={e => setName(e.target.value)} />
+        <input type="text" placeholder="Ex.: Treino A, Peito e tríceps" {...err.at('name')} value={name} onChange={e => setName(e.target.value)} />
       </label>
 
       <div className="pf-label">Cor do treino</div>
@@ -190,12 +199,12 @@ function PlanForm({ editing, plans = [], onCancel, onSaved }) {
             <div className="pf-nums">
               <label className="field">
                 <span>Séries</span>
-                <input type="number" inputMode="numeric" min="1" max={LIMITS.sets} aria-label="Séries" value={r.sets} onChange={e => setRow(r.key, { sets: e.target.value })} />
+                <input type="number" inputMode="numeric" min="1" max={LIMITS.sets} aria-label="Séries" {...err.at(`sets${r.key}`)} value={r.sets} onChange={e => setRow(r.key, { sets: e.target.value })} />
               </label>
               <span>x</span>
               <label className="field">
                 <span>Repetições</span>
-                <input type="text" className="reps-input" inputMode="text" placeholder="10 a 12" aria-label="Repetições" value={r.reps} onChange={e => setRow(r.key, { reps: e.target.value })} />
+                <input type="text" className="reps-input" inputMode="text" placeholder="10 a 12" aria-label="Repetições" {...err.at(`reps${r.key}`)} value={r.reps} onChange={e => setRow(r.key, { reps: e.target.value })} />
               </label>
               <span className="pf-tools">
                 <button type="button" className="pf-move" aria-label={`Subir exercício: ${r.name}`} disabled={i === 0} onClick={() => moveRow(r.key, -1)}>↑</button>
@@ -214,7 +223,7 @@ function PlanForm({ editing, plans = [], onCancel, onSaved }) {
       <div className="pf-label">Adicionar exercício</div>
       <label className="field">
         <span>Buscar exercício</span>
-        <input type="search" placeholder="Ex.: supino, rosca" value={q} onChange={e => setQ(e.target.value)} />
+        <input type="search" placeholder="Ex.: supino, rosca" {...err.at('search')} value={q} onChange={e => setQ(e.target.value)} />
       </label>
       <div className="list-chips">
         {GROUPS.map(g => (
@@ -246,9 +255,9 @@ function PlanForm({ editing, plans = [], onCancel, onSaved }) {
       {!rows.length && !q && !grp && <div className="notif-hint">Busque pelo nome ou selecione um grupo muscular. Cada exercício entra com 3 x 10 a 12, que você pode mudar.</div>}
       {rows.length > 0 && <div className="notif-hint">{REST_HINT}</div>}
 
-      {hint && <div className="form-hint" role="alert">{hint}</div>}
+      {err.hint}
       <div className="btn-row">
-        <button className="btn ghost" onClick={onCancel}>Cancelar</button>
+        <button className="btn ghost" onClick={() => { draft.clear(); onCancel(); }}>Cancelar</button>
         <button className="btn" onClick={handleSave} disabled={saving}>{saving ? 'Salvando…' : 'Salvar treino'}</button>
       </div>
     </div>
@@ -769,7 +778,9 @@ function RestBar({ rest, onChange }) {
     onChange({ endsAt, total: Math.max(rest.total + sec, 1) });
   }
   return (
-    <div className={`rest-bar ${done ? 'done' : ''}`} role="timer" aria-live="polite">
+    <div className={`rest-bar ${done ? 'done' : ''}`} role="timer" aria-live="off">
+      {/* O relógio muda a cada segundo: o leitor de tela anuncia só o fim */}
+      <div className="sr-only" role="status">{done ? 'Descanso terminado' : ''}</div>
       <div className="rest-bar-fill" style={{ width: `${pct}%` }} />
       <div className="rest-bar-body">
         <div className="rest-bar-time">

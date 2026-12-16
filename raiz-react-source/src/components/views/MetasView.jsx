@@ -5,6 +5,8 @@ import { sb } from '../../lib/supabaseClient';
 import { CATEGORIES, AREA_COLORS } from '../../lib/helpers';
 import { loadGoals, cachedGoals, goalProgress, deadlineLabel, GOAL_STAGES, goalStage, stageFields, suggestedTitle } from '../../lib/goals';
 import WorkoutGoalFields, { emptyWorkoutGoal, workoutGoalFromRow, workoutGoalProblem, workoutGoalColumns } from '../ui/WorkoutGoalFields';
+import { DraftNote, useFormError } from '../ui/FormHelp';
+import { useDraft } from '../../lib/draft';
 import { PlusIcon, CheckIcon, PencilIcon, TrashIcon } from '../ui/Icons';
 import { burstConfetti, playSuccessSound } from '../../lib/effects';
 
@@ -27,9 +29,17 @@ export function GoalForm({ editing, onCancel, onSaved, workoutOnly = false, exer
   const autoTitle = isWorkout ? suggestedTitle({ ...wg, target: Number(String(wg.target).replace(',', '.')) || 0 }) : '';
   const finalTitle = title.trim() || (isWorkout && !problem ? autoTitle : '');
 
+  const message = problem || (finalTitle ? '' : 'Dê um nome à meta.');
+  const badField = problem ? (problem.startsWith('Escolha o exercício') ? 'exercise' : 'target') : 'title';
+  const err = useFormError(tried ? message : '', badField);
+  const draft = useDraft(`${user.id}:meta${workoutOnly ? '-treino' : ''}:${editing?.id || 'nova'}`, {
+    kind: [kind, setKind], wg: [wg, setWg], title: [title, setTitle], notes: [notes, setNotes], category: [category, setCategory],
+    hasDate: [hasDate, setHasDate], date: [date, setDate], stepsText: [stepsText, setStepsText],
+  }, { stamp: editing ? JSON.stringify([editing.title, editing.notes, editing.category, editing.target_date, editing.metric, editing.metric_target, editing.metric_per_week, editing.metric_exercise]) : '' });
+
   async function save() {
     if (lock.current) return;
-    if (problem || !finalTitle) { setTried(true); return; }
+    if (message) { setTried(true); err.focus(badField); return; }
     lock.current = true;
     setSaving(true);
     const fields = {
@@ -47,21 +57,23 @@ export function GoalForm({ editing, onCancel, onSaved, workoutOnly = false, exer
     }
     lock.current = false;
     setSaving(false);
+    draft.clear();
     onSaved();
   }
 
   return (
     <div className="add-form open">
+      <DraftNote draft={draft} />
       {!workoutOnly && (
         <div className="segmented goal-kind" role="group" aria-label="Tipo de meta">
           <button type="button" aria-pressed={!isWorkout} className={`seg-btn ${!isWorkout ? 'active' : ''}`} onClick={() => setKind('etapas')}>Por etapas</button>
           <button type="button" aria-pressed={isWorkout} className={`seg-btn ${isWorkout ? 'active' : ''}`} onClick={() => { setKind('treino'); if (!editing && category === 'Geral') setCategory('Saúde'); }}>Meta automática de treino</button>
         </div>
       )}
-      {isWorkout && <WorkoutGoalFields value={wg} onChange={setWg} exerciseNames={exerciseNames} />}
+      {isWorkout && <WorkoutGoalFields at={err.at} value={wg} onChange={setWg} exerciseNames={exerciseNames} />}
       <label className="field">
         <span>{isWorkout ? 'Nome da meta (opcional)' : 'Nome da meta'}</span>
-        <input type="text" placeholder={isWorkout ? (autoTitle && !problem ? `Nome (opcional): ${autoTitle}` : 'Nome da meta (opcional)') : 'Qual é a meta?'} value={title} maxLength={120} onChange={e => setTitle(e.target.value)} />
+        <input type="text" placeholder={isWorkout ? (autoTitle && !problem ? `Nome (opcional): ${autoTitle}` : 'Nome da meta (opcional)') : 'Qual é a meta?'} {...err.at('title')} value={title} maxLength={120} onChange={e => setTitle(e.target.value)} />
       </label>
       <label className="field">
         <span>Motivação (opcional)</span>
@@ -90,10 +102,10 @@ export function GoalForm({ editing, onCancel, onSaved, workoutOnly = false, exer
           </label>
         </>
       )}
-      {tried && (problem || !finalTitle) && <div className="form-hint" role="alert">{problem || 'Dê um nome à meta.'}</div>}
+      {err.hint}
       <div className="btn-row">
-        <button className="btn ghost" onClick={onCancel}>Cancelar</button>
-        <button className="btn" onClick={save} disabled={saving || (!isWorkout && !title.trim())}>{saving ? 'Salvando…' : editing ? 'Salvar' : 'Criar meta'}</button>
+        <button className="btn ghost" onClick={() => { draft.clear(); onCancel(); }}>Cancelar</button>
+        <button className="btn" onClick={save} disabled={saving}>{saving ? 'Salvando…' : editing ? 'Salvar' : 'Criar meta'}</button>
       </div>
     </div>
   );
@@ -133,6 +145,7 @@ function GoalCard({ goal, open, onToggleOpen, onChanged, onEdit, board }) {
   }
 
   async function removeStep(step) {
+    if (!window.confirm(`Excluir a etapa "${step.title}"?`)) return;
     await sb.from('goal_steps').delete().eq('id', step.id);
     onChanged();
   }
@@ -202,7 +215,7 @@ function GoalCard({ goal, open, onToggleOpen, onChanged, onEdit, board }) {
           {!goal.metric && <div className="goal-add-step">
             <label className="field">
               <span>Nova etapa</span>
-              <input type="text" value={newStep} maxLength={120}
+              <input type="text" value={newStep} maxLength={120} enterKeyHint="done"
                 onChange={e => setNewStep(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') addStep(); }} />
             </label>
             <button className="btn ghost" onClick={addStep} disabled={!newStep.trim()} aria-label="Adicionar etapa">{board ? '+' : 'Adicionar'}</button>
