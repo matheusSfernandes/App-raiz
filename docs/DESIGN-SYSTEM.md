@@ -59,7 +59,7 @@ Substitui as regras anteriores da faixa superior até 899 px.
 
 - O nome do aplicativo é **Hábito Raiz** na interface, no ícone instalado e nos avisos. Exceções: a marca no topo do Início e o aviso de teste enviado pelo Supabase, que seguem “Raiz”.
 - **Início.** `LogoMark` de 26 px com “Raiz” ao lado, centralizados e fixos na altura do menu. Aqui a marca continua “Raiz”, por decisão de Matheus. Data, saudação e frase ficam no corpo.
-- **Outras telas.** O título fica no corpo, abaixo do menu, e rola com o conteúdo. Só o botão redondo do menu permanece fixo.
+- **Outras telas.** O título (22 px) fica no corpo, ao lado do menu, e rola com o conteúdo. Só o botão redondo do menu permanece fixo.
 - **Rolagem.** A faixa é transparente. Ao rolar, o conteúdo se desfaz num desfoque gradual de 14 px sob o topo, sem linha divisória. A faixa não captura toques.
 
 ## Proporções | aguardando aprovação de Matheus
