@@ -85,6 +85,9 @@ Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABOR
 ## Diário
 Formato: `### DD/MM · Quem · ramo`, 2 a 3 linhas.
 
+### 16/12 · Claude · claude/desfoque-atras-da-logo
+- Publicado na main com aprovação de Matheus. No app instalado, o iOS 26 borrava a logo e o menu; a faixa fixa e opaca `.top-edge` (12 px) serve para desligar esse efeito do sistema. Não remover. Falta Matheus confirmar no iPhone; se não resolver, voltar à barra opaca no topo.
+
 ### 16/12 · Claude · claude/titulo-ao-lado e claude/barra-de-baixo
 - Publicado na main com aprovação de Matheus. Celular: fora do Início, o título fica ao lado do botão do menu e rola com a página (só o botão é fixo). Barra de baixo com cinco itens; o Perfil abre só pelo menu. Regras em `docs/DESIGN-SYSTEM.md`.
 
