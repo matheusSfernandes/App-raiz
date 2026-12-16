@@ -69,7 +69,7 @@ Nenhuma IA pode substituir a identidade visual aprovada por suas preferências e
 - **Proporções (ChatGPT, `chatgpt/proporcoes`, base `e61de31` de `claude/figuras-treino`)** Menu, barras, ações compactas, agenda, Perfil e Conquistas. Desenho separado do alvo de toque. Inclui a correção das tarefas em horas seguidas no Seu dia (`37cd176`). Publicado em 16/12.
 
 ## Retomada (para qualquer IA continuar)
-- **Decisões de 16/12:** figuras do Treino (Lote B) e cardio/antebraço ficam para o futuro; Google Agenda segue adiado; site raizesagrada no Netlify fica como está, sem apagar. Depois de publicar o ramo `claude/erro-ao-marcar`, o próximo assunto é a **Etapa 7, preparar para vender**.
+- **Decisões de 16/12:** figuras do Treino (Lote B) e cardio/antebraço ficam para o futuro; Google Agenda segue adiado; site raizesagrada no Netlify fica como está, sem apagar. O próximo assunto é a **Etapa 7, preparar para vender**.
 - **Ajustes desktop:** Parte 1 aprovada por Matheus em `6eb6f5a`. Matheus aprovou a Parte 2 (`583092c`) e os itens 12 a 14 (`bd944cf`). Itens 15 e 16 aprovados por Matheus em `3fce665`. Publicado em 16/12.
 Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABORACAO.md no repositório matheusSfernandes/App-raiz, siga o Estado atual e a seção Retomada. Não trabalhe na main."*
 - **Refinamento visual:** tudo na main desde 16/12, inclusive o 5.4 (modo sem internet). Pendentes PWA instalado e dispositivos físicos, inclusive o alvo Sair.
@@ -82,14 +82,15 @@ Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABOR
 ## Em andamento
 | Quem | Ramo | Arquivos | Desde |
 |---|---|---|---|
-| Claude | `claude/erro-ao-marcar` (pronto, em prévia; Matheus vai aprovar e publicar tudo junto) | 1) aviso quando marcar, apagar ou mudar a data não salva; 2) abertura pela cópia do aparelho (`lib/copy.js`, `AppDataContext.jsx`, `App.jsx` e telas); 3) aviso de recusa depois do modo sem internet (`lib/offline.js`, `OfflineBar.jsx`); 4) limpeza de versões antigas (`public/sw.js`); 5) ícone de livro em Estudos | 16/12 |
 
 ## Diário
 Formato: `### DD/MM · Quem · ramo`, 2 a 3 linhas.
 
+### 16/12 · Claude · claude/erro-ao-marcar
+- Publicado na main com aprovação de Matheus. Aviso quando marcar, apagar ou mudar a data não salva (`attempt()`); abertura pela cópia do aparelho (`lib/copy.js`); aviso fixo do que foi recusado após o modo sem internet; limpeza de versões antigas no `sw.js`; ícone de livro em Estudos. Detalhes em `docs/PWA.md` e no manual.
+
 ### 16/12 · Claude · claude/erro-ao-salvar
 - Publicado na main com aprovação de Matheus. Formulários avisam e ficam abertos, com o texto, se o servidor recusar o salvamento (`must()` em `lib/must.js`).
-- **Demanda para depois:** marcar como feito, apagar e mudar a data ainda não avisam quando o servidor recusa.
 
 ### 16/12 · Claude · claude/carregamento-rapido
 - Publicado na main com aprovação de Matheus, que testou no iPhone. Telas baixadas sob demanda e guardadas para uso sem internet (`docs/PWA.md`), fonte Inter em `public/fonts`, rascunho dos formulários (`lib/draft.js`), foco no campo com erro (`ui/FormHelp.jsx`) e tecla Enter do celular (`lib/enterKey.js`). Regras no manual, seção "Toque no celular e revisão de telas".
