@@ -2,7 +2,7 @@
 // O armazenamento de dados e a fila offline continuam a cargo do app.
 const CACHE = 'raiz-app-v4';
 // Figuras do Treino (public/exercicios/p e g). Mudou alguma figura? Troque a versão para baixar de novo.
-const FIG_CACHE = 'raiz-figuras-v1';
+const FIG_CACHE = 'raiz-figuras-v2';
 const FIGS = 'abdominal-infra abdominal-obliquo abdominal-polia abdominal-supra abdutora adutora afundo afundo-halteres agachamento-bulgaro agachamento-hack agachamento-livre agachamento-smith agachamento-sumo barra-fixa cadeira-extensora cadeira-flexora crossover crossover-polia-baixa crucifixo-inverso crucifixo-inverso-halteres desenvolvimento desenvolvimento-barra desenvolvimento-maquina elevacao-frontal elevacao-lateral elevacao-lateral-polia elevacao-pelvica encolhimento face-pull flexao fly fly-inclinado gluteo-maquina gluteo-polia hiperextensao leg-press levantamento-terra mergulho-no-banco mergulho-paralelas mesa-flexora panturrilha-em-pe panturrilha-sentado prancha prancha-lateral pulldown-bracos-estendidos pullover puxada-aberta puxada-fechada remada-aberta remada-alta remada-articulada remada-baixa remada-baixa-aberta remada-curvada remada-unilateral rosca-alternada rosca-concentrada rosca-direta rosca-inclinada rosca-martelo rosca-polia rosca-scott rosca-scott-maquina stiff supino-declinado supino-fechado supino-inclinado supino-inclinado-halteres supino-maquina supino-reto supino-reto-halteres triceps-coice triceps-corda triceps-frances triceps-frances-polia triceps-polia-barra triceps-testa triceps-testa-polia voador'.split(' ');
 const FIG_URLS = FIGS.flatMap(f => [`/exercicios/p/${f}.webp`, `/exercicios/g/${f}.webp`]);
 
@@ -80,7 +80,11 @@ self.addEventListener('install', (e) => {
 });
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil(self.clients.claim());
+  e.waitUntil((async () => {
+    // Figuras de versões anteriores não são mais usadas e só ocupariam espaço.
+    for (const k of await caches.keys()) if (k.startsWith('raiz-figuras-') && k !== FIG_CACHE) await caches.delete(k);
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener('fetch', (e) => {

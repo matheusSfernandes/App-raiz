@@ -64,6 +64,8 @@ Nenhuma IA pode substituir a identidade visual aprovada por suas preferências e
 
 - **Ajustes móveis, itens 15 e 16 (ChatGPT, `chatgpt/ajustes-desktop`)** Ficha acima das barras com fechamento sempre visível e etiqueta hábito inteira. Chromium com toque e área segura emulados, ficha em 390 × 667 e 390 × 844 e etiquetas em 320 e 390 px, ambos os temas. Build OK e três avisos anteriores de lint.
 
+- **Figuras do Treino (16/12, Claude, `claude/figuras-treino`, base 3fce665)** 36 figuras antigas com traço cinza fino reforçadas para o peso das novas (script `registro/etapa-9-treino-biblioteca/reforcar-tracos.py`). Cantos brancos no Safari corrigidos com recorte e isolamento do cartão. Cache de figuras v2. Inclui tudo de `chatgpt/ajustes-desktop`. Aguardando Matheus ver a prévia no iPhone.
+
 ## Retomada (para qualquer IA continuar)
 - **Ajustes desktop:** Parte 1 aprovada por Matheus em `6eb6f5a`. Matheus aprovou a Parte 2 (`583092c`) e os itens 12 a 14 (`bd944cf`). Aguardar aprovação dos itens 15 e 16. Não abrir PR nem integrar à main.
 Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABORACAO.md no repositório matheusSfernandes/App-raiz, siga o Estado atual e a seção Retomada. Não trabalhe na main."*

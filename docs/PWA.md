@@ -10,7 +10,7 @@ Antes, toda navegação bem-sucedida escrevia em `/` e excluía os arquivos de /
 - Navegações para / e /index.html consultam a raiz pela rede sem usar o cache HTTP. Consultas simultâneas compartilham uma atualização. Parâmetros de navegação permanecem na URL do navegador e não entram na chave do cache.
 - O HTML precisa ter status 200, tipo HTML, elemento raiz, fechamento e referências de módulo JS e folha CSS no formato atual do Vite. Cada recurso novo precisa de resposta 200 sem redirecionamento, MIME compatível e corpo legível, não vazio e sem início de marcação HTML. Reutilizamos caminhos com hash já guardados. A última gravação é o HTML em /, depois da conclusão das gravações dos recursos. Falhas mantêm a cópia anterior. Uma nova abertura com rede tenta novamente.
 - Termos e Privacidade usam entradas distintas, /termos.html e /privacidade.html, incluindo os respectivos caminhos sem extensão. Cada documento fica disponível offline após consulta válida. Outras páginas não escrevem na raiz.
-- Manifesto e ícones, incluindo o maskable 512, entram no pré-cache opcional. As figuras mantêm raiz-figuras-v1. Os dados, a sessão e a fila de sincronização continuam sob controle do aplicativo. O backup consulta dados remotos e o XLSX continua carregado sob demanda. Planeje usar rede para exportar.
+- Manifesto e ícones, incluindo o maskable 512, entram no pré-cache opcional. As figuras usam raiz-figuras-v2 (16/12); ao ativar, o worker apaga só os caches de figuras anteriores. Os dados, a sessão e a fila de sincronização continuam sob controle do aplicativo. O backup consulta dados remotos e o XLSX continua carregado sob demanda. Planeje usar rede para exportar.
 
 ## Evidências locais
 

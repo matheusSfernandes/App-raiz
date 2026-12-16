@@ -571,6 +571,8 @@ button { font-family: inherit; }
    Escuro: a figura fica sobre um cartão claro, para ver bem o exercício (escolha do Matheus em 07/12). */
 .ex-fig { display: block; width: 100%; height: 100%; }
 .ex-fig img { display: block; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; user-select: none; -webkit-user-drag: none; }
+/* O cartão recorta e isola a figura: no Safari, o branco do multiply vazava nos cantos dentro da fileira rolável. */
+:is(.tr-thumb, .sheet-fig, .one-fig) { overflow: hidden; isolation: isolate; }
 :root { --fig-card: #F4F3EE; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) :is(.tr-thumb, .sheet-fig, .one-fig) { background: var(--fig-card); }
