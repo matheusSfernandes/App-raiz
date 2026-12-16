@@ -2091,8 +2091,22 @@ button.cal-day:focus-visible, .field > :focus-visible {
 html[data-input="touch"] :where(button, a, summary, [tabindex]):focus-visible { outline: none; }
 html[data-input="touch"] .cal-day:focus-visible { outline: none; }
 @media (max-width: 899px) {
-  html { --mobile-bar: calc(48px + env(safe-area-inset-top, 0px)); }
+  html { --mobile-bar: calc(52px + env(safe-area-inset-top, 0px)); }
   .top { padding-top: calc(var(--mobile-bar) + 4px); }
+  /* Menu: círculo de 40 px dentro de 44 px de toque. Ao rolar, a barra ganha o nome da tela e uma linha. */
+  .hamburger-btn {
+    margin-left: -2px; border: 2px solid transparent; border-radius: 50%;
+    background: var(--surface-2) padding-box; box-shadow: none;
+  }
+  .hamburger-btn:active { background-color: var(--accent-soft); color: var(--accent); }
+  .hamburger-btn svg { width: 20px; height: 20px; }
+  .top-row { border-bottom: 1px solid transparent; }
+  .top-row.scrolled { border-bottom-color: var(--line); }
+  .top-row-title {
+    position: absolute; left: 50%; transform: translateX(-50%); max-width: 60%;
+    font-size: 16px; font-weight: 600; opacity: 0; transition: opacity 140ms ease; pointer-events: none;
+  }
+  .top-row.scrolled .top-row-title { opacity: 1; }
   .greeting { font-size: 24px; }
   /* A marca da aba encosta na borda e a folga de baixo desconta parte da área segura. */
   .tabbar { padding-block: 0 max(4px, calc(env(safe-area-inset-bottom, 0px) - 8px)); }

@@ -44,11 +44,19 @@ async function refreshShell(cache) {
 }
 
 let updating;
-async function shell() {
+// Internet fraca: depois deste tempo abre a versão guardada, e a nova termina de baixar por trás.
+const SHELL_WAIT = 2500;
+async function shell(e) {
   const cache = await caches.open(CACHE);
   updating ??= refreshShell(cache).finally(() => { updating = null; });
-  try { return await updating.then(res => res.clone()); }
-  catch { return (await cache.match('/')) || Response.error(); }
+  const fresh = updating.then(res => res.clone());
+  e.waitUntil(fresh.catch(() => {}));
+  const saved = await cache.match('/');
+  try {
+    if (!saved) return await fresh;
+    const late = new Promise(resolve => setTimeout(() => resolve(saved), SHELL_WAIT));
+    return await Promise.race([fresh, late]);
+  } catch { return saved || Response.error(); }
 }
 
 async function documentPage(req, path) {
@@ -95,7 +103,7 @@ self.addEventListener('fetch', (e) => {
   const isFont = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
 
   if (sameOrigin && req.mode === 'navigate') {
-    if (url.pathname === '/' || url.pathname === '/index.html') e.respondWith(shell());
+    if (url.pathname === '/' || url.pathname === '/index.html') e.respondWith(shell(e));
     else {
       const legal = LEGAL.exec(url.pathname);
       if (legal) e.respondWith(documentPage(req, '/' + legal[1] + '.html'));

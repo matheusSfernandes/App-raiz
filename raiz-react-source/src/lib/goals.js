@@ -2,12 +2,24 @@
 import { sb } from './supabaseClient';
 import { todayKey, dateToKey } from './helpers';
 
+// Última leitura na memória: ao voltar para a tela, as metas aparecem na hora enquanto atualizam.
+const lastGoals = new Map();
+export const cachedGoals = userId => lastGoals.get(userId) || null;
+
 export async function loadGoals(userId) {
+  const list = await fetchGoals(userId);
+  if (!list) return cachedGoals(userId) || []; // falha na leitura: mantém o que já estava na tela
+  lastGoals.set(userId, list);
+  return list;
+}
+
+async function fetchGoals(userId) {
   const [{ data: goals }, { data: steps }] = await Promise.all([
     sb.from('goals').select('*').eq('user_id', userId).order('created_at'),
     sb.from('goal_steps').select('*').eq('user_id', userId).order('sort').order('created_at'),
   ]);
-  const list = (goals || []).map(g => ({ ...g, steps: (steps || []).filter(s => s.goal_id === g.id) }));
+  if (!goals) return null;
+  const list = goals.map(g => ({ ...g, steps: (steps || []).filter(s => s.goal_id === g.id) }));
   if (list.some(g => g.metric)) {
     const [{ data: sessions }, { data: sets }] = await Promise.all([
       sb.from('workout_sessions').select('id, date_key').eq('user_id', userId),
