@@ -81,10 +81,12 @@ Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABOR
 ## Em andamento
 | Quem | Ramo | Arquivos | Desde |
 |---|---|---|---|
-| Claude | `claude/carregamento-rapido` (inclui `claude/pequenos-ajustes` e `claude/rascunho-e-erros`; aguardando aprovação) | formulários de todas as telas, `App.jsx`, `index.css`, `sw.js`, `vite.config.js`, `lib/draft.js`, `lib/enterKey.js`, `lib/lazyView.js`, `ui/FormHelp.jsx`, `docs/` | 16/12 |
 
 ## Diário
 Formato: `### DD/MM · Quem · ramo`, 2 a 3 linhas.
+
+### 16/12 · Claude · claude/carregamento-rapido
+- Publicado na main com aprovação de Matheus, que testou no iPhone. Telas baixadas sob demanda e guardadas para uso sem internet (`docs/PWA.md`), fonte Inter em `public/fonts`, rascunho dos formulários (`lib/draft.js`), foco no campo com erro (`ui/FormHelp.jsx`) e tecla Enter do celular (`lib/enterKey.js`). Regras no manual, seção "Toque no celular e revisão de telas".
 
 ### 16/12 · Claude · claude/toque-no-celular
 - Publicado na main com aprovação de Matheus, que testou no iPhone. Todo `:hover` só vale com mouse, resposta ao encostar o dedo e fim da piscada cinza (fim de `index.css`). Regras na seção "Toque no celular e revisão de telas" do manual; skills auxiliares em `.claude/skills/`.
