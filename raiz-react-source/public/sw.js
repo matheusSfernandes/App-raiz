@@ -10,7 +10,8 @@ async function cacheFigures() {
   const cache = await caches.open(FIG_CACHE);
   await Promise.all(FIG_URLS.map(async u => { if (!(await cache.match(u))) { try { await cache.add(u); } catch { /* tenta depois */ } } }));
 }
-const CORE = ['/manifest.json', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/apple-touch-icon.png', '/favicon-32.png', '/icon.svg'];
+const FONT = '/fonts/inter-latin-5.woff2';
+const CORE = [FONT, '/manifest.json', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/apple-touch-icon.png', '/favicon-32.png', '/icon.svg'];
 const LEGAL = /^\/(termos|privacidade)(?:\.html)?\/?$/;
 
 async function validAsset(res, path) {
@@ -22,7 +23,7 @@ async function validAsset(res, path) {
 
 async function ensureAsset(cache, path) {
   // O Vite inclui o hash no caminho. Nunca sobrescrever um recurso em uso.
-  if (await cache.match(path)) return;
+  if (await cache.match(path, { ignoreVary: true })) return;
   const res = await fetch(path, { cache: 'no-store' });
   if (!await validAsset(res, path)) throw new Error('Recurso inválido: ' + path);
   await cache.put(path, res);
@@ -37,7 +38,10 @@ async function refreshShell(cache) {
   if (!html.includes('<div id="root"></div>') || !html.includes('</html>') || !scripts.length || !styles.length) {
     throw new Error('Página principal incompleta');
   }
-  await Promise.all([...scripts, ...styles].map(([, path]) => ensureAsset(cache, path)));
+  // Telas carregadas sob demanda: a lista vem do vite.config.js. Sem todas elas, a versão nova não substitui a guardada.
+  const listed = /<meta name="raiz-assets" content="([^"]*)"/.exec(html)?.[1].split(' ').filter(p => /^\/assets\/[\w.-]+\.(js|css)$/.test(p)) || [];
+  const paths = new Set([...[...scripts, ...styles].map(([, path]) => path), ...listed]);
+  await Promise.all([...paths].map(path => ensureAsset(cache, path)));
   // A única troca de versão é a última escrita. Abas antigas continuam usando seus hashes.
   await cache.put('/', res.clone());
   return res;
@@ -100,7 +104,6 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   const sameOrigin = url.origin === self.location.origin;
-  const isFont = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
 
   if (sameOrigin && req.mode === 'navigate') {
     if (url.pathname === '/' || url.pathname === '/index.html') e.respondWith(shell(e));
@@ -127,17 +130,17 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  if ((sameOrigin && (url.pathname.startsWith('/assets/') || CORE.includes(url.pathname))) || isFont) {
+  if (sameOrigin && (url.pathname.startsWith('/assets/') || CORE.includes(url.pathname))) {
     e.respondWith((async () => {
       const c = await caches.open(CACHE);
-      const hit = await c.match(req);
-      if (hit && !CORE.includes(url.pathname)) return hit;
+      const hit = await c.match(req, { ignoreVary: true });
+      if (hit && (url.pathname === FONT || !CORE.includes(url.pathname))) return hit;
       try {
         const res = await fetch(req);
         const valid = url.pathname.startsWith('/assets/')
           ? await validAsset(res, url.pathname)
           : res.ok && !res.headers.get('content-type')?.includes('text/html');
-        if (valid || (isFont && res.type === 'opaque')) {
+        if (valid) {
           await c.put(req, res.clone()).catch(() => {});
         }
         return valid || !hit ? res : hit;

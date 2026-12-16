@@ -81,6 +81,7 @@ Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABOR
 ## Em andamento
 | Quem | Ramo | Arquivos | Desde |
 |---|---|---|---|
+| Claude | `claude/carregamento-rapido` (inclui `claude/pequenos-ajustes` e `claude/rascunho-e-erros`; aguardando aprovação) | formulários de todas as telas, `App.jsx`, `index.css`, `sw.js`, `vite.config.js`, `lib/draft.js`, `lib/enterKey.js`, `lib/lazyView.js`, `ui/FormHelp.jsx`, `docs/` | 16/12 |
 
 ## Diário
 Formato: `### DD/MM · Quem · ramo`, 2 a 3 linhas.

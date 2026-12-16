@@ -133,7 +133,7 @@ O Diário conserva os cinco rostos SVG de giz de `MoodFace.jsx`. Em cada coluna 
 
 ## Tipografia e composição
 
-Inter com alternativas `system-ui, -apple-system, sans-serif`. Corpo de 16 px, entrelinha 1,45. Peso 400 para leitura, 500 para rótulos, 600 para ações e seções, 700 para títulos e destaques. Use algarismos tabulares em valores, progresso e tempo.
+Inter com alternativas `system-ui, -apple-system, sans-serif`. O arquivo fica em `public/fonts`, dentro do app, sem depender do Google. Corpo de 16 px, entrelinha 1,45. Peso 400 para leitura, 500 para rótulos, 600 para ações e seções, 700 para títulos e destaques. Use algarismos tabulares em valores, progresso e tempo.
 
 | Uso | Referência |
 |---|---|
@@ -273,7 +273,9 @@ Regras aproveitadas das skills `mobile-native` e `web-design-guidelines`, já ad
 | Teclado do celular | Campo com o `type` e o `inputMode` corretos, fonte de 16 px e `enterKeyHint` quando Enter concluir a ação. Nunca bloqueie o zoom da página. |
 | Transições | Liste as propriedades, nunca `transition: all`. Prefira `transform` e `opacity`. |
 | Textos longos | Teste nome curto, médio e muito longo. Em linhas flexíveis, use `min-width: 0` e quebra de texto. |
-| Erros de formulário | Diga o problema e como resolver, e leve o foco ao primeiro campo com erro. |
+| Erros de formulário | Diga o problema e como resolver, e leve o foco ao primeiro campo com erro. Use `useFormError` (`ui/FormHelp.jsx`). Mantenha o botão de salvar ativo, para a mensagem aparecer. |
+| Rascunho | Formulário novo usa `useDraft` (`lib/draft.js`) e `DraftNote`: o que foi digitado volta ao reabrir, por até 3 dias, e some ao salvar, cancelar ou sair da conta. Nunca guarde senhas nem links secretos. |
+| Tecla Enter | `lib/enterKey.js` mostra e executa "próximo", "concluir" ou "buscar". Campo com ação própria no Enter declara `enterKeyHint`. |
 | Exclusão | Sempre com confirmação ou opção de desfazer. |
 | Números e datas | Formate com `Intl` ou `toLocaleString('pt-BR')`, nunca com `toFixed` em texto visível. |
 

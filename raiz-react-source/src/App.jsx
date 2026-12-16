@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
+import { Suspense, useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { sb, storedSession } from './lib/supabaseClient';
 import { clearDrafts } from './lib/draft';
 import { clearOfflineData } from './lib/offline';
@@ -11,17 +11,19 @@ import TabBar from './components/TabBar';
 import Toasts from './components/Toasts';
 import { HamburgerIcon, NAV_ITEMS, LogoMark } from './components/ui/Icons';
 import { AppDataProvider, useAppData } from './context/AppDataContext';
-
+import { lazyView, preloadViews } from './lib/lazyView';
 import InicioView from './components/views/InicioView';
-import RotinaView from './components/views/RotinaView';
-import HabitosView from './components/views/HabitosView';
-import FinancasView from './components/views/FinancasView';
-import HistoricoView from './components/views/HistoricoView';
-import PerfilView from './components/views/PerfilView';
-import ConquistasView from './components/views/ConquistasView';
-import FocoView from './components/views/FocoView';
-import TreinoView from './components/views/TreinoView';
-import MetasView from './components/views/MetasView';
+
+// O Início vem junto com o app; as outras telas são arquivos separados, baixados logo depois que o app abre
+const RotinaView = lazyView(() => import('./components/views/RotinaView'));
+const HabitosView = lazyView(() => import('./components/views/HabitosView'));
+const FinancasView = lazyView(() => import('./components/views/FinancasView'));
+const HistoricoView = lazyView(() => import('./components/views/HistoricoView'));
+const PerfilView = lazyView(() => import('./components/views/PerfilView'));
+const ConquistasView = lazyView(() => import('./components/views/ConquistasView'));
+const FocoView = lazyView(() => import('./components/views/FocoView'));
+const TreinoView = lazyView(() => import('./components/views/TreinoView'));
+const MetasView = lazyView(() => import('./components/views/MetasView'));
 
 const DAY_NAMES = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 
@@ -62,6 +64,9 @@ function AppShell() {
       navigator.serviceWorker?.removeEventListener('message', onMsg);
     };
   }, []);
+
+  // Com o Início já na tela, baixa as outras para a troca ser imediata
+  useEffect(() => { if (!loading) preloadViews(); }, [loading]);
 
   // No celular quem rola é a página: cada tela começa do topo (roda depois de o menu devolver a rolagem)
   useLayoutEffect(() => { window.scrollTo(0, 0); }, [view]);
@@ -124,6 +129,7 @@ function AppShell() {
               <div className="loading-text">Carregando seus dados...</div>
             </div>
           ) : (
+            <Suspense fallback={<div className="loading-state"><div className="spinner" /><div className="loading-text">Abrindo…</div></div>}>
             <div className="dashboard-grid">
               {view === 'inicio' && <InicioView onNavigate={navigate} />}
               {view === 'rotina' && <RotinaView startNew={startNew} onNavigate={navigate} />}
@@ -136,6 +142,7 @@ function AppShell() {
               {view === 'conquistas' && <ConquistasView />}
               {view === 'foco' && <FocoView />}
             </div>
+            </Suspense>
           )}
         </div>
       </div>

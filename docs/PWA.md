@@ -12,6 +12,10 @@ Antes, toda navegação bem-sucedida escrevia em `/` e excluía os arquivos de /
 - Termos e Privacidade usam entradas distintas, /termos.html e /privacidade.html, incluindo os respectivos caminhos sem extensão. Cada documento fica disponível offline após consulta válida. Outras páginas não escrevem na raiz.
 - Manifesto e ícones, incluindo o maskable 512, entram no pré-cache opcional. As figuras usam raiz-figuras-v2 (16/12); ao ativar, o worker apaga só os caches de figuras anteriores. Os dados, a sessão e a fila de sincronização continuam sob controle do aplicativo. O backup consulta dados remotos e o XLSX continua carregado sob demanda. Planeje usar rede para exportar.
 
+## Telas sob demanda | 16/12
+
+Cada tela, menos o Início, é um arquivo separado (`lib/lazyView.js`), baixado logo depois que o app abre. O `vite.config.js` escreve a lista desses arquivos em `<meta name="raiz-assets">`, e o worker guarda todos antes de trocar de versão. Assim as telas ainda não abertas também funcionam sem internet. O XLSX segue fora. Se uma tela não baixar, o app recarrega uma vez e depois mostra "Tentar de novo". A fonte `/fonts/inter-latin-5.woff2` entra no pré-cache e é lida primeiro da cópia local; ao trocar o arquivo, mude o nome.
+
 ## Evidências locais
 
 Chromium 156.0.8078.79 com Playwright, servidor local sem cache HTTP, rede externa bloqueada ou simulada e dados fictícios. Para o modo offline, o servidor também interrompeu as respostas.
