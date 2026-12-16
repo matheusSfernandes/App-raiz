@@ -81,10 +81,12 @@ Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABOR
 ## Em andamento
 | Quem | Ramo | Arquivos | Desde |
 |---|---|---|---|
-| Claude | `claude/toque-no-celular` (aguardando aprovação) | `index.css` (todos os `:hover` e o fim), `main.jsx`, `docs/DESIGN-SYSTEM.md`, `.claude/skills/` | 16/12 |
 
 ## Diário
 Formato: `### DD/MM · Quem · ramo`, 2 a 3 linhas.
+
+### 16/12 · Claude · claude/toque-no-celular
+- Publicado na main com aprovação de Matheus, que testou no iPhone. Todo `:hover` só vale com mouse, resposta ao encostar o dedo e fim da piscada cinza (fim de `index.css`). Regras na seção "Toque no celular e revisão de telas" do manual; skills auxiliares em `.claude/skills/`.
 
 ### 16/12 · Claude · claude/desfoque-atras-da-logo
 - Publicado na main com aprovação de Matheus. No app instalado, o iOS 26 borrava a logo e o menu; a faixa fixa e opaca `.top-edge` (12 px) serve para desligar esse efeito do sistema. Não remover. Matheus confirmou no iPhone em 16/12 que o borrão foi resolvido.
