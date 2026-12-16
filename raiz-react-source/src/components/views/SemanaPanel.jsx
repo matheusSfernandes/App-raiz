@@ -42,7 +42,7 @@ function QuickAdd({ destination, onAdd }) {
     const title = text.trim();
     if (!title || lock.current) return;
     lock.current = true;
-    try { await onAdd(title); setText(''); } finally { lock.current = false; }
+    try { if ((await onAdd(title)) !== false) setText(''); } finally { lock.current = false; }
   }
   return (
     <label className="field">
@@ -135,7 +135,7 @@ export default function SemanaPanel({ onNavigate }) {
       user_id: user.id, done: false, title, notes: null, category: 'Geral', priority: 'none', flagged: false,
       start_time: '', end_time: '', ...fields,
     }).select().single();
-    if (!data) { showToast(`Não consegui salvar “${title}”. Tente de novo.`, undefined, { urgent: true }); return; }
+    if (!data) { showToast(`Não consegui salvar “${title}”. Tente de novo.`, undefined, { urgent: true }); return false; }
     if (data.date_key) {
       setDated(list => [...list, data]);
       if (data.date_key === todayKey()) await refreshTasks();
