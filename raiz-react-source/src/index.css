@@ -2185,20 +2185,31 @@ button, summary, [role="button"], [role="tab"] {
 /* ============ Conquista nova (18/12) ============
    Única comemoração com confete maior, uma vez por conquista. Regras em docs/DESIGN-SYSTEM.md. */
 .ach-pop {
-  position: fixed; inset: 0; margin: auto; width: min(360px, calc(100vw - 40px)); height: fit-content;
-  max-height: calc(100vh - 48px); max-height: calc(100dvh - 48px); overflow: hidden auto; overscroll-behavior: contain;
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 20px;
+  border: none; background: transparent; color: var(--ink); overflow: hidden; outline: none;
+}
+.ach-pop[open] { display: grid; place-items: center; }
+.ach-pop-card {
+  width: min(360px, 100%); max-height: calc(100vh - 48px); max-height: calc(100dvh - 48px); overflow: hidden auto; overscroll-behavior: contain;
   padding: 28px 20px 20px; border: 1px solid var(--line); border-radius: var(--radius);
-  background: var(--surface); color: var(--ink); box-shadow: var(--shadow); text-align: center; outline: none;
-  animation: achPopIn 200ms ease-out;
+  background: var(--surface); box-shadow: var(--shadow); text-align: center; animation: achPopIn 200ms ease-out;
 }
 .ach-pop::backdrop { background: rgba(0,0,0,0.45); animation: achFade 200ms ease-out; }
 .ach-pop .trophy { color: var(--accent); }
 .ach-pop-medal { position: relative; width: 88px; height: 88px; margin: 0 auto 16px; }
-.ach-pop-medal .trophy { width: 88px; height: 88px; margin: 0; animation: achMedal 480ms cubic-bezier(.2,.9,.3,1.2) both; }
+.ach-pop-medal .trophy { width: 88px; height: 88px; margin: 0; }
+/* O check sobe, se desenha e fecha de lado; a medalha abre no lugar. O meio da virada é FLIP em AchievementPopup.jsx.
+   Duas escalas em sequência em vez de giro 3D, que junto com opacidade mostra o verso errado em alguns navegadores. */
+.ach-pop-flip { position: relative; width: 88px; height: 88px; animation: achRise 340ms cubic-bezier(.2,.9,.3,1.2) both; }
+.ach-pop-flip > .ach-pop-check, .ach-pop-flip > .trophy { position: absolute; inset: 0; }
+.ach-pop-flip > .ach-pop-check { transform: scaleX(0); animation: achTurnOut 220ms 730ms ease-in backwards; }
+.ach-pop-flip > .trophy { animation: achTurnIn 420ms 950ms ease-out backwards; }
+.ach-pop-check { width: 88px; height: 88px; fill: none; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.ach-pop-check circle { fill: var(--accent); }
+.ach-pop-check path { stroke: var(--accent-ink); stroke-dasharray: 1; animation: achCheck 260ms 260ms ease-out both; }
 .ach-pop-medal .trophy > svg { width: 100%; height: 100%; }
 .ach-pop-medal .trophy-icon { inset: 22px; }
-.ach-pop-confetti { position: absolute; left: 50%; top: 50%; }
-.ach-pop-confetti i { position: absolute; width: 7px; height: 7px; margin: -3px; border-radius: 2px; opacity: 0; animation: achConfetti 900ms 120ms cubic-bezier(.15,.7,.3,1); }
+.ach-pop-confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .ach-pop-kicker { font-size: 14px; font-weight: 600; color: var(--accent); }
 .ach-pop h2 { margin: 4px 0 0; font-size: 20px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
 .ach-pop p { margin: 6px 0 0; font-size: 16px; line-height: 1.4; color: var(--ink-soft); }
@@ -2213,6 +2224,8 @@ button, summary, [role="button"], [role="tab"] {
 .ach-pop .btn-row .btn { padding-inline: 8px; white-space: nowrap; }
 @keyframes achPopIn { from { opacity: 0; transform: translateY(12px) scale(.96); } }
 @keyframes achFade { from { opacity: 0; } }
-@keyframes achMedal { from { opacity: 0; transform: scale(.5); } }
-@keyframes achConfetti { 0% { opacity: 1; transform: none; } 60% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(200deg); } }
-@media (prefers-reduced-motion: reduce) { .ach-pop, .ach-pop::backdrop, .ach-pop .trophy { animation: none; } .ach-pop-confetti { display: none; } }
+@keyframes achRise { from { opacity: 0; transform: translateY(56px) scale(.5); } }
+@keyframes achTurnOut { from { transform: none; } to { transform: scaleX(0); } }
+@keyframes achTurnIn { 0% { transform: scaleX(0); } 55% { transform: scale(1.12); } 100% { transform: none; } }
+@keyframes achCheck { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .ach-pop-card, .ach-pop::backdrop, .ach-pop-flip, .ach-pop-flip > *, .ach-pop-check path { animation: none !important; } .ach-pop-confetti { display: none; } }

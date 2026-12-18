@@ -5,34 +5,21 @@ import { readSeen, markSeen } from '../lib/achievementsSeen';
 import { playSuccessSound } from '../lib/effects';
 import { isOnline, SAVED_EVENT } from '../lib/offline';
 import { Medal } from './ui/ProgressSymbols';
+import LeafConfetti from './ui/LeafConfetti';
 
 // Gravações que podem desbloquear uma conquista e nem sempre mudam os dados gerais do app
 const TABLES = new Set(['tasks', 'habit_logs', 'goals', 'goal_steps', 'journal_entries', 'study_sessions', 'workout_sessions', 'workout_sets']);
 const WAIT = 1200;  // espera a gravação e a tela assentarem; várias ações seguidas viram uma conferência só
 const SHOWN = 4;
-const PIECES = 18;
+const FLIP = 950;   // o check sobe e vira a medalha; som e confete entram no meio da virada (tempos em .ach-pop-flip)
 
 // Não interrompe quem está digitando, com o app em segundo plano ou com outra janela aberta
 const isBusy = () => document.hidden || document.activeElement?.matches('input, textarea, select')
   || !!document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]');
 
-function Confetti({ tier }) {
-  return (
-    <div className="ach-pop-confetti" aria-hidden="true">
-      {Array.from({ length: PIECES }, (_, i) => {
-        const angle = (Math.PI * 2 * i) / PIECES;
-        const dist = 78 + (i % 3) * 26;
-        return <i key={i} style={{
-          '--x': `${Math.round(Math.cos(angle) * dist)}px`, '--y': `${Math.round(Math.sin(angle) * dist)}px`,
-          background: i % 2 ? TIER_COLORS[tier].color : 'var(--accent)',
-        }} />;
-      })}
-    </div>
-  );
-}
-
 function PopupCard({ list, onClose, onSeeAll }) {
   const ref = useRef(null);
+  const medal = useRef(null);
   const main = list[0];
   const many = list.length > 1;
   const rest = list.length - SHOWN;
@@ -42,13 +29,20 @@ function PopupCard({ list, onClose, onSeeAll }) {
     const before = document.activeElement;
     dialog.showModal();
     dialog.focus({ preventScroll: true });
-    playSuccessSound();
-    return () => { dialog.close(); if (before?.isConnected) before.focus({ preventScroll: true }); };
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const sound = setTimeout(playSuccessSound, still ? 0 : FLIP);
+    return () => { clearTimeout(sound); dialog.close(); if (before?.isConnected) before.focus({ preventScroll: true }); };
   }, []);
 
   return (
     <dialog ref={ref} className="ach-pop" tabIndex={-1} aria-labelledby="ach-pop-title" onCancel={e => { e.preventDefault(); onClose(); }}>
-      <div className="ach-pop-medal"><Confetti tier={main.tier} /><Medal achievement={main} /></div>
+      <div className="ach-pop-card">
+      <div className="ach-pop-medal" ref={medal}>
+        <div className="ach-pop-flip">
+          <svg className="ach-pop-check" viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="38" /><path d="M28 45l11 11 21-23" pathLength="1" /></svg>
+          <Medal achievement={main} />
+        </div>
+      </div>
       <div className="ach-pop-kicker">{many ? `${list.length} conquistas desbloqueadas` : 'Conquista desbloqueada'}</div>
       <h2 id="ach-pop-title">{main.title}</h2>
       <p>{main.desc}</p>
@@ -65,6 +59,8 @@ function PopupCard({ list, onClose, onSeeAll }) {
         <button type="button" className="btn ghost" onClick={onSeeAll}>Ver conquistas</button>
         <button type="button" className="btn" onClick={onClose}>Continuar</button>
       </div>
+      </div>
+      <LeafConfetti delay={FLIP} originRef={medal} tierColor={TIER_COLORS[main.tier].color} />
     </dialog>
   );
 }
