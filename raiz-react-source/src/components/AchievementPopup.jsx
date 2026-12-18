@@ -89,6 +89,7 @@ export default function AchievementPopup({ onNavigate }) {
         const unlocked = computeAchievements(stats).cards.filter(a => a.unlocked);
         if (testing && unlocked.length) {
           testing = false;
+          if (!readSeen(data.current.user.id)) markSeen(data.current.user.id, unlocked.map(a => a.id));
           setFound([unlocked[Math.floor(Math.random() * unlocked.length)]]);
           return;
         }
