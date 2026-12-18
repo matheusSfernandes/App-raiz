@@ -46,6 +46,8 @@ export function primeRestAudio() {
     if (restCtx.state === 'suspended') restCtx.resume();
   } catch { /* ignore */ }
 }
+// O mesmo áudio já destravado, para outros sons que tocam um pouco depois do toque
+export function audioContext() { primeRestAudio(); return restCtx; }
 export function playRestDoneAlert() {
   try { if (navigator.vibrate) navigator.vibrate([250, 120, 250]); } catch { /* ignore */ }
   if (localStorage.getItem('raiz_sound_enabled') === '0') return;
