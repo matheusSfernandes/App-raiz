@@ -3,7 +3,7 @@ import { useAppData } from '../context/AppDataContext';
 import { computeAchievements, loadAchievementStats, TIER_COLORS } from '../lib/achievements';
 import { readSeen, markSeen } from '../lib/achievementsSeen';
 import { primeRestAudio } from '../lib/effects';
-import { playAchievementSound, SOUND_NAMES } from '../lib/achievementSound';
+import { playAchievementSound } from '../lib/achievementSound';
 import { isOnline, SAVED_EVENT } from '../lib/offline';
 import { Medal } from './ui/ProgressSymbols';
 import LeafConfetti from './ui/LeafConfetti';
@@ -14,11 +14,8 @@ const WAIT = 1200;  // espera a gravação e a tela assentarem; várias ações 
 const SHOWN = 4;
 const FLIP = 950;   // o check sobe e vira a medalha; som e confete entram no meio da virada (tempos em .ach-pop-flip)
 
-// Só nas prévias: com ?testar-conquista no endereço, mostra uma conquista já desbloqueada, sorteada, sem mudar dados.
-// ?testar-conquista=1, 2 ou 3 escolhe o som.
-const testParam = location.hostname === 'app-raiz.pages.dev' ? null : new URLSearchParams(location.search).get('testar-conquista');
-let testing = testParam !== null;
-const testSound = SOUND_NAMES[Number(testParam) - 1];
+// Só nas prévias: com ?testar-conquista no endereço, mostra uma conquista já desbloqueada, sorteada, sem mudar dados
+let testing = location.hostname !== 'app-raiz.pages.dev' && new URLSearchParams(location.search).has('testar-conquista');
 
 // Não interrompe quem está digitando, com o app em segundo plano ou com outra janela aberta
 const isBusy = () => document.hidden || document.activeElement?.matches('input, textarea, select')
@@ -37,7 +34,7 @@ function PopupCard({ list, onClose, onSeeAll }) {
     dialog.showModal();
     dialog.focus({ preventScroll: true });
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const sound = setTimeout(() => playAchievementSound(testSound), still ? 0 : FLIP);
+    const sound = setTimeout(playAchievementSound, still ? 0 : FLIP);
     return () => { clearTimeout(sound); dialog.close(); if (before?.isConnected) before.focus({ preventScroll: true }); };
   }, []);
 
