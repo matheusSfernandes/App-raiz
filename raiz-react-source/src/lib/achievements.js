@@ -235,9 +235,10 @@ export function journalStats(entries) {
   return { journalDays: new Set(keys).size, journalStreak: longestRun(keys, 1) };
 }
 
-// Junta tudo o que as conquistas precisam (usado em Conquistas e no Perfil)
-export async function loadAchievementStats({ user, habits, transactions, profile }) {
-  const [{ count: completedTasksEver }, { count: totalHabitLogs }, ws, wst, wsc, jr, gl, gs, st, { count: reviewsDone }] = await Promise.all([
+// Junta tudo o que as conquistas precisam (usado em Conquistas, no Perfil e no cartão de conquista nova).
+// strict: falha se alguma leitura falhar, em vez de contar como zero.
+export async function loadAchievementStats({ user, habits, transactions, profile }, { strict = false } = {}) {
+  const results = await Promise.all([
     sb.from('tasks').select('*', { count: 'exact', head: true }).eq('user_id', user.id).eq('done', true),
     sb.from('habit_logs').select('*', { count: 'exact', head: true }).eq('user_id', user.id),
     sb.from('workout_sessions').select('id, date_key, created_at').eq('user_id', user.id),
@@ -249,6 +250,8 @@ export async function loadAchievementStats({ user, habits, transactions, profile
     sb.from('study_sessions').select('date_key, minutes').eq('user_id', user.id),
     sb.from('tasks').select('*', { count: 'exact', head: true }).eq('user_id', user.id).eq('done', true).like('notes', 'study:%'),
   ]);
+  if (strict && results.some(r => r.error || (r.count ?? r.data) == null)) throw new Error('Leitura incompleta');
+  const [{ count: completedTasksEver }, { count: totalHabitLogs }, ws, wst, wsc, jr, gl, gs, st, { count: reviewsDone }] = results;
   const plannedDays = (wsc.data || []).filter(r => r.plan_id).length;
   const goals = gl.data || [];
   const freezeLog = profile.freeze_log || [];

@@ -50,6 +50,7 @@ export function AppDataProvider({ user, children }) {
   const [cards, setCards] = useState([]);
   const [subtasksByTask, setSubtasksByTask] = useState({});
   const [loading, setLoading] = useState(true);
+  const [refreshed, setRefreshed] = useState(false); // os dados na tela já vieram do servidor
   const [tasksReady, setTasksReady] = useState(false); // na 1ª abertura do dia, a cópia ainda não tem as tarefas de hoje
   const [toasts, setToasts] = useState([]);
   const toastId = useRef(0);
@@ -207,6 +208,7 @@ export function AppDataProvider({ user, children }) {
         setSubtasksByTask(subs);
         setTasksReady(true);
         applyBase(base, prof, habitList);
+        setRefreshed(true);
         return;
       }
     } finally { if (me === refreshSeq.current) firstRefresh.current.done(); }
@@ -468,7 +470,7 @@ export function AppDataProvider({ user, children }) {
   };
 
   const value = {
-    user, profile, habits, tasks, transactions, subtasksByTask, loading, tasksReady,
+    user, profile, habits, tasks, transactions, subtasksByTask, loading, tasksReady, refreshed,
     toasts, showToast, attempt, refreshAll, refreshTasks,
     saveHabit, toggleHabit, setHabitDone, addHabitProgress, deleteHabit,
     saveTask, toggleTask, deleteTask, rescheduleTask,

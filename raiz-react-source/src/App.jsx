@@ -9,6 +9,7 @@ import ResetPasswordScreen from './components/ResetPasswordScreen';
 import Sidebar from './components/Sidebar';
 import TabBar from './components/TabBar';
 import Toasts from './components/Toasts';
+import AchievementPopup from './components/AchievementPopup';
 import { HamburgerIcon, NAV_ITEMS, LogoMark } from './components/ui/Icons';
 import { AppDataProvider, useAppData } from './context/AppDataContext';
 import { lazyView, preloadViews } from './lib/lazyView';
@@ -149,6 +150,7 @@ function AppShell() {
       <TabBar view={view} onNavigate={navigate} />
       <OfflineBar />
       <Toasts toasts={toasts} />
+      <AchievementPopup onNavigate={navigate} />
     </div>
   );
 }

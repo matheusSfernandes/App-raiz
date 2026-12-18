@@ -84,6 +84,7 @@ Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABOR
 ## Em andamento
 | Quem | Ramo | Arquivos | Desde |
 |---|---|---|---|
+| Claude | `claude/conquista-na-tela` (em prévia, aguarda aprovação de Matheus) | Cartão de conquista nova: `AchievementPopup.jsx`, `lib/achievementsSeen.js`, `achievements.js`, `offline.js`, `AppDataContext.jsx`, `App.jsx`, fim de `index.css` | 18/12 |
 
 ## Diário
 Formato: `### DD/MM · Quem · ramo`, 2 a 3 linhas.
