@@ -90,7 +90,7 @@ Formato: `### DD/MM · Quem · ramo`, 2 a 3 linhas.
 
 ### 18/12 · Claude · claude/conector-mcp
 - Conector MCP do Raiz para o Claude: função `raiz-mcp` publicada no Supabase (versão 1, `verify_jwt` desligado), que repassa para a raiz-api v2. 10 ferramentas (dia, tarefas, hábitos, metas, estudos e itens com data para o Google Agenda). Login OAuth com a chave do agente como Client Secret. Arquivos: `supabase/functions/raiz-mcp/index.ts`, `docs/MCP.md`. Sem SQL novo.
-- **Falta (Matheus):** gerar a chave `claude` no SQL Editor (SQL em `docs/MCP.md`) e adicionar o conector no claude.ai. Rotas públicas testadas no ar via pg_net; teste com chave real só depois disso.
+- Matheus gerou a chave `claude` e conectou no claude.ai em 18/12; primeiro teste com a chave real OK (`raiz_dia` leu o dia certo).
 
 ### 16/12 · Claude · claude/erro-ao-marcar
 - Publicado na main com aprovação de Matheus. Aviso quando marcar, apagar ou mudar a data não salva (`attempt()`); abertura pela cópia do aparelho (`lib/copy.js`); aviso fixo do que foi recusado após o modo sem internet; limpeza de versões antigas no `sw.js`; ícone de livro em Estudos. Detalhes em `docs/PWA.md` e no manual.
