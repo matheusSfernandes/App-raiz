@@ -7,6 +7,8 @@
 const DB_NAME = 'raiz-offline';
 const STORE = 'kv';
 const REST = '/rest/v1/';
+// Avisa que o servidor aceitou uma gravação; detail = tabela
+export const SAVED_EVENT = 'raiz-saved';
 const listeners = new Set();
 let queueCache = null;
 let refusedCache = null;
@@ -318,7 +320,10 @@ export function createOfflineFetch({ token, key }) {
     try {
       const res = await realFetch(input, init);
       setOnline(true);
-      if (res.ok) patchCopies(method, url, bodyText).catch(() => {});
+      if (res.ok) {
+        patchCopies(method, url, bodyText).catch(() => {});
+        window.dispatchEvent(new CustomEvent(SAVED_EVENT, { detail: tableOf(url) }));
+      }
       return res;
     } catch {
       setOnline(false);

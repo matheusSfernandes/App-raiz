@@ -180,6 +180,8 @@ As 57 conquistas usam o conceito A, **Selo aberto**. Aro circular aberto na base
 | Estudos | Livro, conclusão de revisão, chama ou calendário |
 | Geral | Calendário para tempo de conta |
 
+**Conquista nova.** Ao desbloquear, `AchievementPopup` abre um cartão no centro com a medalha em 88 px, nome, critério, categoria e pontos, som curto e um único confete de folhas do broto, fitas e pontos dourados, desenhado em `LeafConfetti.jsx` (decisão de Matheus em 18/12). Sem flores. No centro, um check sobe e gira até virar o símbolo da conquista; o confete e o som (`lib/achievementSound.js`) entram na virada. Várias juntas aparecem num cartão só, até quatro, com “e mais N”. O cartão espera a pessoa terminar de digitar ou fechar outra janela, e só conta como visto ao ser fechado. O registro fica no aparelho (`lib/achievementsSeen.js`). Não envie notificação de conquista.
+
 Desbloqueada, a medalha usa destaque e pontos ganhos. Bloqueada, conserva o aro e o motivo neutros, cadeado de 15 px, texto “Bloqueada”, critério e progresso com unidade. Não esconda o objetivo. A lista começa com 12 itens e expande em grupos de 12. Filtros por área reiniciam esse limite.
 
 O Perfil e Conquistas compartilham `LevelCard`. A família botânica vai da semente à árvore, sem aro, com símbolo de 30 px em superfície suave de 44 × 44 px. Exiba nome, pontos, barra e distância até o próximo nível ou indicação de máximo. Os sete níveis são Iniciante (0), Aprendiz (100), Dedicado (250), Consistente (500), Avançado (900), Mestre (1.500) e Lendário (soma de todas as conquistas). A disciplina de treino tem escala própria.
@@ -305,7 +307,8 @@ Anime somente uma mudança relevante. A tabela apresenta as durações do CSS em
 | 150 | Fundo de botão e mudanças de cor de controles |
 | 160 | Entrada de aviso com opacidade e deslocamento de 4 px |
 | 180 | Progresso, anel, transformação das folhas, caule e abertura lateral |
-| 200 | Transformação da ficha, indicadores de expansão e largura da lateral |
+| 200 | Transformação da ficha, indicadores de expansão e largura da lateral. Entrada do cartão de conquista |
+| 1.370 e 3.000 | Check que vira medalha e confete do cartão de conquista, uma vez por desbloqueio |
 
 Com `prefers-reduced-motion: reduce`, desative animações e transições, mantenha o estado final perceptível e use rolagem imediata. Confira também efeitos iniciados por JavaScript. A rotina antiga de confete em `lib/effects.js` verifica essa preferência. Sua existência não autoriza novos confetes, partículas ou animações decorativas contínuas.
 
