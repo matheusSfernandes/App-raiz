@@ -13,6 +13,9 @@ const WAIT = 1200;  // espera a gravação e a tela assentarem; várias ações 
 const SHOWN = 4;
 const FLIP = 950;   // o check sobe e vira a medalha; som e confete entram no meio da virada (tempos em .ach-pop-flip)
 
+// Só nas prévias: com ?testar-conquista no endereço, mostra uma conquista já desbloqueada, sorteada, sem mudar dados
+let testing = location.hostname !== 'app-raiz.pages.dev' && new URLSearchParams(location.search).has('testar-conquista');
+
 // Não interrompe quem está digitando, com o app em segundo plano ou com outra janela aberta
 const isBusy = () => document.hidden || document.activeElement?.matches('input, textarea, select')
   || !!document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]');
@@ -84,6 +87,11 @@ export default function AchievementPopup({ onNavigate }) {
         const stats = await loadAchievementStats(data.current, { strict: true });
         if (me !== round.current) return;
         const unlocked = computeAchievements(stats).cards.filter(a => a.unlocked);
+        if (testing && unlocked.length) {
+          testing = false;
+          setFound([unlocked[Math.floor(Math.random() * unlocked.length)]]);
+          return;
+        }
         const seen = readSeen(data.current.user.id);
         // primeira vez neste aparelho: o que já estava desbloqueado não é novidade
         if (!seen) { markSeen(data.current.user.id, unlocked.map(a => a.id)); return; }
