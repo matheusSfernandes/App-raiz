@@ -84,10 +84,13 @@ Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABOR
 ## Em andamento
 | Quem | Ramo | Arquivos | Desde |
 |---|---|---|---|
-| Claude | `claude/conquista-na-tela` (em prévia, aguarda aprovação de Matheus) | Cartão de conquista nova: `AchievementPopup.jsx`, `lib/achievementsSeen.js`, `achievements.js`, `offline.js`, `AppDataContext.jsx`, `App.jsx`, fim de `index.css` | 18/12 |
 
 ## Diário
 Formato: `### DD/MM · Quem · ramo`, 2 a 3 linhas.
+
+### 18/12 · Claude · claude/conquista-na-tela
+- Publicado na main com aprovação de Matheus. Conquista nova abre um cartão (`AchievementPopup.jsx`): o check vira o símbolo, confete de folhas (`LeafConfetti.jsx`) e som de marimba (`achievementSound.js`). O que já foi visto fica no aparelho. Sem notificação e sem mudança no banco. Nas prévias, `?testar-conquista` mostra o cartão sem alterar dados.
+- **A verificar na Etapa 7:** leituras de treino (`workout_sets`) não são paginadas; acima do limite de linhas do Supabase, quilos e recordes saem errados.
 
 ### 18/12 · Claude · claude/conector-mcp
 - Conector MCP do Raiz para o Claude: função `raiz-mcp` publicada no Supabase (versão 1, `verify_jwt` desligado), que repassa para a raiz-api v2. 10 ferramentas (dia, tarefas, hábitos, metas, estudos e itens com data para o Google Agenda). Login OAuth com a chave do agente como Client Secret. Arquivos: `supabase/functions/raiz-mcp/index.ts`, `docs/MCP.md`. Sem SQL novo.
