@@ -68,6 +68,8 @@ Nenhuma IA pode substituir a identidade visual aprovada por suas preferências e
 
 - **Proporções (ChatGPT, `chatgpt/proporcoes`, base `e61de31` de `claude/figuras-treino`)** Menu, barras, ações compactas, agenda, Perfil e Conquistas. Desenho separado do alvo de toque. Inclui a correção das tarefas em horas seguidas no Seu dia (`37cd176`). Publicado em 16/12.
 
+- **Conector MCP do Raiz (18/12, Claude, `claude/conector-mcp`):** função `raiz-mcp` no ar em `https://hjpbvfcmhuhhpwvlhewv.supabase.co/functions/v1/raiz-mcp`, para adicionar no claude.ai como conector personalizado. Guia, geração da chave e revogação em [docs/MCP.md](docs/MCP.md). Google Agenda: o Claude cria os eventos com o conector do Google Agenda, com marcador `raiz:tarefa:<id>` para não duplicar.
+
 ## Retomada (para qualquer IA continuar)
 - **Decisões de 16/12:** figuras do Treino (Lote B) e cardio/antebraço ficam para o futuro; Google Agenda segue adiado; site raizesagrada no Netlify fica como está, sem apagar. O próximo assunto é a **Etapa 7, preparar para vender**.
 - **Ajustes desktop:** Parte 1 aprovada por Matheus em `6eb6f5a`. Matheus aprovou a Parte 2 (`583092c`) e os itens 12 a 14 (`bd944cf`). Itens 15 e 16 aprovados por Matheus em `3fce665`. Publicado em 16/12.
@@ -85,6 +87,10 @@ Matheus cola isto na IA que for continuar: *"Continuação do Raiz. Leia COLABOR
 
 ## Diário
 Formato: `### DD/MM · Quem · ramo`, 2 a 3 linhas.
+
+### 18/12 · Claude · claude/conector-mcp
+- Conector MCP do Raiz para o Claude: função `raiz-mcp` publicada no Supabase (versão 1, `verify_jwt` desligado), que repassa para a raiz-api v2. 10 ferramentas (dia, tarefas, hábitos, metas, estudos e itens com data para o Google Agenda). Login OAuth com a chave do agente como Client Secret. Arquivos: `supabase/functions/raiz-mcp/index.ts`, `docs/MCP.md`. Sem SQL novo.
+- **Falta (Matheus):** gerar a chave `claude` no SQL Editor (SQL em `docs/MCP.md`) e adicionar o conector no claude.ai. Rotas públicas testadas no ar via pg_net; teste com chave real só depois disso.
 
 ### 16/12 · Claude · claude/erro-ao-marcar
 - Publicado na main com aprovação de Matheus. Aviso quando marcar, apagar ou mudar a data não salva (`attempt()`); abertura pela cópia do aparelho (`lib/copy.js`); aviso fixo do que foi recusado após o modo sem internet; limpeza de versões antigas no `sw.js`; ícone de livro em Estudos. Detalhes em `docs/PWA.md` e no manual.
